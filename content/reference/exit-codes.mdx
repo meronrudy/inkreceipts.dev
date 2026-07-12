@@ -10,4 +10,4 @@ reference_kind: exit-codes
 excludes: []
 ---
 
-Exit codes define whether a command is safe to rely on in automation. They must stay aligned with claim boundaries and not overstate trust.
+Exit codes define whether a command is safe to rely on in automation. The hardening release uses `0` for pass, `1` for verification failure, `2` for invalid input or unsupported format, and `10` for internal errors.

@@ -1,0 +1,102 @@
+---
+id: IR-CAP-011
+slug: production-adoption-evidence
+title: Production Adoption Evidence
+summary: Records multi-codebase underwriting adoption evidence separately from the protocol proof required for v1.
+document_type: capability
+status: observed
+owner: developer-experience
+reviewers:
+  - sdk-core
+  - protocol
+scope: developer-experience
+target_release: "1.1.0"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: The project retains governed evidence that multiple underwriting codebases can adopt the protocol with bounded integration friction and upgrade risk.
+problem: Protocol readiness and commercial adoption are different proof categories, but they were previously coupled inside the public v1 gate.
+user: Maintainers, design partners, and institutional adopters evaluating whether protocol proof has translated into repeatable implementation uptake.
+trust_impact: moderate
+dependencies:
+  requires:
+    - IR-CAP-010
+  blocks: []
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: strong
+  trust_credibility: moderate
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - No new protocol semantics are introduced by this capability.
+  cli_behavior:
+    - No new CLI behavior is required beyond protocol support already published.
+  data_model:
+    - Adoption evidence tracks usage patterns rather than changing receipt structure.
+  schema:
+    - No schema change is required.
+  errors:
+    - Integration and upgrade friction are documented as evidence rather than hidden in anecdote.
+  version_impact: Keeps adoption proof governed without blocking protocol 1.0 on business-development throughput.
+public_behavior:
+  added:
+    - Governed adoption evidence package
+    - Multi-codebase integration and upgrade reporting
+  changed:
+    - Protocol readiness is separated from production adoption throughput
+  removed:
+    - Implicit requirement that public protocol proof and commercial rollout share one exit gate
+failure_model:
+  - code: IR-ADOPT-001
+    condition: Adoption evidence missing
+    meaning: The project cannot substantiate real multi-codebase usage claims
+claim_boundary:
+  proves:
+    - Adoption evidence is tracked independently from the protocol release gate.
+  does_not_prove:
+    - That protocol 1.0 itself is incomplete when adoption is still early.
+non_goals:
+  - Hosted operating model
+  - Enterprise support commitments
+  - Sales qualification
+  - Trust-network operation
+implementation:
+  executable_loc:
+    low: 120
+    high: 260
+  test_loc:
+    low: 40
+    high: 120
+  fixture_count:
+    low: 0
+    high: 4
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 1
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/site/governance.test.ts
+  examples: []
+  specifications:
+    - content/specifications/conformance.mdx
+    - content/specifications/compatibility.mdx
+  decisions:
+    - DR-0012
+  questions: []
+  artifacts: []
+  vectors: []
+  external: []
+release_gate:
+  - Five underwriting codebases retain governed integration evidence.
+  - Multiple receipt actions are exercised across those codebases.
+  - Integration friction is retained and categorized.
+  - Upgrade and version evidence is retained.
+  - Operational support requirements are documented.
+open_questions: []
+---
+
+## Why This Exists
+
+Protocol proof is not the same thing as market adoption. This capability preserves adoption evidence as governed product work without keeping protocol 1.0 hostage to rollout speed.

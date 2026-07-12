@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict
 
+from .actor import Actor
 from .authority import Authority
-from .control import Control
 from .consequence import Consequence
+from .control import Control
 from .evidence import Evidence
 from .outcome import Outcome
 from .review import Review
-from .actor import Actor
 
 
 class ReplayResult(BaseModel):

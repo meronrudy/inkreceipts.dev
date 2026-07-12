@@ -1,0 +1,33 @@
+---
+id: DR-0012
+slug: split-adoption-from-protocol
+title: Split adoption evidence from the public v1 protocol gate
+summary: Removes five-codebase adoption proof from IR-CAP-010 and records it as a separate governed capability.
+document_type: decision
+status: accepted
+owner: protocol
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - protocol
+reviewers:
+  - developer-experience
+  - sdk-core
+affects:
+  - IR-CAP-010
+  - IR-CAP-011
+---
+
+## Context
+
+Protocol implementability and production rollout throughput are different proof categories. Keeping them inside one release gate makes protocol readiness depend on commercial sequencing rather than technical completeness.
+
+## Decision
+
+Narrow `IR-CAP-010` to protocol-proof gates only. Create `IR-CAP-011` to govern multi-codebase adoption evidence, integration friction, and upgrade proof separately.
+
+## Consequences
+
+- Protocol `1.0` can be proven without pretending adoption proof is already complete.
+- Adoption evidence remains governed rather than hand-waved.
+- Release planning can separate technical readiness from rollout depth.

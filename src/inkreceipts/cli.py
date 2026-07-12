@@ -4,7 +4,6 @@ import json
 import sys
 import warnings
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
@@ -16,8 +15,14 @@ from .constants import DEVELOPMENT_KEY_LABEL
 from .crypto import EnvironmentSigner, EphemeralSigner, FileSigner, default_key_path, ensure_key_record, load_key_record
 from .demo import demo
 from .models import VerificationStatus
+from .render import (
+    RenderContext,
+    render_chain_verification,
+    render_receipt,
+    render_verification,
+    render_verification_json,
+)
 from .render import explain as explain_report
-from .render import render_chain_verification, render_receipt, render_verification
 from .schema import receipt_schema, underwriting_profile_schema
 from .utils import json_dumps, parse_cli_value, parse_json_input, set_path_value
 
@@ -37,7 +42,7 @@ def _resolve_signer(name: str, allow_insecure: bool):
     raise typer.BadParameter(f"unsupported signer {name!r}")
 
 
-def _load_json_option(name: str, value: Optional[str]):
+def _load_json_option(name: str, value: str | None):
     if value is None:
         raise typer.BadParameter(f"{name} is required")
     try:
@@ -69,9 +74,18 @@ def demo_command(
         "--allow-insecure-development-key",
         help="Allow file-based development signing outside development mode.",
     ),
+    stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
 ) -> None:
     result = demo(profile=profile, out_dir=out, signer=_resolve_signer(signer, allow_insecure_development_key))
-    console.print(render_receipt(result.receipt, result.report, path=result.receipt_path, next_step=result.next_step))
+    console.print(
+        render_receipt(
+            result.receipt,
+            result.report,
+            path=result.receipt_path,
+            next_step=result.next_step,
+            context=RenderContext(stable=stable_output),
+        )
+    )
     _exit_for_status(result.report.status)
 
 
@@ -85,8 +99,8 @@ def issue_command(
     review_json: str = typer.Option(..., "--review-json", help="Review JSON or path."),
     outcome_json: str = typer.Option(..., "--outcome-json", help="Outcome JSON or path."),
     consequence_json: str = typer.Option(..., "--consequence-json", help="Consequence JSON or path."),
-    parents_json: Optional[str] = typer.Option(None, "--parents-json", help="Parent receipt list JSON or path."),
-    out: Optional[Path] = typer.Option(None, "--out", help="Write receipt to this JSON path."),
+    parents_json: str | None = typer.Option(None, "--parents-json", help="Parent receipt list JSON or path."),
+    out: Path | None = typer.Option(None, "--out", help="Write receipt to this JSON path."),
     signer: str = typer.Option("file", "--signer", help="Signer backend: file, ephemeral, environment."),
     allow_insecure_development_key: bool = typer.Option(
         False,
@@ -117,9 +131,21 @@ def issue_command(
 
 
 @app.command("verify")
-def verify_command(path: str = typer.Argument(..., help="Receipt path or inline JSON.")) -> None:
-    report = verify(path)
-    console.print(render_verification(report))
+def verify_command(
+    path: str = typer.Argument(..., help="Receipt path or inline JSON."),
+    output_format: str = typer.Option("text", "--format", help="Verification output format: text or json."),
+    stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
+) -> None:
+    if output_format not in {"text", "json"}:
+        raise typer.BadParameter("format must be 'text' or 'json'")
+    try:
+        report = verify(path)
+    except (FileNotFoundError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if output_format == "json":
+        console.print(json_dumps(render_verification_json(report)))
+    else:
+        console.print(render_verification(report, context=RenderContext(stable=stable_output)))
     _exit_for_status(report.status)
 
 
@@ -144,7 +170,7 @@ def replay_command(path: str = typer.Argument(..., help="Receipt path or inline 
 def tamper_command(
     path: Path = typer.Argument(..., help="Signed receipt JSON to mutate."),
     set_values: list[str] = typer.Option([], "--set", help="Mutation in dotted.path=value form."),
-    out: Optional[Path] = typer.Option(None, "--out", help="Output path."),
+    out: Path | None = typer.Option(None, "--out", help="Output path."),
 ) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     changes: list[str] = []
@@ -165,23 +191,24 @@ def tamper_command(
 
 
 @app.command("doctor")
-def doctor_command() -> None:
-    report = doctor()
-    console.print(render_verification(report))
+def doctor_command(stable_output: bool = typer.Option(False, "--stable-output", hidden=True)) -> None:
+    context = RenderContext(stable=stable_output)
+    report = doctor(context=context)
+    console.print(render_verification(report, context=context))
     for finding in report.findings:
         console.print(f"- {finding.code}: {finding.message}")
     _exit_for_status(report.status)
 
 
 @key_app.command("create")
-def key_create(path: Optional[Path] = typer.Option(None, "--path", help="Explicit key JSON path.")) -> None:
+def key_create(path: Path | None = typer.Option(None, "--path", help="Explicit key JSON path.")) -> None:
     target = ensure_key_record(path)
     console.print(f"{DEVELOPMENT_KEY_LABEL}")
     console.print(f"Key ready at {target}")
 
 
 @key_app.command("inspect")
-def key_inspect(path: Optional[Path] = typer.Option(None, "--path", help="Explicit key JSON path.")) -> None:
+def key_inspect(path: Path | None = typer.Option(None, "--path", help="Explicit key JSON path.")) -> None:
     record = load_key_record(path or default_key_path())
     summary = {
         "label": record["label"],
@@ -196,7 +223,7 @@ def key_inspect(path: Optional[Path] = typer.Option(None, "--path", help="Explic
 
 @app.command("schema")
 def schema_command(
-    name: str = typer.Option("all", "--name", help="receipt, underwriting-profile, or all."),
+    name: str = typer.Option("all", "--name", help="receipt, underwriting-profile, ai-risk-profile, or all."),
 ) -> None:
     if name == "receipt":
         console.print(json_dumps(receipt_schema()))
@@ -204,7 +231,24 @@ def schema_command(
     if name == "underwriting-profile":
         console.print(json_dumps(underwriting_profile_schema()))
         return
-    console.print(json_dumps({"receipt": receipt_schema(), "underwriting_profile": underwriting_profile_schema()}))
+    if name == "ai-risk-profile":
+        from .schema import ai_risk_profile_schema
+
+        console.print(json_dumps(ai_risk_profile_schema()))
+        return
+    if name != "all":
+        raise typer.BadParameter("schema name must be receipt, underwriting-profile, ai-risk-profile, or all")
+    from .schema import ai_risk_profile_schema
+
+    console.print(
+        json_dumps(
+            {
+                "receipt": receipt_schema(),
+                "underwriting_profile": underwriting_profile_schema(),
+                "ai_risk_profile": ai_risk_profile_schema(),
+            }
+        )
+    )
 
 
 @app.command("validate")
@@ -259,9 +303,12 @@ def run(argv: list[str] | None = None, *, prog_name: str = "inkreceipts", deprec
         return 0
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 0
+    except typer.BadParameter as exc:
+        print(f"{prog_name}: {exc}", file=sys.stderr)
+        return 2
     except Exception as exc:
         print(f"{prog_name} error: {exc}", file=sys.stderr)
-        return 1
+        return 10
 
 
 def main() -> None:

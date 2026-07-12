@@ -1,11 +1,11 @@
 {
-  "current_sdk": "v0.5.0",
+  "current_sdk": "v0.5.1",
   "documentation_status": "Experimental",
-  "repository_commit": "230ffc8",
+  "repository_commit": "b8ce9c7",
   "schema_version": "v0.1",
-  "last_site_verification": "inkreceipts-0.5.0",
+  "last_site_verification": "inkreceipts-0.5.1",
   "current_state": {
-    "sdk_release": "v0.5.0",
+    "sdk_release": "v0.5.1",
     "verified_capabilities": 8,
     "capabilities_ready_to_build": 1,
     "capabilities_in_implementation": 0,
@@ -24,10 +24,10 @@
     },
     {
       "label": "Public schemas",
-      "current": 2,
-      "total": 2,
+      "current": 3,
+      "total": 3,
       "state": "current",
-      "detail": "Receipt and underwriting profile schemas"
+      "detail": "Receipt, underwriting profile, and AI risk profile schemas"
     },
     {
       "label": "CLI snapshots",
@@ -38,10 +38,10 @@
     },
     {
       "label": "Capability documents",
-      "current": 10,
-      "total": 10,
+      "current": 11,
+      "total": 11,
       "state": "current",
-      "detail": "10 canonical capability pages"
+      "detail": "11 canonical capability pages"
     },
     {
       "label": "Linked negative tests",
@@ -60,7 +60,7 @@
     {
       "label": "External evidence",
       "current": 0,
-      "total": 10,
+      "total": 11,
       "state": "missing",
       "detail": "Not yet established"
     }

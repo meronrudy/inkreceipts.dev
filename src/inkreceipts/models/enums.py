@@ -10,6 +10,9 @@ class Action(str, Enum):
     DECLINE = "decline"
     OVERRIDE = "override"
     BIND = "bind"
+    PAYMENT_RECOMMENDATION = "payment_recommendation"
+    PAYMENT = "payment"
+    DISPUTE = "dispute"
 
 
 class ControlStatus(str, Enum):

@@ -1,0 +1,44 @@
+---
+title: Threat Model
+slug: threat-model
+summary: Enumerates the receipt, signature, chain, evidence, and disclosure threats addressed by the current SDK boundary.
+owner: security
+updated: "2026-07-11"
+document_type: security
+status: normative
+security_scope: threat-model
+---
+
+## Scope
+
+This threat model applies to the local `inkreceipts` SDK and its proof-carrying examples. It does not claim to solve online registry trust, legal authority, evidence truthfulness, or hosted key custody.
+
+## Threats
+
+| Threat | Current mitigation | Remaining exposure | Verification finding | Planned control |
+| --- | --- | --- | --- | --- |
+| Receipt modification | Signed payload digest and canonicalized signature verification | An attacker can still copy a valid receipt before tampering is checked | `SIGNED_PAYLOAD_MODIFIED`, `OBSERVED_SIGNATURE_INVALID` | Publish independent verifier evidence |
+| Signature substitution | Ed25519 verification binds payload to public key | Development keys are still self-asserted | `SIGNATURE_INVALID` | Add managed trust registries outside `0.5.1` |
+| Key-ID collision | Key ID is treated as metadata, not trust proof | Human operators may over-trust friendly labels | `SIGNER_METADATA_EXPIRED` when freshness degrades | External trust material in later releases |
+| Algorithm confusion | Signature suite is fixed for the current SDK | Unsupported future suites are not yet negotiated | `SIGNATURE_INVALID` | Versioned protocol manifest in the v1 proof program |
+| Replay | Receipts are immutable evidence, not transaction locks | A valid receipt can still be replayed out of business context | None in `0.5.1` | Replay and nonce policy outside local verification scope |
+| Duplicate receipt injection | Chain verification checks parents and ordering | Cross-repository deduplication is not provided | `IR-CHAIN-001`, `IR-CHAIN-004` | External registries deferred |
+| False control claims | Controls are recorded explicitly and verified as present | The SDK cannot prove that a named control really executed | `MISSING_CONTROLS` only detects absence | Independent attestation deferred |
+| Incomplete evidence | Evidence completeness is modeled separately from integrity | Completeness is still self-declared unless externally attested | `EVIDENCE_INCOMPLETE`, `MISSING_EVIDENCE` | Richer evidence attestations after `0.5.1` |
+| Unauthorized signer | Signer identity and institutional trust remain separate | Development signatures are only self-asserted | `UNSIGNED_RECEIPT`, trust fields in the report | External trust registry deferred |
+| Expired signer metadata | Expiry produces a warning without collapsing payload validity | Freshness is not revocation proof | `SIGNER_METADATA_EXPIRED` | Revocation service deferred |
+| Revoked signer | Revocation is modeled as not checked today | No live revocation lookup exists | `revocation` check shows `NOT_CHECKED` | Remote revocation deferred |
+| Dependency spoofing | Receipts can declare model and tool dependencies | Verification does not prove dependency truthfulness | None in `0.5.1` | External attestation deferred |
+| Oversized receipt denial of service | Typical examples stay small and bounded | The SDK does not yet enforce hard receipt size caps | None in `0.5.1` | Add explicit parser limits |
+| Cyclic receipt chains | Chain verification checks order and parent resolution | It does not yet compute a full graph cycle proof | `IR-CHAIN-004` and missing-parent failures catch common cases | Explicit cycle detection in later work |
+| Disclosure leakage | Restricted disclosure manifests bind source and derived digests | A verifier cannot prevent intentional over-disclosure by the issuer | `IR-DISCLOSE-001` through `IR-DISCLOSE-004` | Stronger disclosure profiles after `0.5.1` |
+
+## Limits
+
+- Receipt size limits are not yet enforced by code.
+- Nesting limits are not yet enforced by code.
+- Development signatures are suitable only for local demonstrations.
+
+## Claim boundary
+
+This document supports accurate security language for the hardening release. It does not by itself prove external institutional trust, compliance, fairness, or operational resilience.

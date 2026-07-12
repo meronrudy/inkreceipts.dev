@@ -37,10 +37,13 @@ class FieldChange(BaseModel):
 class VerificationReport(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    report_version: str = "0.1"
     receipt_id: str | None = None
     schema_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
     payload_integrity: VerificationStatus = VerificationStatus.UNAVAILABLE
     signature_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    authority_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    evidence_completeness: VerificationStatus = VerificationStatus.UNAVAILABLE
     signer_key_id: str | None = None
     signer_identity_status: SignerIdentityStatus = SignerIdentityStatus.NOT_ESTABLISHED
     institutional_trust_status: InstitutionalTrustStatus = InstitutionalTrustStatus.NOT_ESTABLISHED
@@ -68,6 +71,28 @@ class VerificationReport(BaseModel):
     @property
     def verified(self) -> bool:
         return self.status == VerificationStatus.PASS
+
+    def to_output_dict(self) -> dict[str, Any]:
+        return {
+            "report_version": self.report_version,
+            "status": self.status.value,
+            "receipt_id": self.receipt_id,
+            "checks": {
+                "schema": self.schema_validity.value,
+                "payload_integrity": self.payload_integrity.value,
+                "signature": self.signature_validity.value,
+                "signer_identity": self.signer_identity_status.value,
+                "institutional_trust": self.institutional_trust_status.value,
+                "revocation": self.revocation_status.value,
+                "authority_validity": self.authority_validity.value,
+                "evidence_completeness": self.evidence_completeness.value,
+            },
+            "findings": [finding.model_dump(mode="json") for finding in self.findings],
+            "changes": [change.model_dump(mode="json") for change in self.changes],
+            "signer_key_id": self.signer_key_id,
+            "trust_level": self.trust_level.value,
+            "canonicalization": self.canonicalization,
+        }
 
 
 class ChainLink(BaseModel):

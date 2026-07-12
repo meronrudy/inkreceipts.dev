@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-
 from tests.support import subprocess_env
+
+ROOT = Path(__file__).resolve().parents[1]
 
 EXAMPLES = [
     "00_five_minute_proof",
@@ -21,11 +21,15 @@ EXAMPLES = [
     "08_batch_verification",
     "09_redacted_external_receipt",
     "10_fastapi_integration",
+    "20_ai_underwriting_referral",
+    "21_ai_claims_payment",
 ]
 
 
 def test_examples_run_and_write_artifacts(tmp_path: Path) -> None:
     for name in EXAMPLES:
+        if name == "10_fastapi_integration" and find_spec("fastapi") is None:
+            continue
         example_dir = ROOT / "examples" / name
         result = subprocess.run(
             [sys.executable, "main.py", str(tmp_path / name)],

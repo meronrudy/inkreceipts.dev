@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 from ._verification.chain import verify_chain, verify_chain_path
-from ._verification.single import load_receipt, validate, verify, verify_bytes, verify_path, verify_receipt, verify_string
+from ._verification.single import (
+    load_receipt,
+    validate,
+    verify,
+    verify_bytes,
+    verify_path,
+    verify_receipt,
+    verify_string,
+)
 from .models import VerificationReport
 
 

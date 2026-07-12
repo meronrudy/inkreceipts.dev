@@ -5,7 +5,10 @@
     "referral",
     "decline",
     "override",
-    "bind"
+    "bind",
+    "payment_recommendation",
+    "payment",
+    "dispute"
   ],
   "control_statuses": [
     "PASS",

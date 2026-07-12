@@ -57,7 +57,12 @@ export default function HomePage() {
   const buildNext = getBuildNext();
   const graph = getDependencyGraph();
   const recentDecisions = listDecisions()
-    .sort((left, right) => right.frontmatter.date.localeCompare(left.frontmatter.date))
+    .filter((decision) => decision.frontmatter.status !== "reserved")
+    .sort(
+      (left, right) =>
+        right.frontmatter.date.localeCompare(left.frontmatter.date) ||
+        right.frontmatter.id.localeCompare(left.frontmatter.id)
+    )
     .slice(0, 3);
   const taskCards = homepageTaskCards();
 
@@ -97,7 +102,7 @@ export default function HomePage() {
           </div>
           <div className="stack-md">
             <VerificationOutput
-              command={runtimeArtifacts.demo_command || "python3 -m inkreceipts demo underwriting --out receipts"}
+              command={runtimeArtifacts.demo_command || "python -m inkreceipts demo underwriting --out receipts"}
               output={runtimeArtifacts.verify_pass || "Generated verification output will appear here after artifact generation."}
             />
             <VerificationOutput output={runtimeArtifacts.verify_fail || "Generated failure output will appear here after tamper verification."} />
@@ -118,7 +123,7 @@ export default function HomePage() {
             ))}
           </div>
           <VerificationOutput
-            command="python3 -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00"
+            command="python -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00"
             output={runtimeArtifacts.verify_fail || "Tamper output will render here after artifact generation."}
           />
           <div className="action-row">

@@ -12,6 +12,7 @@ import {
   questionFrontmatterSchema,
   referenceFrontmatterSchema,
   releaseFrontmatterSchema,
+  securityFrontmatterSchema,
   specificationFrontmatterSchema,
   type CapabilityFrontmatter,
   type DecisionFrontmatter,
@@ -20,6 +21,7 @@ import {
   type QuestionFrontmatter,
   type ReferenceFrontmatter,
   type ReleaseFrontmatter,
+  type SecurityFrontmatter,
   type SpecificationFrontmatter
 } from "@/lib/content/schema";
 
@@ -36,6 +38,7 @@ type CollectionName =
   | "build"
   | "specifications"
   | "reference"
+  | "security"
   | "capabilities"
   | "decisions"
   | "questions"
@@ -47,6 +50,7 @@ const COLLECTION_PATHS: Record<CollectionName, string> = {
   build: "content/guides/build",
   specifications: "content/specifications",
   reference: "content/reference",
+  security: "content/security",
   capabilities: "content/capabilities",
   decisions: "content/decisions",
   questions: "content/questions",
@@ -103,6 +107,10 @@ export function listReferencePages(): ParsedDocument<ReferenceFrontmatter>[] {
   return parseCollection("reference", referenceFrontmatterSchema);
 }
 
+export function listSecurityPages(): ParsedDocument<SecurityFrontmatter>[] {
+  return parseCollection("security", securityFrontmatterSchema);
+}
+
 export function listCapabilities(): ParsedDocument<CapabilityFrontmatter>[] {
   return parseCollection("capabilities", capabilityFrontmatterSchema);
 }
@@ -139,6 +147,10 @@ export function getReferencePage(slug: string): ParsedDocument<ReferenceFrontmat
   return findBySlug(listReferencePages(), slug);
 }
 
+export function getSecurityPage(slug: string): ParsedDocument<SecurityFrontmatter> | undefined {
+  return findBySlug(listSecurityPages(), slug);
+}
+
 export function getCapability(id: string): ParsedDocument<CapabilityFrontmatter> | undefined {
   return findById(listCapabilities(), id);
 }
@@ -156,8 +168,8 @@ export function getRelease(slug: string): ParsedDocument<ReleaseFrontmatter> | u
 }
 
 export function getCollectionIndex(
-  collection: "prove" | "build" | "specifications" | "reference"
-): ParsedDocument<GuideFrontmatter | SpecificationFrontmatter | ReferenceFrontmatter> | undefined {
+  collection: "prove" | "build" | "specifications" | "reference" | "security"
+): ParsedDocument<GuideFrontmatter | SpecificationFrontmatter | ReferenceFrontmatter | SecurityFrontmatter> | undefined {
   if (collection === "prove") {
     return getProveGuide("index");
   }
@@ -167,7 +179,10 @@ export function getCollectionIndex(
   if (collection === "specifications") {
     return getSpecification("index");
   }
-  return getReferencePage("index");
+  if (collection === "reference") {
+    return getReferencePage("index");
+  }
+  return getSecurityPage("index");
 }
 
 export function withoutIndex<T extends { slug: string }>(documents: ParsedDocument<T>[]): ParsedDocument<T>[] {

@@ -16,6 +16,8 @@ class Outcome(BaseModel):
     destination: str | None = None
     reason_code: str | None = None
     subjectivities: list[str] = Field(default_factory=list)
+    human_intervention: str | None = None
+    incident_state: str | None = None
 
     @field_serializer("premium", "limit", "deductible", when_used="json")
     def serialize_decimal(self, value: Decimal | None) -> str | None:

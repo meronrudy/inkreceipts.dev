@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getReferencePage, listReferencePages, listReleases, withoutIndex } from "@/lib/content";
 import { renderMdx } from "@/lib/site/mdx";
 import {
+  getAiRiskProfileSchemaReference,
   getCliHelpReference,
   getFindingCodesReference,
   getPublicEnumsReference,
@@ -29,6 +30,7 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
   const enumData = getPublicEnumsReference();
   const versionMatrix = getVersionMatrixReference();
   const fieldRows = schemaFieldRows();
+  const aiRiskSchema = getAiRiskProfileSchemaReference();
 
   return (
     <div className="page-stack">
@@ -68,7 +70,11 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
                 <li>
                   <Link href="/generated/underwriting-profile-v0.1.json">underwriting-profile-v0.1.json</Link>
                 </li>
+                <li>
+                  <Link href="/generated/ai-risk-profile-v0.1.json">ai-risk-profile-v0.1.json</Link>
+                </li>
               </ul>
+              <p className="content-p">AI risk profile title: {(aiRiskSchema.title as string | undefined) ?? "Unavailable"}</p>
             </div>
           ) : null}
           {slug === "fields" ? (
@@ -120,15 +126,21 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Source</th>
-                      <th>Codes</th>
+                      <th>Code</th>
+                      <th>Category</th>
+                      <th>Severity</th>
+                      <th>Meaning</th>
+                      <th>Required fields</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.entries(findingCodes).map(([source, codes]) => (
-                      <tr key={source}>
-                        <td>{source}</td>
-                        <td>{codes.join(", ")}</td>
+                    {Object.entries(findingCodes).map(([code, metadata]) => (
+                      <tr key={code}>
+                        <td>{code}</td>
+                        <td>{metadata.category}</td>
+                        <td>{metadata.default_severity}</td>
+                        <td>{metadata.normative_meaning}</td>
+                        <td>{metadata.required_fields.join(", ") || "none"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -140,7 +152,7 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
             <div className="reference-block">
               <h2 className="content-h2">Exit semantics</h2>
               <ul className="content-list">
-                <li>`verify`: `0` on pass, `1` on warning or fail.</li>
+                <li>`verify`: `0` on pass, `1` on verification failure, `2` on invalid input, `10` on internal error.</li>
                 <li>`validate`: `0` when every target validates, `1` when any target fails.</li>
                 <li>`verify-batch`: `0` when every receipt passes, `1` otherwise.</li>
                 <li>`doctor`: `0` when the local environment is ready, `1` otherwise.</li>

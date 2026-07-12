@@ -1,0 +1,30 @@
+---
+id: DR-0004
+slug: reserved-migration-gap-0004
+title: Reserved identifier during canonical decision-log migration
+summary: Preserves the public DR-0004 identifier while leaving the historical ADR body in the legacy log only.
+document_type: decision
+status: reserved
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - protocol
+affects: []
+---
+
+## Context
+
+The historical ADR log contained a real `0004` record before the proof-ledger migration, but the canonical decision ledger was published later with different numbering.
+
+## Decision
+
+Reserve `DR-0004` as a tombstone identifier. The historical ADR remains in `docs/decisions/0004-decimal-string-money.md`, but it is not promoted into the canonical proof-ledger sequence.
+
+## Consequences
+
+- Public links remain stable.
+- Migration gaps are explicit rather than silent.
+- The canonical ledger stays authoritative even when historical ADRs remain available for context.

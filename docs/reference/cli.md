@@ -62,7 +62,7 @@ If a command name, help string, or option surface changes without regenerating `
 - That help output alone captures all protocol requirements.
 
 ## Production considerations
-Until repo-root shadowing is removed, CLI capture must run from a temp working directory with an explicit `src` runner or editable install.
+CLI capture runs from an isolated working directory with the canonical `src/` package on `PYTHONPATH`.
 
 ## Related specifications
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)

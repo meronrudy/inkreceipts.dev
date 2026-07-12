@@ -1,0 +1,15 @@
+{
+  "name": "@inkreceipts/verifier-typescript",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "inkreceipts-verify": "./bin/inkreceipts-verify.mjs"
+  },
+  "scripts": {
+    "conformance": "tsx --test test/*.test.ts",
+    "test": "npm run conformance"
+  }
+}

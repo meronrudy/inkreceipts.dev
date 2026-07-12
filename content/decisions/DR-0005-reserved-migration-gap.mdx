@@ -1,0 +1,30 @@
+---
+id: DR-0005
+slug: reserved-migration-gap-0005
+title: Reserved identifier during canonical decision-log migration
+summary: Preserves the public DR-0005 identifier while leaving the historical ADR body in the legacy log only.
+document_type: decision
+status: reserved
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - protocol
+affects: []
+---
+
+## Context
+
+The legacy ADR log recorded an integrity-versus-trust decision before the canonical proof-ledger numbering existed.
+
+## Decision
+
+Reserve `DR-0005` as a tombstone identifier. Historical context remains in `docs/decisions/0005-integrity-vs-trust.md`, while the canonical proof-ledger treatment lives in later accepted decisions such as `DR-0008`.
+
+## Consequences
+
+- Canonical numbering gaps stay explicit.
+- Historical ADRs remain inspectable without rewriting published IDs.
+- The proof ledger can distinguish migration placeholders from active decision records.

@@ -1,0 +1,30 @@
+---
+id: DR-0007
+slug: reserved-migration-gap-0007
+title: Reserved identifier during canonical decision-log migration
+summary: Preserves the public DR-0007 identifier while leaving the historical ADR body in the legacy log only.
+document_type: decision
+status: reserved
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - protocol
+affects: []
+---
+
+## Context
+
+The historical ADR log contains an RFC 8785 canonicalization record that predates the canonical proof-ledger numbering.
+
+## Decision
+
+Reserve `DR-0007` as a tombstone identifier. The historical ADR remains in `docs/decisions/0007-rfc8785-choice.md`, while canonical proof now lives in the capability ledger, public specifications, and conformance vectors.
+
+## Consequences
+
+- Public numbering is explicit.
+- Historical ADR references remain traceable.
+- The canonical protocol proof can evolve without rewriting legacy ADR identifiers.

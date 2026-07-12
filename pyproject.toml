@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inkreceipts"
-version = "0.5.0"
+version = "0.5.1"
 description = "Signed, portable, independently verifiable underwriting decision receipts."
 readme = "README.md"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 requires-python = ">=3.10"
 authors = [
   { name = "Bankabil", email = "opensource@bankabil.com" },
@@ -26,7 +26,6 @@ keywords = [
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
@@ -45,7 +44,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "build>=1.2",
-  "fastapi>=0.111",
   "mypy>=1.10",
   "PyYAML>=6.0",
   "pytest>=8.3",
@@ -53,6 +51,10 @@ dev = [
   "ruff>=0.5",
   "tomli>=2.0; python_version < '3.11'",
   "twine>=5.1",
+]
+fastapi = [
+  "fastapi>=0.111",
+  "uvicorn>=0.30",
 ]
 
 [project.urls]
@@ -84,9 +86,11 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py310"
+extend-exclude = ["legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008", "E501"]
 
 [tool.mypy]
 python_version = "3.10"

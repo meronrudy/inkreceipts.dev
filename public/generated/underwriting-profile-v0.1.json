@@ -8,7 +8,10 @@
         "referral",
         "decline",
         "override",
-        "bind"
+        "bind",
+        "payment_recommendation",
+        "payment",
+        "dispute"
       ]
     },
     "controls": {

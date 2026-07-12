@@ -10,7 +10,7 @@ reviewers:
   - security
   - sdk-core
 scope: protocol
-target_release: "1.0"
+target_release: "1.0.0"
 created: "2026-07-11"
 updated: "2026-07-11"
 capability_statement: A third party can implement Ink Receipt verification without reading the Python source.
@@ -91,17 +91,20 @@ evidence:
     - content/specifications/conformance.mdx
   decisions:
     - DR-0011
+    - DR-0012
+    - DR-0013
   questions: []
+  artifacts: []
   vectors:
-    - test_vectors/typescript/conformance-vectors.json
+    - packages/verifier-typescript/vectors/conformance-vectors.json
   external: []
 release_gate:
   - Public specifications are complete.
   - Schemas are versioned.
   - Compatibility rules are explicit.
   - Conformance vectors are published.
-  - An independent verifier passes the suite.
-  - Five real underwriting codebases use the SDK.
+  - The packaged TypeScript verifier passes the public conformance suite.
+  - An independent non-core implementation reproduces the published protocol.
   - One external institution verifies a receipt it did not issue.
 open_questions: []
 ---

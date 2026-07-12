@@ -1,0 +1,196 @@
+{
+  "$id": "https://inkreceipts.dev/schema/ai-risk-profile-v0.1.json",
+  "properties": {
+    "action": {
+      "enum": [
+        "recommendation",
+        "quote",
+        "referral",
+        "decline",
+        "override",
+        "bind",
+        "payment_recommendation",
+        "payment",
+        "dispute"
+      ]
+    },
+    "actor": {
+      "properties": {
+        "agent_framework": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instruction_set_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "organization",
+        "service",
+        "model"
+      ],
+      "type": "object"
+    },
+    "authority": {
+      "properties": {
+        "approval_required": {
+          "type": "boolean"
+        },
+        "authority_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "human_override_state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "controls": {
+      "items": {
+        "properties": {
+          "attestation_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "invoked": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "WARNING",
+              "FAIL",
+              "SKIPPED"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "dependencies": {
+      "type": "object"
+    },
+    "evidence": {
+      "items": {
+        "properties": {
+          "completeness": {
+            "type": "string"
+          },
+          "provenance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retrieval_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "exposure": {
+      "type": "object"
+    },
+    "integrity": {
+      "properties": {
+        "signature": {
+          "properties": {
+            "trust_level": {
+              "enum": [
+                "unsigned",
+                "development",
+                "registered",
+                "managed",
+                "hardware"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "review": {
+      "properties": {
+        "status": {
+          "enum": [
+            "required",
+            "completed",
+            "bypassed",
+            "not_required",
+            "escalated",
+            "overridden"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "uncertainty": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "actor",
+    "authority",
+    "evidence",
+    "controls",
+    "review",
+    "outcome",
+    "consequence",
+    "exposure",
+    "uncertainty",
+    "dependencies"
+  ],
+  "title": "AI Risk Receipt Profile v0.1",
+  "type": "object"
+}

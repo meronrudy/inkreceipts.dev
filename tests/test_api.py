@@ -15,6 +15,8 @@ def test_mock_receipt_verify_and_profile() -> None:
     report = receipt.verify()
 
     assert report.status == ink.VerificationStatus.PASS
+    assert report.authority_validity == ink.VerificationStatus.PASS
+    assert report.evidence_completeness == ink.VerificationStatus.PASS
     assert receipt.matches_profile("underwriting-quote-v1")
     assert receipt.outcome.premium == Decimal("18420.00")
     assert receipt.integrity.signature is not None
@@ -91,6 +93,8 @@ def test_legacy_receipt_verifies_in_compatibility_mode() -> None:
 
     assert report.status == ink.VerificationStatus.WARNING
     assert report.signature_validity == ink.VerificationStatus.UNAVAILABLE
+    assert report.authority_validity == ink.VerificationStatus.UNAVAILABLE
+    assert report.evidence_completeness == ink.VerificationStatus.UNAVAILABLE
 
 
 def test_expired_signer_metadata_warns_without_invalidating_signature() -> None:
@@ -116,3 +120,12 @@ def test_expired_signer_metadata_warns_without_invalidating_signature() -> None:
     assert report.revocation_status == ink.RevocationStatus.EXPIRED
     assert report.status == ink.VerificationStatus.WARNING
     assert any(finding.code == "SIGNER_METADATA_EXPIRED" for finding in report.findings)
+
+
+def test_verification_report_output_shape() -> None:
+    receipt = ink.mock_receipt("quote")
+    output = receipt.verify().to_output_dict()
+
+    assert output["report_version"] == "0.1"
+    assert output["checks"]["authority_validity"] == "PASS"
+    assert output["checks"]["evidence_completeness"] == "PASS"

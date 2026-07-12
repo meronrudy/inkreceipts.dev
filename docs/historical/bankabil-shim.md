@@ -10,7 +10,7 @@ profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
 last_verified_date: 2026-07-11
 related_tests:
-  - tests/test_compatibility.py
+  - tests/test_bankabil_compatibility.py
 related_examples: []
 related_specs:
   - docs/rely-on-it/compatibility-policy.md
@@ -61,4 +61,4 @@ Migrate active users to `inkreceipts` before the next major release removes the 
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)
 
 ## Integrity metadata
-- Compatibility evidence: `tests/test_compatibility.py`
+- Compatibility evidence: `tests/test_bankabil_compatibility.py`

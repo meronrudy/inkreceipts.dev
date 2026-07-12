@@ -1,38 +1,202 @@
 {
-  "src/inkreceipts/_verification/chain.py": [
-    "IR-CHAIN-001",
-    "IR-CHAIN-002",
-    "IR-CHAIN-003",
-    "IR-CHAIN-004",
-    "IR-CHAIN-005",
-    "IR-CHAIN-006",
-    "IR-CHAIN-007"
-  ],
-  "src/inkreceipts/_verification/single.py": [
-    "LEGACY_COMPATIBILITY",
-    "LEGACY_DIGEST_MISMATCH",
-    "LEGACY_SIGNATURE_INVALID",
-    "LEGACY_UNSIGNED",
-    "MISSING_CONTROLS",
-    "MISSING_EVIDENCE",
-    "OBSERVED_SIGNATURE_INVALID",
-    "RECEIPT_VERIFIED",
-    "SIGNATURE_INVALID",
-    "SIGNED_PAYLOAD_DIGEST_MISMATCH",
-    "SIGNED_PAYLOAD_MODIFIED",
-    "SIGNER_METADATA_EXPIRED",
-    "UNSIGNED_RECEIPT"
-  ],
-  "src/inkreceipts/disclosure.py": [
-    "DISCLOSURE_BOUND",
-    "IR-DISCLOSE-001",
-    "IR-DISCLOSE-002",
-    "IR-DISCLOSE-003",
-    "IR-DISCLOSE-004"
-  ],
-  "src/inkreceipts/doctor.py": [
-    "DEMO_READY",
-    "KEY_READY",
-    "RUNTIME"
-  ]
+  "AUTHORITY_REVIEW_REQUIRED": {
+    "category": "authority",
+    "default_severity": "WARNING",
+    "normative_meaning": "Authority requires human review or approval before the action can be treated as complete.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "DEMO_READY": {
+    "category": "operational",
+    "default_severity": "PASS",
+    "normative_meaning": "The local demo flow issued, wrote, and verified the expected receipt artifacts.",
+    "required_fields": []
+  },
+  "DISCLOSURE_BOUND": {
+    "category": "disclosure",
+    "default_severity": "PASS",
+    "normative_meaning": "The disclosure manifest correctly binds the source and disclosed receipts.",
+    "required_fields": []
+  },
+  "EVIDENCE_INCOMPLETE": {
+    "category": "evidence",
+    "default_severity": "WARNING",
+    "normative_meaning": "Evidence completeness is limited even though the receipt structure and signature may still validate.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-001": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "A referenced parent receipt is missing from the verified chain.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-002": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "A parent digest does not match the referenced artifact.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-003": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "The parent action does not satisfy the expected workflow sequence.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-004": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "A parent appears after its child in the supplied chain order.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-005": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "Signer organization continuity is broken across the receipt chain.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-006": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "Authority continuity is broken across the receipt chain.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-CHAIN-007": {
+    "category": "chain",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt profile is unsupported for chain verification.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "IR-DISCLOSE-001": {
+    "category": "disclosure",
+    "default_severity": "FAIL",
+    "normative_meaning": "The disclosure manifest source receipt identifier does not match the original receipt.",
+    "required_fields": []
+  },
+  "IR-DISCLOSE-002": {
+    "category": "disclosure",
+    "default_severity": "FAIL",
+    "normative_meaning": "The disclosure manifest source digest does not match the original receipt.",
+    "required_fields": []
+  },
+  "IR-DISCLOSE-003": {
+    "category": "disclosure",
+    "default_severity": "FAIL",
+    "normative_meaning": "The disclosure manifest derived receipt identifier does not match the disclosed receipt.",
+    "required_fields": []
+  },
+  "IR-DISCLOSE-004": {
+    "category": "disclosure",
+    "default_severity": "FAIL",
+    "normative_meaning": "The disclosure manifest derived digest does not match the disclosed receipt.",
+    "required_fields": []
+  },
+  "KEY_READY": {
+    "category": "operational",
+    "default_severity": "PASS",
+    "normative_meaning": "A development signing key is available for local proof execution.",
+    "required_fields": []
+  },
+  "LEGACY_COMPATIBILITY": {
+    "category": "compatibility",
+    "default_severity": "WARNING",
+    "normative_meaning": "A legacy Bankabil or earlier Ink Receipt artifact was verified through compatibility mode.",
+    "required_fields": []
+  },
+  "LEGACY_DIGEST_MISMATCH": {
+    "category": "compatibility",
+    "default_severity": "FAIL",
+    "normative_meaning": "The legacy receipt digest does not match the observed payload.",
+    "required_fields": []
+  },
+  "LEGACY_SIGNATURE_INVALID": {
+    "category": "compatibility",
+    "default_severity": "FAIL",
+    "normative_meaning": "The legacy signature snapshot does not validate.",
+    "required_fields": []
+  },
+  "LEGACY_UNSIGNED": {
+    "category": "compatibility",
+    "default_severity": "WARNING",
+    "normative_meaning": "The legacy artifact is unsigned, so only payload structure can be checked.",
+    "required_fields": []
+  },
+  "MISSING_CONTROLS": {
+    "category": "schema",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt is missing required control results.",
+    "required_fields": []
+  },
+  "MISSING_EVIDENCE": {
+    "category": "schema",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt is missing required evidence references.",
+    "required_fields": []
+  },
+  "OBSERVED_SIGNATURE_INVALID": {
+    "category": "signature",
+    "default_severity": "FAIL",
+    "normative_meaning": "The signature is not valid for the observed payload.",
+    "required_fields": []
+  },
+  "RECEIPT_VERIFIED": {
+    "category": "integrity",
+    "default_severity": "PASS",
+    "normative_meaning": "Structural validity, payload integrity, and signature validity passed for the observed receipt.",
+    "required_fields": []
+  },
+  "RUNTIME": {
+    "category": "operational",
+    "default_severity": "PASS",
+    "normative_meaning": "The current Python runtime is supported for the local proof path.",
+    "required_fields": []
+  },
+  "SIGNATURE_INVALID": {
+    "category": "signature",
+    "default_severity": "FAIL",
+    "normative_meaning": "The signature does not validate against the signed payload snapshot.",
+    "required_fields": []
+  },
+  "SIGNED_PAYLOAD_DIGEST_MISMATCH": {
+    "category": "integrity",
+    "default_severity": "FAIL",
+    "normative_meaning": "The stored signed payload does not match the recorded payload digest.",
+    "required_fields": []
+  },
+  "SIGNED_PAYLOAD_MODIFIED": {
+    "category": "integrity",
+    "default_severity": "FAIL",
+    "normative_meaning": "The observed signable payload differs from the payload bound by the signature.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "SIGNER_METADATA_EXPIRED": {
+    "category": "trust",
+    "default_severity": "WARNING",
+    "normative_meaning": "Signer metadata expired after signing; credential freshness remains separate from signature validity.",
+    "required_fields": []
+  },
+  "UNSIGNED_RECEIPT": {
+    "category": "integrity",
+    "default_severity": "WARNING",
+    "normative_meaning": "The receipt is unsigned, so payload integrity cannot be fully established.",
+    "required_fields": []
+  }
 }

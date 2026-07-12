@@ -1,4 +1,5 @@
 from .actor import Actor
+from .ai_risk import DependencyContext, Exposure, Uncertainty
 from .authority import Authority
 from .consequence import Consequence
 from .control import Control
@@ -9,8 +10,8 @@ from .enums import (
     EvidenceDisclosure,
     FindingSeverity,
     InstitutionalTrustStatus,
-    RevocationStatus,
     ReviewStatus,
+    RevocationStatus,
     SignerIdentityStatus,
     TrustLevel,
     VerificationStatus,
@@ -27,6 +28,8 @@ from .review import Review
 __all__ = [
     "Action",
     "Actor",
+    "DependencyContext",
+    "Exposure",
     "Authority",
     "Consequence",
     "Control",
@@ -52,6 +55,7 @@ __all__ = [
     "Signature",
     "SignerIdentityStatus",
     "TrustLevel",
+    "Uncertainty",
     "VerificationReport",
     "VerificationStatus",
 ]

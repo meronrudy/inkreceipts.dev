@@ -15,7 +15,7 @@ export const capabilityStatusSchema = z.enum([
   "released",
   "deprecated"
 ]);
-export const decisionStatusSchema = z.enum(["accepted", "rejected", "deferred", "superseded"]);
+export const decisionStatusSchema = z.enum(["accepted", "rejected", "deferred", "superseded", "reserved"]);
 export const questionStatusSchema = z.enum(["open", "researching", "decision-ready", "resolved", "deferred"]);
 export const releaseStatusSchema = z.enum(["planned", "current", "superseded"]);
 
@@ -67,6 +67,12 @@ export const referenceFrontmatterSchema = commonDocSchema.extend({
   excludes: z.array(z.string()).default([])
 });
 
+export const securityFrontmatterSchema = commonDocSchema.extend({
+  document_type: z.literal("security"),
+  status: guideStatusSchema,
+  security_scope: z.enum(["threat-model", "assurance"])
+});
+
 const dependencySchema = z.object({
   requires: z.array(z.string()).default([]),
   blocks: z.array(z.string()).default([])
@@ -107,6 +113,7 @@ const evidenceLinksSchema = z.object({
   specifications: z.array(z.string()).default([]),
   decisions: z.array(z.string()).default([]),
   questions: z.array(z.string()).default([]),
+  artifacts: z.array(z.string()).default([]),
   vectors: z.array(z.string()).default([]),
   external: z.array(z.string()).default([])
 });
@@ -183,6 +190,7 @@ export const productFrontmatterSchema = commonDocSchema.extend({
 export type GuideFrontmatter = z.output<typeof guideFrontmatterSchema>;
 export type SpecificationFrontmatter = z.output<typeof specificationFrontmatterSchema>;
 export type ReferenceFrontmatter = z.output<typeof referenceFrontmatterSchema>;
+export type SecurityFrontmatter = z.output<typeof securityFrontmatterSchema>;
 export type CapabilityFrontmatter = z.output<typeof capabilityFrontmatterSchema>;
 export type DecisionFrontmatter = z.output<typeof decisionFrontmatterSchema>;
 export type QuestionFrontmatter = z.output<typeof questionFrontmatterSchema>;

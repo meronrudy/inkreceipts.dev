@@ -9,7 +9,7 @@ owner: developer-experience
 reviewers:
   - sdk-core
 scope: developer-experience
-target_release: "0.5"
+target_release: "0.6.0"
 created: "2026-07-11"
 updated: "2026-07-11"
 capability_statement: A new engineer can install the SDK, issue a receipt, verify it, tamper with it, and observe precise verification failure in under thirty minutes.
@@ -86,15 +86,28 @@ evidence:
     - content/specifications/conformance.mdx
   decisions:
     - DR-0011
+    - DR-0013
   questions:
     - Q-003
+  artifacts:
+    - evidence/activation/protocol.md
+    - evidence/activation/evaluator-template.yaml
+    - evidence/activation/run-001.yaml
+    - evidence/activation/run-002.yaml
+    - evidence/activation/run-003.yaml
+    - evidence/activation/run-004.yaml
+    - evidence/activation/run-005.yaml
+    - evidence/activation/observed-failures.yaml
+    - evidence/activation/remediation-log.md
+    - evidence/activation/summary.json
   vectors: []
   external: []
 release_gate:
   - Five unfamiliar evaluators attempt the loop.
-  - Median successful completion is under thirty minutes.
+  - Successful unaided completion remains under thirty minutes.
   - No undocumented setup is required.
   - Failure points are recorded.
+  - Active intervention time is retained beside elapsed completion time.
   - Primary examples run in CI.
 open_questions: []
 build_next:

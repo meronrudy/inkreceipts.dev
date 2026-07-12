@@ -10,7 +10,7 @@ profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
 last_verified_date: 2026-07-11
 related_tests:
-  - tests/test_compatibility.py
+  - tests/test_bankabil_compatibility.py
 related_examples: []
 related_specs:
   - docs/rely-on-it/compatibility-policy.md
@@ -45,7 +45,7 @@ The application uses the canonical package and CLI while the deprecated shim rem
 Run compatibility tests and confirm the deprecated CLI warns while still forwarding.
 
 ## Expected verification
-`tests/test_compatibility.py` passes and the deprecation warning is visible.
+`tests/test_bankabil_compatibility.py` passes and the deprecation warning is visible.
 
 ## Failure demonstration
 If a codebase still depends on `bankabil` after the shim is removed, imports or commands fail immediately.
@@ -65,4 +65,4 @@ Complete the migration before `1.0` removes the shim.
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)
 
 ## Integrity metadata
-- Compatibility evidence: `tests/test_compatibility.py`
+- Compatibility evidence: `tests/test_bankabil_compatibility.py`

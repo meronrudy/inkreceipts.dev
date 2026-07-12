@@ -57,11 +57,20 @@ Production-only:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+npm install
+python scripts/check_repository.py
 inkreceipts demo underwriting --out receipts
 inkreceipts verify receipts/underwriting-quote.json
 inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
 inkreceipts verify receipts/underwriting-quote-tampered.json
+```
+
+Windows PowerShell activation:
+
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
 ## Expected artifact
@@ -76,7 +85,7 @@ inkreceipts verify receipts/underwriting-quote.json
 Source artifact: [`public/generated/verify-pass.txt`](public/generated/verify-pass.txt)
 
 Expected statuses:
-- `Schema validity: PASS`
+- `Structural validity: PASS`
 - `Payload integrity: PASS`
 - `Signature validity: PASS`
 - `Signer identity: SELF_ASSERTED`
@@ -118,4 +127,4 @@ Use the repo examples for local proof and CI regression. Replace the development
 - Docs site source: `app/`, `content/`, `lib/site/`
 - Generated outputs: `public/generated/`, `data/generated/`
 - Schemas: `schemas/receipt-v0.1.json`, `schemas/underwriting-profile-v0.1.json`
-- Compatibility note: repo-root legacy packages still exist, so generated docs use an explicit `src` runner or editable install path
+- Compatibility note: legacy repo-root packages were quarantined to historical storage, so clean-clone imports resolve through the canonical `src/` package only

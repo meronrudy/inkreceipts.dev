@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-
 from tests.support import subprocess_env
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_generated_artifacts_are_current() -> None:

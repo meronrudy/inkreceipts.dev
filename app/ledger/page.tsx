@@ -26,7 +26,14 @@ export default function LedgerPage() {
   const capabilities = listCapabilities();
   const buildNext = getBuildNext();
   const questions = listQuestions().filter((question) => question.frontmatter.status !== "resolved");
-  const decisions = listDecisions().slice(0, 4);
+  const decisions = listDecisions()
+    .filter((decision) => decision.frontmatter.status !== "reserved")
+    .sort(
+      (left, right) =>
+        right.frontmatter.date.localeCompare(left.frontmatter.date) ||
+        right.frontmatter.id.localeCompare(left.frontmatter.id)
+    )
+    .slice(0, 4);
   const products = listProducts();
 
   return (

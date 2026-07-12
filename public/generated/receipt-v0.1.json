@@ -7,7 +7,10 @@
         "referral",
         "decline",
         "override",
-        "bind"
+        "bind",
+        "payment_recommendation",
+        "payment",
+        "dispute"
       ],
       "title": "Action",
       "type": "string"
@@ -15,21 +18,93 @@
     "Actor": {
       "additionalProperties": false,
       "properties": {
+        "agent_framework": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Framework"
+        },
         "environment": {
           "default": "production",
           "minLength": 1,
           "title": "Environment",
           "type": "string"
         },
+        "instruction_set_reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instruction Set Reference"
+        },
         "model": {
           "minLength": 1,
           "title": "Model",
           "type": "string"
         },
+        "model_family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Family"
+        },
+        "model_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Provider"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Version"
+        },
         "organization": {
           "minLength": 1,
           "title": "Organization",
           "type": "string"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Version"
         },
         "service": {
           "minLength": 1,
@@ -48,12 +123,41 @@
     "Authority": {
       "additionalProperties": false,
       "properties": {
+        "approval_required": {
+          "default": false,
+          "title": "Approval Required",
+          "type": "boolean"
+        },
+        "authority_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authority Source"
+        },
         "currency": {
           "default": "USD",
           "maxLength": 3,
           "minLength": 3,
           "title": "Currency",
           "type": "string"
+        },
+        "human_override_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Human Override State"
         },
         "limit": {
           "anyOf": [
@@ -126,6 +230,18 @@
           "title": "Kind",
           "type": "string"
         },
+        "operational_consequence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operational Consequence"
+        },
         "summary": {
           "anyOf": [
             {
@@ -148,6 +264,23 @@
     "Control": {
       "additionalProperties": false,
       "properties": {
+        "attestation_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attestation State"
+        },
+        "configured": {
+          "default": true,
+          "title": "Configured",
+          "type": "boolean"
+        },
         "detail": {
           "anyOf": [
             {
@@ -159,6 +292,11 @@
           ],
           "default": null,
           "title": "Detail"
+        },
+        "invoked": {
+          "default": true,
+          "title": "Invoked",
+          "type": "boolean"
         },
         "name": {
           "minLength": 1,
@@ -186,6 +324,92 @@
       "title": "ControlStatus",
       "type": "string"
     },
+    "DependencyContext": {
+      "additionalProperties": false,
+      "properties": {
+        "cloud_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cloud Provider"
+        },
+        "external_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "External Tools",
+          "type": "array"
+        },
+        "identity_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identity Provider"
+        },
+        "model_provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Provider"
+        },
+        "policy_engine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy Engine"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "retrieval_corpus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieval Corpus"
+        }
+      },
+      "title": "DependencyContext",
+      "type": "object"
+    },
     "Evidence": {
       "additionalProperties": false,
       "properties": {
@@ -200,6 +424,12 @@
           ],
           "default": null,
           "title": "Classification"
+        },
+        "completeness": {
+          "default": "complete",
+          "minLength": 1,
+          "title": "Completeness",
+          "type": "string"
         },
         "disclosure": {
           "$ref": "#/$defs/EvidenceDisclosure",
@@ -222,6 +452,18 @@
           "default": null,
           "title": "Media Type"
         },
+        "provenance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provenance"
+        },
         "reference": {
           "minLength": 1,
           "title": "Reference",
@@ -238,6 +480,18 @@
           ],
           "default": null,
           "title": "Retention"
+        },
+        "retrieval_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieval Source"
         },
         "sha256": {
           "maxLength": 64,
@@ -262,6 +516,86 @@
       ],
       "title": "EvidenceDisclosure",
       "type": "string"
+    },
+    "Exposure": {
+      "additionalProperties": false,
+      "properties": {
+        "affected_asset": {
+          "minLength": 1,
+          "title": "Affected Asset",
+          "type": "string"
+        },
+        "affected_party": {
+          "minLength": 1,
+          "title": "Affected Party",
+          "type": "string"
+        },
+        "currency": {
+          "default": "USD",
+          "maxLength": 3,
+          "minLength": 3,
+          "title": "Currency",
+          "type": "string"
+        },
+        "economic_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Economic Value"
+        },
+        "jurisdiction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Jurisdiction"
+        },
+        "potential_severity_band": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Potential Severity Band"
+        },
+        "reversibility": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reversibility"
+        }
+      },
+      "required": [
+        "affected_asset",
+        "affected_party"
+      ],
+      "title": "Exposure",
+      "type": "object"
     },
     "IntegrityMetadata": {
       "additionalProperties": false,
@@ -348,6 +682,30 @@
           ],
           "default": null,
           "title": "Destination"
+        },
+        "human_intervention": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Human Intervention"
+        },
+        "incident_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Incident State"
         },
         "limit": {
           "anyOf": [
@@ -590,6 +948,61 @@
       ],
       "title": "TrustLevel",
       "type": "string"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "model_disagreement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Disagreement"
+        },
+        "out_of_distribution": {
+          "default": false,
+          "title": "Out Of Distribution",
+          "type": "boolean"
+        },
+        "unresolved_ambiguity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unresolved Ambiguity"
+        }
+      },
+      "title": "Uncertainty",
+      "type": "object"
     }
   },
   "$id": "https://inkreceipts.dev/schema/receipt-v0.1.json",
@@ -615,6 +1028,17 @@
       "title": "Controls",
       "type": "array"
     },
+    "dependencies": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DependencyContext"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "evidence": {
       "items": {
         "$ref": "#/$defs/Evidence"
@@ -622,6 +1046,17 @@
       "minItems": 1,
       "title": "Evidence",
       "type": "array"
+    },
+    "exposure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Exposure"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "integrity": {
       "$ref": "#/$defs/IntegrityMetadata"
@@ -667,6 +1102,17 @@
       "format": "date-time",
       "title": "Timestamp",
       "type": "string"
+    },
+    "uncertainty": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Uncertainty"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

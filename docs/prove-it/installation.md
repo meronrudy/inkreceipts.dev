@@ -42,7 +42,9 @@ Development-only:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+python scripts/check_repository.py --skip-site
 inkreceipts --help
 ```
 
@@ -57,7 +59,7 @@ python -c "import inkreceipts; print(inkreceipts.__version__)"
 
 ## Expected verification
 - CLI help prints the canonical `inkreceipts` commands
-- the Python import resolves to version `0.5.0`
+- the Python import resolves to version `0.5.1`
 
 ## Failure demonstration
 If the install runs from an ambiguous repo-root package path instead of the canonical `src/` install, generated docs may capture stale Bankabil output instead of the new CLI surface.
@@ -72,7 +74,7 @@ If the install runs from an ambiguous repo-root package path instead of the cano
 - That any receipt has been produced yet.
 
 ## Production considerations
-Use `pip install inkreceipts` after publication. Until then, repo verification uses `pip install -e .` or explicit `src` runners.
+Use `pip install inkreceipts` after publication. Until then, repo verification uses `pip install -e ".[dev]"` plus `python scripts/check_repository.py`.
 
 ## Related specifications
 - [CLI reference](../reference/cli.md)

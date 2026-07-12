@@ -48,8 +48,10 @@ ADR_SECTIONS = [
 ]
 PROHIBITED_PATTERNS = [
     re.compile(r"\benterprise-grade trust\b", re.IGNORECASE),
+    re.compile(r"\binsurance-grade\b", re.IGNORECASE),
     re.compile(r"\bmilitary-grade encryption\b", re.IGNORECASE),
     re.compile(r"\btamper-proof\b", re.IGNORECASE),
+    re.compile(r"\bactuarially validated\b", re.IGNORECASE),
     re.compile(r"\bverified identity\b", re.IGNORECASE),
     re.compile(r"\bauthentic and unaltered\b", re.IGNORECASE),
 ]
@@ -86,7 +88,7 @@ def _canonical_pages() -> list[Path]:
 
 
 def _adr_pages() -> list[Path]:
-    return sorted((ROOT / "docs" / "decisions").glob("*.md"))
+    return sorted(path for path in (ROOT / "docs" / "decisions").glob("*.md") if path.name[:4].isdigit())
 
 
 def _check_frontmatter(path: Path, data: dict, errors: list[str]) -> None:

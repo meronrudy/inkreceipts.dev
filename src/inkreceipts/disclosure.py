@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .models import DisclosureLineage, DisclosureManifest, Finding, FindingSeverity, InkReceipt, ParentReceipt
+from .models import DisclosureLineage, DisclosureManifest, Finding, FindingSeverity, InkReceipt
 from .utils import compare_values
 
 

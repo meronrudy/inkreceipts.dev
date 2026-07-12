@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from decimal import Decimal
+
 from tests.support import load_sdk
 
 ink = load_sdk()

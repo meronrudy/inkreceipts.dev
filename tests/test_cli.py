@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
-from tests.support import subprocess_env
+from tests.support import load_sdk_submodule, subprocess_env
 
 CLI_BOOTSTRAP = (
     "import sys; "
@@ -108,6 +107,10 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
     assert schema.returncode == 0, schema.stdout + schema.stderr
     assert '"$id": "https://inkreceipts.dev/schema/receipt-v0.1.json"' in schema.stdout
 
+    ai_risk_schema = _cli(tmp_path, "schema", "--name", "ai-risk-profile")
+    assert ai_risk_schema.returncode == 0, ai_risk_schema.stdout + ai_risk_schema.stderr
+    assert '"$id": "https://inkreceipts.dev/schema/ai-risk-profile-v0.1.json"' in ai_risk_schema.stdout
+
     validate = _cli(tmp_path, "validate", str(receipt_path))
     assert validate.returncode == 0, validate.stdout + validate.stderr
 
@@ -125,3 +128,30 @@ def test_verify_chain_command(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Chain verification: PASS" in result.stdout
     assert "recommendation" in result.stdout
+
+
+def test_verify_json_output_and_exit_codes(tmp_path: Path) -> None:
+    demo = _cli(tmp_path, "demo", "underwriting", "--out", str(tmp_path / "receipts"))
+    assert demo.returncode == 0, demo.stdout + demo.stderr
+
+    receipt_path = tmp_path / "receipts" / "underwriting-quote.json"
+    result = _cli(tmp_path, "verify", str(receipt_path), "--format", "json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    payload = json.loads(result.stdout)
+    assert payload["report_version"] == "0.1"
+    assert payload["checks"]["authority_validity"] == "PASS"
+    assert payload["checks"]["evidence_completeness"] == "PASS"
+    assert payload["checks"]["institutional_trust"] == "NOT_ESTABLISHED"
+
+    invalid = _cli(tmp_path, "verify", "not-json")
+    assert invalid.returncode == 2, invalid.stdout + invalid.stderr
+
+
+def test_run_maps_internal_errors_to_exit_code_10(monkeypatch) -> None:
+    cli = load_sdk_submodule("cli")
+
+    def explode(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(cli, "app", explode)
+    assert cli.run([]) == 10

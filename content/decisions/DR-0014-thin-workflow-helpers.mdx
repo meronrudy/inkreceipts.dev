@@ -1,0 +1,31 @@
+---
+id: DR-0014
+slug: thin-workflow-helpers
+title: Keep workflow helpers thin wrappers over the shared receipt constructor
+summary: Preserves ergonomic underwriting helpers without turning them into hidden policy engines or orchestration frameworks.
+document_type: decision
+status: accepted
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - underwriting-domain
+affects:
+  - IR-CAP-006
+---
+
+## Context
+
+Recommendation, quote, referral, override, and bind helpers improve usability, but they weaken the SDK if they accumulate hidden decision logic.
+
+## Decision
+
+Keep workflow helpers as thin wrappers over the shared receipt constructor and underwriting profile. Host applications remain responsible for policy, orchestration, and control logic.
+
+## Consequences
+
+- The SDK stays inspectable.
+- Workflow helpers remain easy to port across languages.
+- Capability proof focuses on receipts and verification rather than framework behavior.

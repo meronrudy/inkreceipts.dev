@@ -1,0 +1,30 @@
+---
+id: DR-0006
+slug: reserved-migration-gap-0006
+title: Reserved identifier during canonical decision-log migration
+summary: Preserves the public DR-0006 identifier while leaving the historical ADR body in the legacy log only.
+document_type: decision
+status: reserved
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - privacy
+affects: []
+---
+
+## Context
+
+The historical ADR log contains a detached-evidence record that predates the canonical proof-ledger numbering.
+
+## Decision
+
+Reserve `DR-0006` as a tombstone identifier and keep the original ADR in `docs/decisions/0006-detached-evidence-default.md` as historical material only.
+
+## Consequences
+
+- The canonical ledger does not silently skip identifiers.
+- Historical privacy context remains available without renumbering.
+- Readers can distinguish governed canonical decisions from legacy ADR references.

@@ -15,3 +15,6 @@ class Evidence(BaseModel):
     disclosure: EvidenceDisclosure = EvidenceDisclosure.RESTRICTED
     classification: str | None = None
     retention: str | None = None
+    retrieval_source: str | None = None
+    provenance: str | None = None
+    completeness: str = Field(default="complete", min_length=1)

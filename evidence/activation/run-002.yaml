@@ -1,0 +1,60 @@
+schema_version: "1"
+
+run_id: activation-002
+evaluator:
+  anonymous_id: evaluator-002
+  prior_inkreceipts_experience: none
+  python_experience:
+    level: intermediate
+  domain_experience:
+    underwriting: false
+    cryptography: false
+
+environment:
+  operating_system: ""
+  architecture: ""
+  python_version: ""
+  shell: ""
+  package_installer: pip
+
+timing:
+  start_time_utc: ""
+  end_time_utc: ""
+  elapsed_seconds: 0
+  active_seconds: 0
+
+steps:
+  cloned_repository:
+    completed: false
+    timestamp: ""
+  created_environment:
+    completed: false
+    timestamp: ""
+  installed_package:
+    completed: false
+    timestamp: ""
+  issued_receipt:
+    completed: false
+    timestamp: ""
+  verified_receipt:
+    completed: false
+    timestamp: ""
+  tampered_receipt:
+    completed: false
+    timestamp: ""
+  observed_verification_failure:
+    completed: false
+    timestamp: ""
+
+assistance:
+  required: false
+  interventions: []
+
+undocumented_requirements: []
+failure_points: []
+
+result:
+  completed: false
+  unaided: false
+  under_thirty_minutes: false
+  outcome: pending

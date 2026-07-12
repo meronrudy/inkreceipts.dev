@@ -1,19 +1,41 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from .models import ChainVerificationReport, InkReceipt, VerificationReport, VerificationStatus
 
 
-def render_verification(report: VerificationReport) -> str:
+@dataclass(frozen=True)
+class RenderContext:
+    stable: bool = False
+
+
+def _render_context(context: RenderContext | None) -> RenderContext:
+    return context or RenderContext()
+
+
+def _render_signer_key(report: VerificationReport, *, context: RenderContext) -> str:
+    if not context.stable:
+        return report.signer_key_id or "none"
+    if report.signer_key_id:
+        return "ink:key:<development>"
+    return "none"
+
+
+def render_verification(report: VerificationReport, *, context: RenderContext | None = None) -> str:
+    active_context = _render_context(context)
     lines = [
+        f"Report version: {report.report_version}",
         f"Structural validity: {report.structural_validity.value}",
         f"Payload integrity: {report.payload_integrity.value}",
         f"Signature validity: {report.signature_validity.value}",
-        f"Signer key: {report.signer_key_id or 'none'}",
+        f"Authority validity: {report.authority_validity.value}",
+        f"Evidence completeness: {report.evidence_completeness.value}",
         f"Signer identity: {report.signer_identity_status.value}",
         f"Institutional trust: {report.institutional_trust_status.value}",
         f"Revocation status: {report.revocation_status.value}",
+        f"Signer key: {_render_signer_key(report, context=active_context)}",
         f"Trust level: {report.trust_level.value}",
         f"Verification: {report.status.value}",
     ]
@@ -39,13 +61,24 @@ def render_chain_verification(report: ChainVerificationReport) -> str:
     return "\n".join(lines)
 
 
-def render_receipt(receipt: InkReceipt, report: VerificationReport, *, path: str | Path | None = None, next_step: str | None = None) -> str:
+def render_receipt(
+    receipt: InkReceipt,
+    report: VerificationReport,
+    *,
+    path: str | Path | None = None,
+    next_step: str | None = None,
+    context: RenderContext | None = None,
+) -> str:
+    active_context = _render_context(context)
     authority_limit = receipt.authority.limit or "n/a"
     consequence_value = receipt.consequence.economic_value or "n/a"
+    submission_or_reason = receipt.outcome.reason_code or receipt.receipt_id
+    if active_context.stable and submission_or_reason == receipt.receipt_id:
+        submission_or_reason = "ir_<receipt_id>"
     lines = [
         "CAPTURE",
         "Underwriting recommendation recorded" if receipt.action.value == "recommendation" else "Underwriting receipt recorded",
-        f"Submission/Reason: {receipt.outcome.reason_code or receipt.receipt_id}",
+        f"Submission/Reason: {submission_or_reason}",
         f"Actor: {receipt.actor.organization} / {receipt.actor.service}",
         f"Model version: {receipt.actor.model}",
         f"Policy version: {receipt.authority.profile}",
@@ -65,11 +98,16 @@ def render_receipt(receipt: InkReceipt, report: VerificationReport, *, path: str
             f"Economic value: {consequence_value} {receipt.consequence.currency}",
             "",
             "VERIFY",
-            "Structural validity, integrity, and signature status are reported separately.",
+            "Structural validity, integrity, authority, evidence completeness, and trust are reported separately.",
             f"Structural validity: {report.structural_validity.value}",
-            f"Authority present: {'PASS' if bool(receipt.authority.principal) else 'FAIL'}",
-            f"Controls recorded: {'PASS' if bool(receipt.controls) else 'FAIL'}",
-            f"Signer key: {report.signer_key_id or 'none'}",
+            f"Payload integrity: {report.payload_integrity.value}",
+            f"Signature validity: {report.signature_validity.value}",
+            f"Authority validity: {report.authority_validity.value}",
+            f"Evidence completeness: {report.evidence_completeness.value}",
+            f"Signer identity: {report.signer_identity_status.value}",
+            f"Institutional trust: {report.institutional_trust_status.value}",
+            f"Revocation status: {report.revocation_status.value}",
+            f"Signer key: {_render_signer_key(report, context=active_context)}",
             f"Trust level: {report.trust_level.value}",
         ]
     )
@@ -78,7 +116,7 @@ def render_receipt(receipt: InkReceipt, report: VerificationReport, *, path: str
     if next_step:
         lines.extend(["Next step", next_step])
     if report.changes:
-        lines.extend(["", render_verification(report)])
+        lines.extend(["", render_verification(report, context=active_context)])
     return "\n".join(lines)
 
 
@@ -93,3 +131,7 @@ def explain(report: VerificationReport) -> str:
     if report.findings:
         return report.findings[0].message
     return "Verification unavailable."
+
+
+def render_verification_json(report: VerificationReport) -> dict[str, object]:
+    return report.to_output_dict()

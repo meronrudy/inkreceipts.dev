@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from ..constants import DEFAULT_PROFILE, RECEIPT_KIND, RECEIPT_SCHEMA_ID
 from .actor import Actor
+from .ai_risk import DependencyContext, Exposure, Uncertainty
 from .authority import Authority
 from .consequence import Consequence
 from .control import Control
@@ -19,11 +20,10 @@ from .outcome import Outcome
 from .parent import ParentReceipt
 from .report import VerificationReport
 from .review import Review
-from ..utils import json_dumps
 
 
 def generate_receipt_id() -> str:
-    return f"ir_{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:10]}"
+    return f"ir_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:10]}"
 
 
 class InkReceipt(BaseModel):
@@ -34,7 +34,7 @@ class InkReceipt(BaseModel):
     schema_version: str = "0.1.0"
     profile: str = DEFAULT_PROFILE
     receipt_id: str = Field(default_factory=generate_receipt_id)
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     action: Action
     actor: Actor
     authority: Authority
@@ -43,6 +43,9 @@ class InkReceipt(BaseModel):
     review: Review
     outcome: Outcome
     consequence: Consequence
+    exposure: Exposure | None = None
+    uncertainty: Uncertainty | None = None
+    dependencies: DependencyContext | None = None
     parents: list[ParentReceipt] = Field(default_factory=list)
     integrity: IntegrityMetadata = Field(default_factory=IntegrityMetadata)
 
@@ -54,7 +57,7 @@ class InkReceipt(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def validate_consistency(self) -> "InkReceipt":
+    def validate_consistency(self) -> InkReceipt:
         if self.review.required and self.review.status.value == "not_required":
             raise ValueError("review.status cannot be not_required when review.required is true")
         if self.outcome.currency != self.consequence.currency:
@@ -83,7 +86,7 @@ class InkReceipt(BaseModel):
     def as_parent(self) -> ParentReceipt:
         return ParentReceipt(receipt_id=self.receipt_id, sha256=self.integrity.payload_sha256)
 
-    def disclose(self, include: list[str], signer: Any = None) -> "InkReceipt":
+    def disclose(self, include: list[str], signer: Any = None) -> InkReceipt:
         from ..disclosure import disclose
 
         return disclose(self, include=include, signer=signer)
@@ -105,12 +108,15 @@ class InkReceipt(BaseModel):
         review: Review | dict[str, Any],
         outcome: Outcome | dict[str, Any],
         consequence: Consequence | dict[str, Any],
+        exposure: Exposure | dict[str, Any] | None = None,
+        uncertainty: Uncertainty | dict[str, Any] | None = None,
+        dependencies: DependencyContext | dict[str, Any] | None = None,
         signer: Any = None,
         profile: str = DEFAULT_PROFILE,
         parents: list[ParentReceipt | dict[str, Any]] | None = None,
         receipt_id: str | None = None,
         schema_version: str = "0.1.0",
-    ) -> "InkReceipt":
+    ) -> InkReceipt:
         receipt = cls(
             action=Action(action),
             actor=Actor.model_validate(actor),
@@ -120,6 +126,9 @@ class InkReceipt(BaseModel):
             review=Review.model_validate(review),
             outcome=Outcome.model_validate(outcome),
             consequence=Consequence.model_validate(consequence),
+            exposure=Exposure.model_validate(exposure) if exposure is not None else None,
+            uncertainty=Uncertainty.model_validate(uncertainty) if uncertainty is not None else None,
+            dependencies=DependencyContext.model_validate(dependencies) if dependencies is not None else None,
             parents=[ParentReceipt.model_validate(item) for item in (parents or [])],
             profile=profile,
             receipt_id=receipt_id or generate_receipt_id(),
@@ -127,7 +136,7 @@ class InkReceipt(BaseModel):
         )
         return receipt.sign(signer=signer)
 
-    def sign(self, signer: Any = None) -> "InkReceipt":
+    def sign(self, signer: Any = None) -> InkReceipt:
         from ..crypto.signer import resolve_signer
 
         resolved = resolve_signer(signer)

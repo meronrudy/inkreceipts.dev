@@ -35,7 +35,7 @@ Required:
 - access to verification output
 
 ## Minimal path
-Generate or inspect `docs/generated/finding-codes.json`.
+Generate or inspect `data/finding-codes.json`.
 
 ## Expected artifact
 The generated file lists finding codes extracted from the current source.
@@ -67,4 +67,4 @@ Treat codes as the primary automation surface and human-readable text as explana
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)
 
 ## Integrity metadata
-- Generated source: `docs/generated/finding-codes.json`
+- Canonical source: `data/finding-codes.json`

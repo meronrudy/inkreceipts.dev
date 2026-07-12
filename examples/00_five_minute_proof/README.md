@@ -32,7 +32,7 @@ Identity is self-asserted, institutional trust is not established, and revocatio
 
 ## Prerequisites
 Required:
-- `pip install -e .`
+- `pip install -e ".[dev]"`
 
 ## Minimal path
 ```bash

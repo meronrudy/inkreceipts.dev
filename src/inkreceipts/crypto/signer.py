@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import os
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Protocol
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -19,6 +20,9 @@ class Signer(Protocol):
 
 
 class BaseSigner:
+    def sign(self, payload: bytes) -> Signature:
+        raise NotImplementedError
+
     def sign_receipt(self, receipt: InkReceipt) -> InkReceipt:
         payload = receipt.signable_payload()
         payload_bytes = canonicalize(payload)
@@ -48,7 +52,7 @@ class EphemeralSigner(BaseSigner):
             organization_id=str(self.record["organization_id"]),
             environment=str(self.record["environment"]),
             purpose=str(self.record["purpose"]),
-            issued_at=datetime.now(UTC),
+            issued_at=datetime.now(timezone.utc),
             trust_level=TrustLevel.DEVELOPMENT,
             public_key=str(self.record["public_key"]),
             value=_b64encode(signature),
@@ -57,7 +61,8 @@ class EphemeralSigner(BaseSigner):
 
 class FileSigner(BaseSigner):
     def __init__(self, path: str | os.PathLike[str] | None = None, *, allow_insecure: bool = False):
-        self.record, self.path = ensure_key_record(path)
+        normalized_path = Path(path) if path is not None else None
+        self.record, self.path = ensure_key_record(normalized_path)
         self.allow_insecure = allow_insecure
 
     def key_id(self) -> str:
@@ -73,7 +78,7 @@ class FileSigner(BaseSigner):
             organization_id=str(self.record.get("organization_id", "local-development")),
             environment=str(self.record.get("environment", DEFAULT_ENVIRONMENT)),
             purpose=str(self.record.get("purpose", DEFAULT_SIGNING_PURPOSE)),
-            issued_at=datetime.now(UTC),
+            issued_at=datetime.now(timezone.utc),
             trust_level=TrustLevel(str(self.record.get("trust_level", TrustLevel.DEVELOPMENT.value))),
             public_key=str(self.record["public_key"]),
             value=_b64encode(signature),
@@ -109,7 +114,7 @@ class EnvironmentSigner(BaseSigner):
             organization_id=self.organization_id,
             environment=self.environment,
             purpose=DEFAULT_SIGNING_PURPOSE,
-            issued_at=datetime.now(UTC),
+            issued_at=datetime.now(timezone.utc),
             trust_level=self.trust_level,
             public_key=self.public_key,
             value=_b64encode(signature),

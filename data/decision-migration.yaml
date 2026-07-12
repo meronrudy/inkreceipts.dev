@@ -1,0 +1,22 @@
+legacy_records:
+  - legacy_path: docs/decisions/0001-canonical-inkreceipts.md
+    canonical_id: DR-0001
+  - legacy_path: docs/decisions/0002-underwriting-first-profile.md
+    canonical_id: DR-0002
+  - legacy_path: docs/decisions/0003-outcome-vs-consequence.md
+    canonical_id: DR-0015
+  - legacy_path: docs/decisions/0004-decimal-string-money.md
+    canonical_id: DR-0004
+    note: Historical ADR retained only in the legacy log; canonical decision ID reserved during proof-ledger migration.
+  - legacy_path: docs/decisions/0005-integrity-vs-trust.md
+    canonical_id: DR-0008
+  - legacy_path: docs/decisions/0006-detached-evidence-default.md
+    canonical_id: DR-0006
+    note: Historical ADR retained only in the legacy log; canonical decision ID reserved during proof-ledger migration.
+  - legacy_path: docs/decisions/0007-rfc8785-choice.md
+    canonical_id: DR-0007
+    note: Historical ADR retained only in the legacy log; canonical decision ID reserved during proof-ledger migration.
+  - legacy_path: docs/decisions/0008-thin-workflow-helpers.md
+    canonical_id: DR-0014
+  - legacy_path: docs/decisions/0009-cloud-kms-deferral.md
+    canonical_id: DR-0003

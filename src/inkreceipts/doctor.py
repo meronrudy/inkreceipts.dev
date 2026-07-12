@@ -1,22 +1,28 @@
 from __future__ import annotations
 
+import platform
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import platform
 
 from .crypto import FileSigner, default_key_path, ensure_key_record
 from .demo import demo
 from .models import Finding, FindingSeverity, VerificationReport, VerificationStatus
+from .render import RenderContext
 from .verification import verify_path
 
 
-def doctor() -> VerificationReport:
+def doctor(*, context: RenderContext | None = None) -> VerificationReport:
+    active_context = context or RenderContext()
     findings: list[Finding] = []
     findings.append(
         Finding(
             severity=FindingSeverity.PASS,
             code="RUNTIME",
-            message=f"Python runtime {platform.python_version()} on {platform.system()}",
+            message=(
+                "Python runtime supported"
+                if active_context.stable
+                else f"Python runtime {platform.python_version()} on {platform.system()}"
+            ),
         )
     )
     ensure_key_record()
@@ -25,7 +31,11 @@ def doctor() -> VerificationReport:
         Finding(
             severity=FindingSeverity.PASS,
             code="KEY_READY",
-            message=f"Development key ready at {default_key_path()}",
+            message=(
+                "Development key ready"
+                if active_context.stable
+                else f"Development key ready at {default_key_path()}"
+            ),
         )
     )
     with TemporaryDirectory() as tmpdir:

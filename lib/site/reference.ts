@@ -27,7 +27,17 @@ export function getPythonApiReference() {
 }
 
 export function getFindingCodesReference() {
-  return readJson<Record<string, string[]>>("data/generated/finding-codes.json", {});
+  return readJson<
+    Record<
+      string,
+      {
+        category: string;
+        default_severity: string;
+        normative_meaning: string;
+        required_fields: string[];
+      }
+    >
+  >("data/finding-codes.json", {});
 }
 
 export function getVersionMatrixReference() {
@@ -54,6 +64,10 @@ export function getReceiptSchemaReference() {
 
 export function getUnderwritingProfileSchemaReference() {
   return readJson<Record<string, unknown>>("public/generated/underwriting-profile-v0.1.json", {});
+}
+
+export function getAiRiskProfileSchemaReference() {
+  return readJson<Record<string, unknown>>("public/generated/ai-risk-profile-v0.1.json", {});
 }
 
 export function getCliHelpReference() {

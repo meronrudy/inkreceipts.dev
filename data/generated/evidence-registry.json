@@ -27,6 +27,11 @@
         "detail": "1/1 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "not-required",
         "detail": "No vectors required."
@@ -62,6 +67,11 @@
         "label": "Specifications",
         "state": "current",
         "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
       },
       {
         "label": "Vectors",
@@ -101,6 +111,11 @@
         "detail": "2/2 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "not-required",
         "detail": "No vectors required."
@@ -136,6 +151,11 @@
         "label": "Specifications",
         "state": "current",
         "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
       },
       {
         "label": "Vectors",
@@ -175,6 +195,11 @@
         "detail": "2/2 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "current",
         "detail": "1/1 linked vectors current"
@@ -210,6 +235,11 @@
         "label": "Specifications",
         "state": "current",
         "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
       },
       {
         "label": "Vectors",
@@ -249,6 +279,11 @@
         "detail": "1/1 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "not-required",
         "detail": "No vectors required."
@@ -284,6 +319,11 @@
         "label": "Specifications",
         "state": "current",
         "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Artifacts",
+        "state": "current",
+        "detail": "10/10 linked artifact paths current"
       },
       {
         "label": "Vectors",
@@ -323,6 +363,11 @@
         "detail": "2/2 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "not-required",
         "detail": "No vectors required."
@@ -360,9 +405,56 @@
         "detail": "3/3 linked specifications current"
       },
       {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
         "label": "Vectors",
         "state": "current",
         "detail": "1/1 linked vectors current"
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-011": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Keeps adoption proof governed without blocking protocol 1.0 on business-development throughput."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "No schema change is required."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "missing",
+        "detail": "0/0 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Artifacts",
+        "state": "not-required",
+        "detail": "No extra artifact bundle required."
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
       },
       {
         "label": "External validation",

@@ -33,10 +33,11 @@ The framework does not change signer trust semantics. It only hosts the integrat
 ## Prerequisites
 Required:
 - editable install
-- FastAPI available in the development environment
+- FastAPI extra installed with `pip install -e ".[fastapi]"`
 
 ## Minimal path
 ```bash
+pip install -e ".[fastapi]"
 python main.py artifacts
 ```
 

@@ -15,6 +15,9 @@ ALLOWED_PARENT_ACTIONS: dict[str, set[str]] = {
     "override": {"referral"},
     "quote": {"recommendation", "override"},
     "bind": {"quote"},
+    "payment_recommendation": set(),
+    "payment": {"payment_recommendation"},
+    "dispute": {"payment"},
 }
 
 

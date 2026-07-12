@@ -35,7 +35,7 @@ Required:
 - an existing application function that produces an underwriting decision
 
 Optional:
-- FastAPI for the integration example
+- FastAPI via `pip install -e ".[fastapi]"`
 
 ## Minimal path
 Wrap the decision point that already exists in your application and issue a receipt from the public API with fewer than twenty integration lines.

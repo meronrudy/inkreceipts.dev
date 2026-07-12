@@ -3,6 +3,7 @@ from __future__ import annotations
 SCHEMA_NAMESPACE = "https://inkreceipts.dev/schema"
 RECEIPT_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/receipt-v0.1.json"
 UNDERWRITING_PROFILE_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/underwriting-profile-v0.1.json"
+AI_RISK_PROFILE_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ai-risk-profile-v0.1.json"
 RECEIPT_KIND = "InkReceipt"
 DEPRECATED_PACKAGE = "bankabil"
 CANONICAL_PACKAGE = "inkreceipts"

@@ -9,6 +9,7 @@ PROFILE_NAMES = {
     "underwriting-referral-v1",
     "underwriting-override-v1",
     "underwriting-bind-v1",
+    "ai-risk-receipt-v0.1",
 }
 
 
@@ -20,6 +21,9 @@ def profile_for_action(action: Action) -> str:
         Action.OVERRIDE: "underwriting-override-v1",
         Action.BIND: "underwriting-bind-v1",
         Action.DECLINE: "underwriting-referral-v1",
+        Action.PAYMENT_RECOMMENDATION: "ai-risk-receipt-v0.1",
+        Action.PAYMENT: "ai-risk-receipt-v0.1",
+        Action.DISPUTE: "ai-risk-receipt-v0.1",
     }[action]
 
 
@@ -36,4 +40,6 @@ def matches_profile(receipt: InkReceipt, profile_name: str) -> bool:
         return receipt.action == Action.OVERRIDE and bool(receipt.review.reviewer)
     if profile_name == "underwriting-bind-v1":
         return receipt.action == Action.BIND and bool(receipt.outcome.subjectivities)
+    if profile_name == "ai-risk-receipt-v0.1":
+        return receipt.exposure is not None and receipt.uncertainty is not None and receipt.dependencies is not None
     return False

@@ -59,6 +59,12 @@
       "title": "Public v1 Protocol",
       "status": "PROVING",
       "href": "/ledger/capabilities/IR-CAP-010"
+    },
+    {
+      "id": "IR-CAP-011",
+      "title": "Production Adoption Evidence",
+      "status": "OBSERVED",
+      "href": "/ledger/capabilities/IR-CAP-011"
     }
   ],
   "edges": [
@@ -161,6 +167,10 @@
     {
       "from": "IR-CAP-009",
       "to": "IR-CAP-010"
+    },
+    {
+      "from": "IR-CAP-010",
+      "to": "IR-CAP-011"
     }
   ]
 }

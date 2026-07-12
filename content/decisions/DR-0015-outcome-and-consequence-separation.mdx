@@ -1,0 +1,31 @@
+---
+id: DR-0015
+slug: outcome-and-consequence-separation
+title: Keep outcome and consequence as separate public objects
+summary: Preserves the distinction between the underwriting decision itself and its downstream financial or operational effect.
+document_type: decision
+status: accepted
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - underwriting-domain
+affects:
+  - IR-CAP-003
+---
+
+## Context
+
+The receipt model needs to distinguish the decision payload from the downstream effect of that decision, especially when consequences evolve after issuance.
+
+## Decision
+
+Keep `Outcome` and `Consequence` as separate public objects in the underwriting-native model.
+
+## Consequences
+
+- Applications can represent decision semantics and downstream business effect independently.
+- The public data model stays explicit.
+- Canonicalization and verification evidence can reason about these fields separately.

@@ -1,0 +1,257 @@
+{
+  "manifest_version": "1",
+  "artifacts": [
+    {
+      "path": "data/generated/artifact-manifest.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "public/generated",
+        "data/generated",
+        "schemas"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/build-next.json",
+      "class": "normative",
+      "generator": "scripts/generate-site-data.ts",
+      "source_inputs": [
+        "content/capabilities",
+        "content/questions"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/dependency-graph.json",
+      "class": "normative",
+      "generator": "scripts/generate-site-data.ts",
+      "source_inputs": [
+        "content/capabilities"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/evidence-registry.json",
+      "class": "normative",
+      "generator": "scripts/generate-site-data.ts",
+      "source_inputs": [
+        "content/capabilities",
+        "content/guides",
+        "content/specifications"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/finding-codes.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "data/finding-codes.json"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/public-enums.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/models"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/python-api.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/__init__.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/runtime-artifacts.json",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "examples/00_five_minute_proof",
+        "src/inkreceipts/cli.py"
+      ],
+      "normalizers": [
+        "stable-render-context"
+      ],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/site-state.json",
+      "class": "stable-rendered",
+      "generator": "scripts/generate-site-data.ts",
+      "source_inputs": [
+        "content",
+        "data/generated/runtime-artifacts.json"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "data/generated/version-matrix.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "pyproject.toml"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/ai-risk-profile-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/schema.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/cli-help.txt",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/cli.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/demo-output.txt",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "examples/00_five_minute_proof",
+        "src/inkreceipts/render.py"
+      ],
+      "normalizers": [
+        "stable-render-context"
+      ],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/doctor-output.txt",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/doctor.py",
+        "src/inkreceipts/render.py"
+      ],
+      "normalizers": [
+        "stable-render-context"
+      ],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/receipt-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/models"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/underwriting-profile-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/schema.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/verify-fail.txt",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "examples/00_five_minute_proof",
+        "src/inkreceipts/render.py"
+      ],
+      "normalizers": [
+        "stable-render-context"
+      ],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "public/generated/verify-pass.txt",
+      "class": "stable-rendered",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "examples/00_five_minute_proof",
+        "src/inkreceipts/render.py"
+      ],
+      "normalizers": [
+        "stable-render-context"
+      ],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "schemas/ai-risk-profile-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/schema.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "schemas/receipt-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/models"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    },
+    {
+      "path": "schemas/underwriting-profile-v0.1.json",
+      "class": "normative",
+      "generator": "scripts/generate_docs_artifacts.py",
+      "source_inputs": [
+        "src/inkreceipts/schema.py"
+      ],
+      "normalizers": [],
+      "required_in_git": true,
+      "byte_identical_across_platforms": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+---
+id: DR-0013
+slug: canonical-decision-log-migration
+title: content/decisions becomes the only canonical decision ledger
+summary: Makes the MDX decision ledger authoritative and leaves the old ADR directory as historical migration material only.
+document_type: decision
+status: accepted
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - protocol
+  - developer-experience
+affects:
+  - IR-CAP-008
+  - IR-CAP-010
+---
+
+## Context
+
+Two decision logs with overlapping but inconsistent numbering weaken governance integrity. The proof ledger needs one authoritative public record.
+
+## Decision
+
+Use `content/decisions/` as the canonical decision ledger. Keep `docs/decisions/` only as a historical ADR archive with explicit migration mappings and reserved tombstones for canonical ID gaps.
+
+## Consequences
+
+- Public decision links resolve through one source of truth.
+- Legacy ADR context remains available without governing current claims.
+- Validation can enforce complete migration coverage and explicit numbering gaps.

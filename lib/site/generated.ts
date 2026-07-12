@@ -73,7 +73,17 @@ export type EvidenceRegistry = {
 };
 
 export type RuntimeArtifacts = {
+  artifact_version: string;
   generated_at: string;
+  checks: Array<{
+    code: string;
+    status: string;
+    message: string;
+  }>;
+  environment: {
+    python_version: string;
+    platform: string;
+  };
   cli_help: string;
   demo_command: string;
   demo_output: string;
@@ -83,7 +93,7 @@ export type RuntimeArtifacts = {
 };
 
 export function getSiteState(): SiteState {
-  return readJsonFile("data/site-state.json", {
+  return readJsonFile("data/generated/site-state.json", {
     current_sdk: "v0.x",
     documentation_status: "Experimental",
     repository_commit: "working-tree",
@@ -104,20 +114,26 @@ export function getSiteState(): SiteState {
 }
 
 export function getBuildNext(): BuildNextEntry[] {
-  return readJsonFile("data/build-next.json", []);
+  return readJsonFile("data/generated/build-next.json", []);
 }
 
 export function getDependencyGraph(): DependencyGraphData {
-  return readJsonFile("data/dependency-graph.json", { nodes: [], edges: [] });
+  return readJsonFile("data/generated/dependency-graph.json", { nodes: [], edges: [] });
 }
 
 export function getEvidenceRegistry(): EvidenceRegistry {
-  return readJsonFile("data/evidence-registry.json", { capabilities: {} });
+  return readJsonFile("data/generated/evidence-registry.json", { capabilities: {} });
 }
 
 export function getRuntimeArtifacts(): RuntimeArtifacts {
   return readJsonFile("data/generated/runtime-artifacts.json", {
+    artifact_version: "1",
     generated_at: "",
+    checks: [],
+    environment: {
+      python_version: "<PYTHON_VERSION>",
+      platform: "<PLATFORM>"
+    },
     cli_help: "",
     demo_command: "",
     demo_output: "",

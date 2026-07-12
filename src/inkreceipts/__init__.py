@@ -1,7 +1,27 @@
 from __future__ import annotations
 
-from .api import diff, doctor, issue, replay, validate, verify, verify_batch, verify_bytes, verify_chain, verify_chain_path, verify_path, verify_receipt, verify_string
-from .constants import RECEIPT_KIND, RECEIPT_SCHEMA_ID, SCHEMA_NAMESPACE, UNDERWRITING_PROFILE_SCHEMA_ID
+from .api import (
+    diff,
+    doctor,
+    issue,
+    replay,
+    validate,
+    verify,
+    verify_batch,
+    verify_bytes,
+    verify_chain,
+    verify_chain_path,
+    verify_path,
+    verify_receipt,
+    verify_string,
+)
+from .constants import (
+    AI_RISK_PROFILE_SCHEMA_ID,
+    RECEIPT_KIND,
+    RECEIPT_SCHEMA_ID,
+    SCHEMA_NAMESPACE,
+    UNDERWRITING_PROFILE_SCHEMA_ID,
+)
 from .crypto import (
     AWSKMSSigner,
     AzureKeyVaultSigner,
@@ -19,16 +39,18 @@ from .disclosure import create_disclosure_manifest, diff_disclosure, verify_disc
 from .models import (
     Action,
     Actor,
+    Authority,
     ChainLink,
     ChainVerificationReport,
-    Authority,
     Consequence,
     Control,
     ControlStatus,
+    DependencyContext,
     DisclosureLineage,
     DisclosureManifest,
     Evidence,
     EvidenceDisclosure,
+    Exposure,
     FieldChange,
     Finding,
     FindingSeverity,
@@ -38,24 +60,36 @@ from .models import (
     Outcome,
     ParentReceipt,
     ReplayResult,
-    RevocationStatus,
     Review,
     ReviewStatus,
+    RevocationStatus,
     Signature,
     SignerIdentityStatus,
     TrustLevel,
+    Uncertainty,
     VerificationReport,
     VerificationStatus,
 )
-from .render import explain, render_receipt, render_verification
-from .schema import receipt_schema, underwriting_profile_schema
-from .workflows import bind, decline, override, quote, recommendation, referral
+from .render import RenderContext, explain, render_receipt, render_verification
+from .schema import ai_risk_profile_schema, receipt_schema, underwriting_profile_schema
+from .workflows import (
+    bind,
+    decline,
+    dispute,
+    override,
+    payment,
+    payment_recommendation,
+    quote,
+    recommendation,
+    referral,
+)
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
 
 __all__ = [
     "__version__",
     "Action",
+    "AI_RISK_PROFILE_SCHEMA_ID",
     "Actor",
     "Authority",
     "AWSKMSSigner",
@@ -65,6 +99,7 @@ __all__ = [
     "Consequence",
     "Control",
     "ControlStatus",
+    "DependencyContext",
     "DemoResult",
     "DisclosureLineage",
     "DisclosureManifest",
@@ -72,6 +107,7 @@ __all__ = [
     "EphemeralSigner",
     "Evidence",
     "EvidenceDisclosure",
+    "Exposure",
     "FieldChange",
     "FileSigner",
     "Finding",
@@ -85,6 +121,7 @@ __all__ = [
     "ParentReceipt",
     "RECEIPT_KIND",
     "RECEIPT_SCHEMA_ID",
+    "RenderContext",
     "ReplayResult",
     "RevocationStatus",
     "Review",
@@ -95,10 +132,13 @@ __all__ = [
     "SignerIdentityStatus",
     "TrustLevel",
     "UNDERWRITING_PROFILE_SCHEMA_ID",
+    "Uncertainty",
     "VerificationReport",
     "VerificationStatus",
+    "ai_risk_profile_schema",
     "bind",
     "decline",
+    "dispute",
     "default_key_path",
     "demo",
     "diff",
@@ -109,6 +149,8 @@ __all__ = [
     "issue",
     "mock_receipt",
     "override",
+    "payment",
+    "payment_recommendation",
     "quote",
     "receipt_schema",
     "recommendation",

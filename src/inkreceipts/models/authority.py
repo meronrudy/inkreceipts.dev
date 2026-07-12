@@ -13,6 +13,9 @@ class Authority(BaseModel):
     profile: str = Field(min_length=1)
     limit: Decimal | None = None
     currency: str = Field(default="USD", min_length=3, max_length=3)
+    approval_required: bool = False
+    authority_source: str | None = None
+    human_override_state: str | None = None
 
     @field_serializer("limit", when_used="json")
     def serialize_limit(self, value: Decimal | None) -> str | None:

@@ -12,6 +12,7 @@ class Consequence(BaseModel):
     economic_value: Decimal | None = None
     currency: str = Field(default="USD", min_length=3, max_length=3)
     summary: str | None = None
+    operational_consequence: str | None = None
 
     @field_serializer("economic_value", when_used="json")
     def serialize_value(self, value: Decimal | None) -> str | None:

@@ -1,12 +1,22 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
-import json
 
-from .models import Actor, Authority, Control, ControlStatus, Evidence, InkReceipt, Review, ReviewStatus, VerificationReport
+from .models import (
+    Actor,
+    Authority,
+    Control,
+    ControlStatus,
+    Evidence,
+    InkReceipt,
+    Review,
+    ReviewStatus,
+    VerificationReport,
+)
 from .render import render_receipt
 from .verification import verify_receipt
 from .workflows import quote, recommendation

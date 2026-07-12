@@ -19,10 +19,10 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-writeJson("data/site-state.json", derived.siteState);
-writeJson("data/build-next.json", derived.buildNext);
-writeJson("data/dependency-graph.json", derived.dependencyGraph);
-writeJson("data/evidence-registry.json", derived.evidenceRegistry);
+writeJson("data/generated/site-state.json", derived.siteState);
+writeJson("data/generated/build-next.json", derived.buildNext);
+writeJson("data/generated/dependency-graph.json", derived.dependencyGraph);
+writeJson("data/generated/evidence-registry.json", derived.evidenceRegistry);
 
 const warnings = issues.filter((issue) => issue.level === "warning");
 if (warnings.length > 0) {

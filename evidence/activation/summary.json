@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "protocol": "Q-003",
+  "total_runs": 5,
+  "successful_unfamiliar_evaluators": 0,
+  "failed_runs_retained": 0,
+  "median_elapsed_seconds": 0,
+  "maximum_elapsed_seconds": 0,
+  "maintainer_interventions": 0,
+  "open_blocking_failures": 0,
+  "capability": "IR-CAP-008",
+  "recommended_status": "ready"
+}

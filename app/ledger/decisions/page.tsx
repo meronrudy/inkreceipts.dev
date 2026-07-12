@@ -2,7 +2,13 @@ import { DecisionReceipt } from "@/components/DecisionReceipt";
 import { listDecisions } from "@/lib/content";
 
 export default function DecisionsIndexPage() {
-  const decisions = listDecisions().sort((left, right) => right.frontmatter.date.localeCompare(left.frontmatter.date));
+  const decisions = listDecisions()
+    .filter((decision) => decision.frontmatter.status !== "reserved")
+    .sort(
+      (left, right) =>
+        right.frontmatter.date.localeCompare(left.frontmatter.date) ||
+        right.frontmatter.id.localeCompare(left.frontmatter.id)
+    );
 
   return (
     <div className="page-stack">

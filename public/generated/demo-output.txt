@@ -19,14 +19,19 @@ Consequence: quote_issued
 Economic value: 1000000.00 USD
 
 VERIFY
-Structural validity, integrity, and signature status are reported separately.
+Structural validity, integrity, authority, evidence completeness, and trust are reported separately.
 Structural validity: PASS
-Authority present: PASS
-Controls recorded: PASS
+Payload integrity: PASS
+Signature validity: PASS
+Authority validity: PASS
+Evidence completeness: PASS
+Signer identity: SELF_ASSERTED
+Institutional trust: NOT_ESTABLISHED
+Revocation status: NOT_CHECKED
 Signer key: ink:key:<development>
 Trust level: development
 
 KEEP
-Receipt written to <tmp>/receipts/underwriting-quote.json
+Receipt written to receipts/underwriting-quote.json
 Next step
-inkreceipts replay <tmp>/receipts/underwriting-quote.json
+inkreceipts replay receipts/underwriting-quote.json

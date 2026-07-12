@@ -29,8 +29,8 @@ claim_boundary:
 Use a targeted mutation rather than a generic corruption test:
 
 ```bash
-python3 -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
-python3 -m inkreceipts verify receipts/underwriting-quote-tampered.json
+python -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
+python -m inkreceipts verify receipts/underwriting-quote-tampered.json
 ```
 
 The important proof is not merely that verification fails. It is that the verifier identifies the exact changed path and preserves the signed value for inspection.

@@ -27,6 +27,11 @@ export const SECTION_INTROS = {
     eyebrow: "Normative material",
     description: "Protocol, trust, compatibility, and assurance constraints for third-party reliance."
   },
+  security: {
+    title: "Security",
+    eyebrow: "Threat boundaries",
+    description: "Threat models, verification boundaries, and remaining exposures for consequential receipt use."
+  },
   reference: {
     title: "Reference",
     eyebrow: "Exact lookup",

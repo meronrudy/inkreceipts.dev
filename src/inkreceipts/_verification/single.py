@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +67,8 @@ def _legacy_report(data: dict[str, Any], signature_data: dict[str, Any] | None =
         receipt_id=str(data.get("receipt_id", "")) or None,
         payload_integrity=VerificationStatus.PASS if embedded_digest == computed else VerificationStatus.FAIL,
         signature_validity=VerificationStatus.UNAVAILABLE,
+        authority_validity=VerificationStatus.UNAVAILABLE,
+        evidence_completeness=VerificationStatus.UNAVAILABLE,
         trust_level=TrustLevel.DEVELOPMENT if signature_data else TrustLevel.UNSIGNED,
         signer_identity_status=SignerIdentityStatus.SELF_ASSERTED if signature_data else SignerIdentityStatus.NOT_ESTABLISHED,
         institutional_trust_status=InstitutionalTrustStatus.NOT_ESTABLISHED,
@@ -120,14 +122,14 @@ def _expired_signature_finding(receipt: InkReceipt) -> Finding | None:
     signature = receipt.integrity.signature
     if signature is None or signature.expires_at is None:
         return None
-    if signature.expires_at >= datetime.now(UTC):
+    if signature.expires_at >= datetime.now(timezone.utc):
         return None
     return Finding(
         severity=FindingSeverity.WARNING,
         code="SIGNER_METADATA_EXPIRED",
         message="Signer metadata expired after the receipt was signed. Signature validity remains separate from credential freshness.",
         expected=signature.expires_at.isoformat(),
-        observed=datetime.now(UTC).isoformat(),
+        observed=datetime.now(timezone.utc).isoformat(),
     )
 
 
@@ -147,6 +149,8 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
     schema_validity = VerificationStatus.PASS
     payload_integrity = VerificationStatus.PASS
     signature_validity = VerificationStatus.UNAVAILABLE
+    authority_validity = VerificationStatus.PASS
+    evidence_completeness = VerificationStatus.PASS
     signer_key_id = None
     trust_level = TrustLevel.UNSIGNED
     signer_identity_status = SignerIdentityStatus.NOT_ESTABLISHED
@@ -251,6 +255,36 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
             )
         )
 
+    if (receipt.authority.approval_required or receipt.review.required) and not receipt.review.complete:
+        authority_validity = VerificationStatus.WARNING
+        findings.append(
+            Finding(
+                severity=FindingSeverity.WARNING,
+                code="AUTHORITY_REVIEW_REQUIRED",
+                message="Receipt requires human approval or review before authority can be treated as complete.",
+                path="review.status",
+                observed=receipt.review.status.value,
+            )
+        )
+
+    incomplete_evidence_paths = [
+        f"evidence[{index}].completeness"
+        for index, item in enumerate(receipt.evidence)
+        if item.completeness.lower() != "complete"
+    ]
+    missing_evidence = receipt.uncertainty.missing_evidence if receipt.uncertainty is not None else []
+    if incomplete_evidence_paths or missing_evidence:
+        evidence_completeness = VerificationStatus.WARNING
+        findings.append(
+            Finding(
+                severity=FindingSeverity.WARNING,
+                code="EVIDENCE_INCOMPLETE",
+                message="Evidence completeness is limited. Integrity and signature validity remain separate from evidentiary sufficiency.",
+                path=incomplete_evidence_paths[0] if incomplete_evidence_paths else "uncertainty.missing_evidence",
+                observed=missing_evidence or incomplete_evidence_paths,
+            )
+        )
+
     if (
         schema_validity == VerificationStatus.PASS
         and payload_integrity == VerificationStatus.PASS
@@ -270,6 +304,8 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
         schema_validity=schema_validity,
         payload_integrity=payload_integrity,
         signature_validity=signature_validity,
+        authority_validity=authority_validity,
+        evidence_completeness=evidence_completeness,
         signer_key_id=signer_key_id,
         signer_identity_status=signer_identity_status,
         institutional_trust_status=institutional_trust_status,
