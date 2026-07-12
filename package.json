@@ -1,0 +1,32 @@
+{
+  "name": "docs-inkreceipts-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run generate:artifacts && npm run generate:data && next dev",
+    "build": "npm run generate:artifacts && npm run generate:data && next build",
+    "lint": "eslint app components lib scripts tests --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "validate:content": "tsx scripts/validate-site-content.ts",
+    "generate:artifacts": "python3 scripts/generate_docs_artifacts.py",
+    "generate:data": "tsx scripts/generate-site-data.ts",
+    "test:site": "tsx --test tests/site/*.test.ts"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "next": "^15.0.0",
+    "next-mdx-remote": "^5.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

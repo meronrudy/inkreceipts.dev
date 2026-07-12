@@ -1,0 +1,166 @@
+{
+  "nodes": [
+    {
+      "id": "IR-CAP-001",
+      "title": "Canonical Ink Receipts Identity",
+      "status": "VERIFIED",
+      "href": "/ledger/capabilities/IR-CAP-001"
+    },
+    {
+      "id": "IR-CAP-002",
+      "title": "Verification-Core Decomposition",
+      "status": "READY",
+      "href": "/ledger/capabilities/IR-CAP-002"
+    },
+    {
+      "id": "IR-CAP-003",
+      "title": "Underwriting-Native Receipt Model",
+      "status": "READY",
+      "href": "/ledger/capabilities/IR-CAP-003"
+    },
+    {
+      "id": "IR-CAP-004",
+      "title": "Trust-Correct Local Verification",
+      "status": "BUILDING",
+      "href": "/ledger/capabilities/IR-CAP-004"
+    },
+    {
+      "id": "IR-CAP-005",
+      "title": "Cross-Language Canonicalization",
+      "status": "PROPOSED",
+      "href": "/ledger/capabilities/IR-CAP-005"
+    },
+    {
+      "id": "IR-CAP-006",
+      "title": "Five Underwriting Patterns",
+      "status": "OBSERVED",
+      "href": "/ledger/capabilities/IR-CAP-006"
+    },
+    {
+      "id": "IR-CAP-007",
+      "title": "Receipt-Chain Verification",
+      "status": "OBSERVED",
+      "href": "/ledger/capabilities/IR-CAP-007"
+    },
+    {
+      "id": "IR-CAP-008",
+      "title": "Thirty-Minute Developer Activation",
+      "status": "APPROVED",
+      "href": "/ledger/capabilities/IR-CAP-008"
+    },
+    {
+      "id": "IR-CAP-009",
+      "title": "Restricted External Receipt",
+      "status": "OBSERVED",
+      "href": "/ledger/capabilities/IR-CAP-009"
+    },
+    {
+      "id": "IR-CAP-010",
+      "title": "Public v1 Protocol",
+      "status": "OBSERVED",
+      "href": "/ledger/capabilities/IR-CAP-010"
+    }
+  ],
+  "edges": [
+    {
+      "from": "IR-CAP-001",
+      "to": "IR-CAP-002"
+    },
+    {
+      "from": "IR-CAP-001",
+      "to": "IR-CAP-003"
+    },
+    {
+      "from": "IR-CAP-002",
+      "to": "IR-CAP-004"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-004"
+    },
+    {
+      "from": "IR-CAP-002",
+      "to": "IR-CAP-005"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-005"
+    },
+    {
+      "from": "IR-CAP-004",
+      "to": "IR-CAP-005"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-006"
+    },
+    {
+      "from": "IR-CAP-004",
+      "to": "IR-CAP-006"
+    },
+    {
+      "from": "IR-CAP-005",
+      "to": "IR-CAP-006"
+    },
+    {
+      "from": "IR-CAP-005",
+      "to": "IR-CAP-007"
+    },
+    {
+      "from": "IR-CAP-006",
+      "to": "IR-CAP-007"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-008"
+    },
+    {
+      "from": "IR-CAP-004",
+      "to": "IR-CAP-008"
+    },
+    {
+      "from": "IR-CAP-005",
+      "to": "IR-CAP-008"
+    },
+    {
+      "from": "IR-CAP-006",
+      "to": "IR-CAP-008"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-009"
+    },
+    {
+      "from": "IR-CAP-004",
+      "to": "IR-CAP-009"
+    },
+    {
+      "from": "IR-CAP-005",
+      "to": "IR-CAP-009"
+    },
+    {
+      "from": "IR-CAP-007",
+      "to": "IR-CAP-009"
+    },
+    {
+      "from": "IR-CAP-003",
+      "to": "IR-CAP-010"
+    },
+    {
+      "from": "IR-CAP-004",
+      "to": "IR-CAP-010"
+    },
+    {
+      "from": "IR-CAP-005",
+      "to": "IR-CAP-010"
+    },
+    {
+      "from": "IR-CAP-007",
+      "to": "IR-CAP-010"
+    },
+    {
+      "from": "IR-CAP-009",
+      "to": "IR-CAP-010"
+    }
+  ]
+}

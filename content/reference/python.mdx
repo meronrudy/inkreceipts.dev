@@ -1,0 +1,17 @@
+---
+title: Python API
+slug: python
+summary: Public Python exports for the local SDK, excluding out-of-boundary provider signer stubs from the v0 docs surface.
+owner: sdk-core
+updated: "2026-07-11"
+document_type: reference
+status: verified
+reference_kind: python
+excludes:
+  - AWSKMSSigner
+  - AzureKeyVaultSigner
+  - GoogleCloudKMSSigner
+  - PKCS11Signer
+---
+
+The site publishes the in-boundary Python API only. Provider-specific signer stubs remain present in code but are intentionally hidden from the public v0 reference because they are outside the local SDK product commitment.

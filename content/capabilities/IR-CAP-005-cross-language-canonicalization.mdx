@@ -1,0 +1,114 @@
+---
+id: IR-CAP-005
+slug: cross-language-canonicalization
+title: Cross-Language Canonicalization
+summary: Requires independent implementations to produce identical canonical bytes, digests, and signature-verification results.
+document_type: capability
+status: proposed
+owner: protocol
+reviewers:
+  - security
+scope: protocol
+target_release: "0.4"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: Two independent implementations produce identical canonical bytes, hashes, and signature-verification results for the same receipt.
+problem: A single-language implementation is insufficient for a public verification protocol.
+user: External verifiers and protocol implementers who must verify receipts without reading the Python source.
+trust_impact: material
+dependencies:
+  requires:
+    - IR-CAP-002
+    - IR-CAP-003
+    - IR-CAP-004
+  blocks:
+    - IR-CAP-006
+    - IR-CAP-010
+strategic_fit:
+  underwriting_first: moderate
+  developer_activation: weak
+  trust_credibility: strong
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Canonicalization behavior is documented rather than inferred from Python internals.
+  cli_behavior:
+    - Verification output remains stable across equivalent independent implementations.
+  data_model:
+    - Canonical bytes and digest rules are language-independent.
+  schema:
+    - Canonicalization requirements become part of the public protocol surface.
+  errors:
+    - Canonicalization mismatches yield reproducible verification failures.
+  version_impact: Establishes the portable verification boundary required for protocol v1.
+public_behavior:
+  added:
+    - Public canonicalization rules
+    - Cross-language conformance expectation
+  changed:
+    - The protocol is no longer Python-source-dependent for verification behavior
+  removed:
+    - Implicit language-specific canonicalization assumptions
+failure_model:
+  - code: IR-CANON-001
+    condition: Canonical byte mismatch
+    meaning: Independent implementations serialize the same receipt differently
+  - code: IR-CANON-002
+    condition: Digest mismatch
+    meaning: Implementations derive different digests from the same semantic payload
+claim_boundary:
+  proves:
+    - Independent implementations can match canonical bytes and digests.
+  does_not_prove:
+    - Transparency logs, SCITT, or hosted verification infrastructure.
+non_goals:
+  - Transparency log
+  - SCITT
+  - Multi-format canonicalization
+  - Hosted verification
+implementation:
+  executable_loc:
+    low: 500
+    high: 900
+  test_loc:
+    low: 300
+    high: 600
+  fixture_count:
+    low: 6
+    high: 10
+  vector_count:
+    low: 10
+    high: 20
+  specification_sections: 3
+  independent_implementations_required: true
+evidence:
+  tests:
+    - tests/test_api.py
+  examples:
+    - examples/07_targeted_tamper
+  specifications:
+    - content/specifications/canonicalization.mdx
+    - content/specifications/conformance.mdx
+  decisions:
+    - DR-0011
+  questions:
+    - Q-002
+  vectors: []
+  external: []
+release_gate:
+  - Python and TypeScript canonical bytes match.
+  - Digests match.
+  - Signature results match.
+  - Unicode, decimal, property-order, and whitespace vectors pass.
+  - Material mutations fail.
+open_questions:
+  - Q-002
+---
+
+## Why This Exists
+
+The docs site becomes a public proof ledger only if independent implementations can reproduce the same verification result.
+
+## Consequence
+
+Without canonicalization, public documentation still depends on trust in the Python source rather than protocol evidence.

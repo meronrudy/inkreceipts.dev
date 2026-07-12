@@ -1,0 +1,68 @@
+{
+  "actions": [
+    "recommendation",
+    "quote",
+    "referral",
+    "decline",
+    "override",
+    "bind"
+  ],
+  "control_statuses": [
+    "PASS",
+    "WARNING",
+    "FAIL",
+    "SKIPPED"
+  ],
+  "evidence_disclosure_levels": [
+    "internal",
+    "restricted",
+    "public"
+  ],
+  "finding_severities": [
+    "PASS",
+    "WARNING",
+    "FAIL"
+  ],
+  "institutional_trust_statuses": [
+    "NOT_ESTABLISHED",
+    "REGISTRY_UNCHECKED",
+    "REGISTRY_SUPPORTED",
+    "MANAGED_TRUST",
+    "HARDWARE_ATTESTED"
+  ],
+  "review_statuses": [
+    "required",
+    "completed",
+    "bypassed",
+    "not_required",
+    "escalated",
+    "overridden"
+  ],
+  "revocation_statuses": [
+    "NOT_CHECKED",
+    "NOT_APPLICABLE",
+    "ACTIVE",
+    "REVOKED",
+    "EXPIRED"
+  ],
+  "signer_identity_statuses": [
+    "NOT_ESTABLISHED",
+    "SELF_ASSERTED",
+    "ORGANIZATION_BOUND",
+    "MANAGED",
+    "HARDWARE_BOUND"
+  ],
+  "trust_levels": [
+    "unsigned",
+    "development",
+    "registered",
+    "managed",
+    "hardware"
+  ],
+  "verification_statuses": [
+    "PASS",
+    "WARNING",
+    "FAIL",
+    "UNAVAILABLE"
+  ]
+}

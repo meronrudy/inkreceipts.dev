@@ -1,0 +1,33 @@
+---
+id: DR-0003
+slug: defer-cloud-kms
+title: Defer production cloud KMS integrations
+summary: Keeps provider-specific KMS and PKCS#11 integrations outside the public v0 product boundary.
+document_type: decision
+status: deferred
+owner: security
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - security
+reviewers:
+  - sdk-core
+affects:
+  - IR-CAP-004
+  - IR-CAP-009
+  - IR-CAP-010
+---
+
+## Context
+
+The local SDK needs stable signer semantics before it can responsibly claim production-grade provider integrations.
+
+## Decision
+
+Keep EphemeralSigner, FileSigner, and EnvironmentSigner in scope for the public site. Treat provider-specific KMS and PKCS#11 signer stubs as out of public scope and hide them from v0 reference documentation.
+
+## Consequences
+
+- The docs site stays aligned to the local SDK boundary.
+- Hosted and hardware-backed trust commitments remain separate product decisions.
+- Existing code stubs do not become accidental public promises.

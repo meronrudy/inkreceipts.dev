@@ -1,0 +1,113 @@
+---
+id: IR-CAP-001
+slug: canonical-ink-receipts-identity
+title: Canonical Ink Receipts Identity
+summary: Establishes one coherent public product identity across package, CLI, schema, examples, and documentation.
+document_type: capability
+status: verified
+owner: sdk-core
+reviewers:
+  - developer-experience
+scope: local-sdk
+target_release: "0.2"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: A fresh developer installs and uses one coherent product identity across package, import, CLI, schema, examples, and documentation.
+problem: The project risks exposing multiple names, legacy abstractions, and inconsistent developer surfaces that weaken adoption and public trust.
+user: New SDK adopters integrating the package into underwriting codebases.
+trust_impact: moderate
+dependencies:
+  requires: []
+  blocks:
+    - IR-CAP-002
+    - IR-CAP-003
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: strong
+  trust_credibility: moderate
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - "The canonical import surface is `inkreceipts`."
+  cli_behavior:
+    - "The canonical CLI surface is `inkreceipts`."
+    - "Legacy `bankabil` entry points remain compatibility-only."
+  data_model:
+    - Public examples and schema IDs use the Ink Receipts identity.
+  schema:
+    - Public schema identifiers resolve under the Ink Receipts namespace.
+  errors:
+    - Compatibility warnings explicitly identify legacy Bankabil surfaces.
+  version_impact: Canonical naming is stable for v0 public adoption and must not be reintroduced under legacy aliases.
+public_behavior:
+  added:
+    - Ink Receipts is the sole canonical public identity across docs and examples.
+  changed:
+    - Legacy surfaces are documented as compatibility behavior rather than canonical behavior.
+  removed:
+    - Competing public product names in primary documentation.
+failure_model:
+  - code: IR-ID-001
+    condition: Canonical name mismatch
+    meaning: Public docs or examples expose a legacy identity as canonical.
+  - code: IR-ID-002
+    condition: Compatibility alias unresolved
+    meaning: Legacy alias fails without a deliberate deprecation path.
+claim_boundary:
+  proves:
+    - Developers encounter one coherent product identity.
+    - Compatibility shims are explicitly marked as compatibility behavior.
+  does_not_prove:
+    - That every historical artifact is removed from the repository.
+    - That legacy consumers have been fully migrated.
+non_goals:
+  - Removal of every historical artifact from source control
+  - New underwriting schema design
+  - Trust-network implementation
+implementation:
+  executable_loc:
+    low: 180
+    high: 320
+  test_loc:
+    low: 120
+    high: 220
+  fixture_count:
+    low: 0
+    high: 2
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 2
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_compatibility.py
+    - tests/test_cli.py
+  examples:
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/compatibility.mdx
+  decisions:
+    - DR-0001
+  questions: []
+  vectors: []
+  external: []
+release_gate:
+  - Clean installation succeeds.
+  - "`inkreceipts` is canonical everywhere."
+  - Compatibility surfaces emit deprecation warnings.
+  - Public docs no longer present multiple competing identities.
+open_questions: []
+---
+
+## Why This Exists
+
+The SDK cannot become a public protocol and proof surface while asking developers to mentally translate between product names. Canonical identity is a prerequisite for trustable documentation and downstream adoption.
+
+## Current Deficiency
+
+Legacy compatibility packages still exist in the repository and can leak into developer expectations when docs and examples are not strict about what is canonical.
+
+## Consequence
+
+If identity remains fuzzy, every later claim in the ledger becomes less credible because it is unclear which surface is authoritative.

@@ -1,0 +1,106 @@
+---
+id: IR-CAP-006
+slug: five-underwriting-patterns
+title: Five Underwriting Patterns
+summary: Provides complete receipts for recommendation, quote, referral, override, and bind workflows.
+document_type: capability
+status: observed
+owner: underwriting-domain
+reviewers:
+  - sdk-core
+scope: local-sdk
+target_release: "0.5"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: The SDK issues complete receipts for recommendation, quote, referral, override, and bind workflows.
+problem: The product thesis is not proven until the five consequential underwriting patterns exist as real runnable examples.
+user: Underwriting teams evaluating whether the SDK fits real delegated-authority flows.
+trust_impact: moderate
+dependencies:
+  requires:
+    - IR-CAP-003
+    - IR-CAP-004
+    - IR-CAP-005
+  blocks:
+    - IR-CAP-007
+    - IR-CAP-008
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: strong
+  trust_credibility: moderate
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Thin helpers exist for the five primary underwriting patterns.
+  cli_behavior:
+    - Examples can be executed and verified from the repo.
+  data_model:
+    - Helpers remain wrappers over the core receipt model.
+  schema:
+    - No separate schema family beyond the underwriting profile is introduced.
+  errors:
+    - Pattern-specific failure examples are documented.
+  version_impact: Establishes the first concrete workflow coverage boundary of the SDK.
+public_behavior:
+  added:
+    - Recommendation, quote, referral, override, and bind workflow helpers and examples
+  changed:
+    - Developer docs become pattern-oriented rather than model-only
+  removed:
+    - Reliance on abstract workflow claims without runnable evidence
+failure_model:
+  - code: IR-PATTERN-001
+    condition: Pattern helper diverges from core model
+    meaning: Workflow convenience wrapper no longer stays thin
+claim_boundary:
+  proves:
+    - The five priority underwriting patterns can be captured as receipts.
+  does_not_prove:
+    - Workflow orchestration, policy administration, or claims handling.
+non_goals:
+  - Workflow orchestration
+  - Policy administration
+  - Claims handling
+  - Carrier rules engine
+implementation:
+  executable_loc:
+    low: 350
+    high: 700
+  test_loc:
+    low: 240
+    high: 420
+  fixture_count:
+    low: 5
+    high: 10
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 2
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_workflows.py
+  examples:
+    - examples/01_recommendation
+    - examples/02_straight_through_quote
+    - examples/03_referral
+    - examples/04_override
+    - examples/05_bind
+  specifications:
+    - content/specifications/underwriting-profile.mdx
+  decisions:
+    - DR-0002
+  questions: []
+  vectors: []
+  external: []
+release_gate:
+  - Five runnable examples exist.
+  - Helpers remain thin wrappers over the core receipt API.
+  - Each pattern has positive and negative tests.
+  - Each example shows verification and failure behavior.
+open_questions: []
+---
+
+## Why This Exists
+
+The underwriting-first thesis is only credible if the five target patterns are real, runnable, and independently verifiable.

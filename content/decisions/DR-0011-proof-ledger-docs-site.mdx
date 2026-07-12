@@ -1,0 +1,35 @@
+---
+id: DR-0011
+slug: proof-ledger-docs-site
+title: docs.inkreceipts.dev is a public proof ledger, not downstream documentation
+summary: Makes the docs product the mechanism that records capability intent, exit evidence, and release readiness.
+document_type: decision
+status: accepted
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - protocol
+  - developer-experience
+affects:
+  - IR-CAP-002
+  - IR-CAP-005
+  - IR-CAP-008
+  - IR-CAP-010
+---
+
+## Context
+
+Traditional docs lag implementation. This product needs the opposite ordering: claims, decisions, evidence, and release status must be public and govern the work.
+
+## Decision
+
+Implement docs.inkreceipts.dev as the public proof ledger for the SDK, protocol, and build sequence. Capabilities advance only when their required evidence is linked and complete.
+
+## Consequences
+
+- Capability content becomes a governance contract.
+- CI must validate lifecycle and evidence state.
+- Homepage state is generated rather than editorialized.

@@ -1,0 +1,21 @@
+{
+  "src/inkreceipts/doctor.py": [
+    "DEMO_READY",
+    "KEY_READY",
+    "RUNTIME"
+  ],
+  "src/inkreceipts/verification.py": [
+    "LEGACY_COMPATIBILITY",
+    "LEGACY_DIGEST_MISMATCH",
+    "LEGACY_SIGNATURE_INVALID",
+    "LEGACY_UNSIGNED",
+    "MISSING_CONTROLS",
+    "MISSING_EVIDENCE",
+    "OBSERVED_SIGNATURE_INVALID",
+    "RECEIPT_VERIFIED",
+    "SIGNATURE_INVALID",
+    "SIGNED_PAYLOAD_DIGEST_MISMATCH",
+    "SIGNED_PAYLOAD_MODIFIED",
+    "UNSIGNED_RECEIPT"
+  ]
+}

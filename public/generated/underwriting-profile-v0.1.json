@@ -1,0 +1,81 @@
+{
+  "$id": "https://inkreceipts.dev/schema/underwriting-profile-v0.1.json",
+  "properties": {
+    "action": {
+      "enum": [
+        "recommendation",
+        "quote",
+        "referral",
+        "decline",
+        "override",
+        "bind"
+      ]
+    },
+    "controls": {
+      "items": {
+        "properties": {
+          "status": {
+            "enum": [
+              "PASS",
+              "WARNING",
+              "FAIL",
+              "SKIPPED"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "integrity": {
+      "properties": {
+        "signature": {
+          "properties": {
+            "trust_level": {
+              "enum": [
+                "unsigned",
+                "development",
+                "registered",
+                "managed",
+                "hardware"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "review": {
+      "properties": {
+        "status": {
+          "enum": [
+            "required",
+            "completed",
+            "bypassed",
+            "not_required",
+            "escalated",
+            "overridden"
+          ]
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "action",
+    "actor",
+    "authority",
+    "evidence",
+    "controls",
+    "review",
+    "outcome",
+    "consequence"
+  ],
+  "title": "Underwriting Profile v0.1",
+  "type": "object"
+}

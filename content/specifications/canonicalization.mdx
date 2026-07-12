@@ -1,0 +1,15 @@
+---
+title: Canonicalization
+slug: canonicalization
+summary: Define the canonical byte model that independent implementations must reproduce for matching hashes and signatures.
+owner: security
+updated: "2026-07-11"
+document_type: specification
+status: normative
+related_capabilities:
+  - IR-CAP-005
+  - IR-CAP-010
+normative_scope: protocol
+---
+
+Canonicalization must be stable across languages. Receipt verification is only portable if canonical bytes, digests, and signature inputs are reproducible outside the Python implementation.

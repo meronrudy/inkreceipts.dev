@@ -1,0 +1,36 @@
+---
+title: Detect Tampering
+slug: tamper
+summary: Mutate a material field and verify that the failure report shows the changed path and the signed versus observed value.
+owner: sdk-core
+updated: "2026-07-11"
+document_type: guide
+status: verified
+section: prove
+related_capabilities:
+  - IR-CAP-004
+  - IR-CAP-008
+evidence:
+  tests:
+    - tests/test_cli.py
+    - tests/test_workflows.py
+  examples:
+    - examples/07_targeted_tamper
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/verification.mdx
+claim_boundary:
+  proves:
+    - Material mutation breaks payload integrity and signature validity.
+  does_not_prove:
+    - That every operational misuse scenario is covered by the CLI.
+---
+
+Use a targeted mutation rather than a generic corruption test:
+
+```bash
+python3 -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
+python3 -m inkreceipts verify receipts/underwriting-quote-tampered.json
+```
+
+The important proof is not merely that verification fails. It is that the verifier identifies the exact changed path and preserves the signed value for inspection.

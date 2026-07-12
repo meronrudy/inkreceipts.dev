@@ -1,0 +1,27 @@
+---
+title: Restricted External Receipt
+slug: external-receipt
+summary: Produce a restricted receipt that remains bound to the internal source artifact without exposing unnecessary underwriting data.
+owner: privacy
+updated: "2026-07-11"
+document_type: guide
+status: experimental
+section: prove
+related_capabilities:
+  - IR-CAP-009
+evidence:
+  tests:
+    - tests/test_api.py
+  examples:
+    - examples/09_redacted_external_receipt
+  specifications:
+    - content/specifications/privacy.mdx
+    - content/specifications/receipt-specification.mdx
+claim_boundary:
+  proves:
+    - Selective disclosure can preserve source binding.
+  does_not_prove:
+    - That the external receipt is zero-knowledge or institutionally trusted.
+---
+
+Restricted sharing is a separate capability boundary from core issuance and verification. The public proof remains local and explicit: produce a derived artifact, preserve the source digest relationship, and verify the result without exposing unnecessary internal evidence.

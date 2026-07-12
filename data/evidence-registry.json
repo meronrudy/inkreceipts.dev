@@ -1,0 +1,374 @@
+{
+  "capabilities": {
+    "IR-CAP-001": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Canonical naming is stable for v0 public adoption and must not be reintroduced under legacy aliases."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Public schema identifiers resolve under the Ink Receipts namespace."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "2/2 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-002": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Internal decomposition only; downstream callers should not need to change."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "No public schema change required."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "2/2 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-003": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Establishes the narrow underwriting-native public model for v0 and later protocol documentation."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Receipt and underwriting profile schemas expose underwriting-native fields."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "2/2 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "2/2 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-004": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Public verification wording and report fields become explicitly trust-correct."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "No standalone receipt schema change required."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "2/2 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "2/2 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-005": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Establishes the portable verification boundary required for protocol v1."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Canonicalization requirements become part of the public protocol surface."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-006": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Establishes the first concrete workflow coverage boundary of the SDK."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "No separate schema family beyond the underwriting profile is introduced."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "5/5 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-007": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Establishes chain semantics needed for consequential reliance beyond a single receipt."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Parent reference expectations are part of the receipt contract."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-008": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Defines the onboarding bar for public adoption evidence."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "No separate schema requirement beyond the public receipt and profile definitions."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "2/2 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "1/1 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-009": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Establishes the first public cross-boundary sharing surface for receipts."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Derived receipt semantics remain within the public receipt family."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "2/2 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ],
+    "IR-CAP-010": [
+      {
+        "label": "Contract",
+        "state": "complete",
+        "detail": "Defines the first complete public protocol release."
+      },
+      {
+        "label": "Schema",
+        "state": "complete",
+        "detail": "Schemas are versioned and compatibility rules are explicit."
+      },
+      {
+        "label": "Positive tests",
+        "state": "current",
+        "detail": "1/1 linked test paths current"
+      },
+      {
+        "label": "Examples",
+        "state": "current",
+        "detail": "1/1 linked examples current"
+      },
+      {
+        "label": "Specifications",
+        "state": "current",
+        "detail": "3/3 linked specifications current"
+      },
+      {
+        "label": "Vectors",
+        "state": "not-required",
+        "detail": "No vectors required."
+      },
+      {
+        "label": "External validation",
+        "state": "not-required",
+        "detail": "Not required for this capability."
+      }
+    ]
+  }
+}

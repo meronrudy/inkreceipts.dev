@@ -1,0 +1,105 @@
+---
+id: IR-CAP-008
+slug: thirty-minute-developer-activation
+title: Thirty-Minute Developer Activation
+summary: Ensures a new engineer can complete the issue, verify, tamper, and failure loop in under thirty minutes.
+document_type: capability
+status: approved
+owner: developer-experience
+reviewers:
+  - sdk-core
+scope: developer-experience
+target_release: "0.5"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: A new engineer can install the SDK, issue a receipt, verify it, tamper with it, and observe precise verification failure in under thirty minutes.
+problem: Product credibility depends on a fast activation path that proves both the core behavior and its limits.
+user: First-time evaluators and design partners assessing whether the SDK is understandable and adoptable.
+trust_impact: moderate
+dependencies:
+  requires:
+    - IR-CAP-003
+    - IR-CAP-004
+    - IR-CAP-005
+    - IR-CAP-006
+  blocks: []
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: strong
+  trust_credibility: moderate
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Replay and helper APIs support rapid adoption.
+  cli_behavior:
+    - The five-minute proof loop is the primary activation surface.
+  data_model:
+    - Examples align with the underwriting-native receipt model.
+  schema:
+    - No separate schema requirement beyond the public receipt and profile definitions.
+  errors:
+    - Failure paths are visible and explainable in the primary onboarding loop.
+  version_impact: Defines the onboarding bar for public adoption evidence.
+public_behavior:
+  added:
+    - Time-bounded activation standard for the public docs experience
+  changed:
+    - Docs are evaluated by executable adoption evidence rather than narrative completeness alone
+  removed:
+    - Assumption that readers will infer the product thesis from static docs
+failure_model:
+  - code: IR-ACTIVATE-001
+    condition: Undocumented setup dependency
+    meaning: Activation requires steps not captured in the docs or CI
+claim_boundary:
+  proves:
+    - A new engineer can reach the proof loop quickly with repo evidence.
+  does_not_prove:
+    - Broad framework ecosystem coverage or enterprise onboarding.
+non_goals:
+  - Broad framework ecosystem
+  - Hosted onboarding
+  - Account creation
+  - Enterprise implementation service
+implementation:
+  executable_loc:
+    low: 180
+    high: 340
+  test_loc:
+    low: 120
+    high: 260
+  fixture_count:
+    low: 0
+    high: 2
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 1
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_cli.py
+    - tests/site/governance.test.ts
+  examples:
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/conformance.mdx
+  decisions:
+    - DR-0011
+  questions:
+    - Q-003
+  vectors: []
+  external: []
+release_gate:
+  - Five unfamiliar evaluators attempt the loop.
+  - Median successful completion is under thirty minutes.
+  - No undocumented setup is required.
+  - Failure points are recorded.
+  - Primary examples run in CI.
+open_questions:
+  - Q-003
+---
+
+## Why This Exists
+
+Activation is evidence, not marketing. If the first proof loop is slow or ambiguous, the product will fail before protocol depth matters.

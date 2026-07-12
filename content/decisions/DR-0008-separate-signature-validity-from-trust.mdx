@@ -1,0 +1,31 @@
+---
+id: DR-0008
+slug: separate-signature-validity-from-trust
+title: Separate signature validity from institutional trust
+summary: Prohibits the verifier from collapsing mathematical signature validity into broader institutional trust claims.
+document_type: decision
+status: accepted
+owner: security
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - security
+reviewers:
+  - protocol
+affects:
+  - IR-CAP-004
+---
+
+## Context
+
+Verification output is only defensible if it states exactly what succeeded and what did not.
+
+## Decision
+
+Report structural validity, payload integrity, signature validity, signer identity status, institutional trust status, revocation knowledge, and trust level independently.
+
+## Consequences
+
+- CLI wording must change.
+- Trust semantics become auditable.
+- Unsupported authenticity phrasing becomes prohibited.

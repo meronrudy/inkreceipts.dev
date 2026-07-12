@@ -1,0 +1,8 @@
+Verification: PASS
+Payload integrity: PASS
+Signature validity: PASS
+Signer key: ink:key:<development>
+Signer identity: SELF_ASSERTED
+Institutional trust: NOT_ESTABLISHED
+Revocation status: NOT_CHECKED
+Trust level: development

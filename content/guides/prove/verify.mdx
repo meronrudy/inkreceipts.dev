@@ -1,0 +1,35 @@
+---
+title: Verify a Receipt
+slug: verify
+summary: Verify one receipt and read structural validity, integrity, signature, identity, institutional trust, and revocation as separate claims.
+owner: sdk-core
+updated: "2026-07-11"
+document_type: guide
+status: verified
+section: prove
+related_capabilities:
+  - IR-CAP-004
+  - IR-CAP-008
+evidence:
+  tests:
+    - tests/test_cli.py
+    - tests/test_api.py
+  examples:
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/verification.mdx
+    - content/specifications/trust-model.mdx
+claim_boundary:
+  proves:
+    - The observed payload matches the signed payload and the signature check succeeded.
+  does_not_prove:
+    - That the signer belongs to a trusted institution.
+---
+
+Use the verifier on the generated receipt:
+
+```bash
+python3 -m inkreceipts verify receipts/underwriting-quote.json
+```
+
+Read the output as separate layers. A mathematically valid signature is not the same thing as legal authority, external identity proofing, or institutional trust.

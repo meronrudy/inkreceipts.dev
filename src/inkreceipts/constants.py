@@ -1,0 +1,16 @@
+from __future__ import annotations
+
+SCHEMA_NAMESPACE = "https://inkreceipts.dev/schema"
+RECEIPT_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/receipt-v0.1.json"
+UNDERWRITING_PROFILE_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/underwriting-profile-v0.1.json"
+RECEIPT_KIND = "InkReceipt"
+DEPRECATED_PACKAGE = "bankabil"
+CANONICAL_PACKAGE = "inkreceipts"
+CANONICALIZATION_ALGORITHM = "RFC8785-JCS"
+SIGNATURE_ALGORITHM = "Ed25519"
+DEFAULT_ENVIRONMENT = "development"
+DEFAULT_SIGNING_PURPOSE = "underwriting_receipt_signing"
+DEVELOPMENT_KEY_LABEL = "DEVELOPMENT KEY - Not suitable for production"
+DEFAULT_KEY_FILENAME = "dev-ed25519.json"
+DEMO_PROFILE = "underwriting"
+DEFAULT_PROFILE = "underwriting-recommendation-v1"

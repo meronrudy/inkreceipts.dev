@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from .enums import (
+    FindingSeverity,
+    InstitutionalTrustStatus,
+    RevocationStatus,
+    SignerIdentityStatus,
+    TrustLevel,
+    VerificationStatus,
+)
+
+
+class Finding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    severity: FindingSeverity
+    code: str
+    message: str
+    path: str | None = None
+    expected: Any | None = None
+    observed: Any | None = None
+    fix: str | None = None
+
+
+class FieldChange(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    path: str
+    signed_value: Any | None = None
+    observed_value: Any | None = None
+
+
+class VerificationReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    receipt_id: str | None = None
+    schema_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    payload_integrity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    signature_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    signer_key_id: str | None = None
+    signer_identity_status: SignerIdentityStatus = SignerIdentityStatus.NOT_ESTABLISHED
+    institutional_trust_status: InstitutionalTrustStatus = InstitutionalTrustStatus.NOT_ESTABLISHED
+    revocation_status: RevocationStatus = RevocationStatus.NOT_CHECKED
+    trust_level: TrustLevel = TrustLevel.UNSIGNED
+    canonicalization: str | None = None
+    findings: list[Finding] = Field(default_factory=list)
+    changes: list[FieldChange] = Field(default_factory=list)
+
+    @property
+    def status(self) -> VerificationStatus:
+        severities = {finding.severity for finding in self.findings}
+        if FindingSeverity.FAIL in severities:
+            return VerificationStatus.FAIL
+        if FindingSeverity.WARNING in severities:
+            return VerificationStatus.WARNING
+        if self.signature_validity == VerificationStatus.UNAVAILABLE and self.payload_integrity == VerificationStatus.UNAVAILABLE:
+            return VerificationStatus.UNAVAILABLE
+        return VerificationStatus.PASS
+
+    @property
+    def verified(self) -> bool:
+        return self.status == VerificationStatus.PASS

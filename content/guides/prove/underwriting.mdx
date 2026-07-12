@@ -1,0 +1,36 @@
+---
+title: Underwriting Demo
+slug: underwriting
+summary: Generate the underwriting-native demo receipt and inspect the recorded consequence, controls, and authority.
+owner: developer-experience
+updated: "2026-07-11"
+document_type: guide
+status: verified
+section: prove
+related_capabilities:
+  - IR-CAP-003
+  - IR-CAP-006
+evidence:
+  tests:
+    - tests/test_cli.py
+    - tests/test_workflows.py
+  examples:
+    - examples/00_five_minute_proof
+    - examples/01_recommendation
+  specifications:
+    - content/specifications/underwriting-profile.mdx
+    - content/specifications/receipt-specification.mdx
+claim_boundary:
+  proves:
+    - The SDK can express underwriting-native actors, authority, evidence, controls, review, outcome, and consequence.
+  does_not_prove:
+    - That the underwriting decision itself was correct or compliant.
+---
+
+Run the demo and inspect the output directory:
+
+```bash
+python3 -m inkreceipts demo underwriting --out receipts
+```
+
+The demo exists to show the first consequential receipt shape, not to simulate a full underwriting platform. The payload is intentionally narrow and locally signed.

@@ -1,0 +1,30 @@
+---
+id: DR-0009
+slug: five-trust-levels
+title: Use five product trust levels
+summary: Establishes unsigned, development, registered, managed, and hardware trust levels as the public trust ladder.
+document_type: decision
+status: accepted
+owner: security
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - security
+reviewers:
+  - sdk-core
+affects:
+  - IR-CAP-004
+---
+
+## Context
+
+Trust language needs explicit public vocabulary or the product will drift into implication-heavy wording.
+
+## Decision
+
+Use five explicit trust levels and make their meanings part of the public verification contract.
+
+## Consequences
+
+- Development trust is a first-class public state.
+- Institutional trust can remain absent without invalidating signature checks.

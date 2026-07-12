@@ -1,0 +1,114 @@
+---
+id: IR-CAP-003
+slug: underwriting-native-receipt-model
+title: Underwriting-Native Receipt Model
+summary: Defines the first underwriting-native receipt API without collapsing the domain into a generalized institutional ontology.
+document_type: capability
+status: ready
+owner: sdk-core
+reviewers:
+  - underwriting-domain
+scope: local-sdk
+target_release: "0.3"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: An underwriting engineer can represent recommendation, authority, evidence, controls, review, outcome, and financial consequence without using generalized institutional ontology.
+problem: Generalized receipt models obscure the consequential underwriting concepts developers need to record and verify.
+user: Underwriting engineers instrumenting consequential recommendation and quote flows.
+trust_impact: moderate
+dependencies:
+  requires:
+    - IR-CAP-001
+  blocks:
+    - IR-CAP-004
+    - IR-CAP-006
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: strong
+  trust_credibility: moderate
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Workflow helpers expose underwriting-native inputs for actor, authority, evidence, controls, review, outcome, and consequence.
+  cli_behavior:
+    - Issuance paths accept underwriting-native JSON surfaces.
+  data_model:
+    - Monetary values remain Decimal-safe and deterministic on round trip.
+  schema:
+    - Receipt and underwriting profile schemas expose underwriting-native fields.
+  errors:
+    - Missing authority and missing evidence remain explicit failures.
+  version_impact: Establishes the narrow underwriting-native public model for v0 and later protocol documentation.
+public_behavior:
+  added:
+    - Underwriting-native actor, authority, evidence, control, review, outcome, and consequence modeling.
+  changed:
+    - The public examples and guides are organized around underwriting tasks rather than generic event terms.
+  removed:
+    - Pressure to route the first product boundary through generic institutional abstractions.
+failure_model:
+  - code: IR-MODEL-001
+    condition: Authority missing
+    meaning: Receipt model allows consequential actions without an authority boundary.
+  - code: IR-MODEL-002
+    condition: Evidence missing
+    meaning: Receipt model allows consequential actions without a supporting evidence reference.
+claim_boundary:
+  proves:
+    - The local SDK can express consequential underwriting actions directly.
+  does_not_prove:
+    - Generic banking, legal, claims, or workflow-orchestration coverage.
+non_goals:
+  - Generic banking profile
+  - Legal workflow profile
+  - Claims workflows
+  - Underwriting rules engine
+implementation:
+  executable_loc:
+    low: 450
+    high: 750
+  test_loc:
+    low: 240
+    high: 420
+  fixture_count:
+    low: 4
+    high: 8
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 2
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_api.py
+    - tests/test_workflows.py
+  examples:
+    - examples/01_recommendation
+    - examples/02_straight_through_quote
+  specifications:
+    - content/specifications/underwriting-profile.mdx
+    - content/specifications/receipt-specification.mdx
+  decisions:
+    - DR-0002
+  questions: []
+  vectors: []
+  external: []
+release_gate:
+  - One real recommendation integrates in approximately twenty application lines or fewer.
+  - Monetary values are Decimal-safe.
+  - Authority and evidence are required.
+  - Control and review states are typed.
+  - Deterministic round trips pass.
+open_questions: []
+build_next:
+  reason: The underwriting-native model is the last core dependency needed before trust-correct verification and workflow pattern expansion can be built on stable public shapes.
+  evidence_gap: none
+---
+
+## Why This Exists
+
+The product is about consequential underwriting actions, not generic institutional event capture. The public model needs to say that clearly.
+
+## Consequence
+
+If the first public surface is too abstract, developers will either fight it or build incompatible local conventions around it.

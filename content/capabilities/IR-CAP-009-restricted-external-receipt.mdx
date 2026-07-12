@@ -1,0 +1,108 @@
+---
+id: IR-CAP-009
+slug: restricted-external-receipt
+title: Restricted External Receipt
+summary: Allows a receipt to cross an organizational boundary without exposing unnecessary underwriting data while preserving source binding.
+document_type: capability
+status: observed
+owner: privacy
+reviewers:
+  - sdk-core
+  - security
+scope: local-sdk
+target_release: "0.6"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: A receipt can cross an organizational boundary without exposing unnecessary underwriting data while remaining bound to the internal source artifact.
+problem: External sharing requires narrower disclosure than internal underwriting evidence while still preserving verifiable lineage.
+user: Teams sharing receipts outside the originating organization.
+trust_impact: material
+dependencies:
+  requires:
+    - IR-CAP-003
+    - IR-CAP-004
+    - IR-CAP-005
+    - IR-CAP-007
+  blocks:
+    - IR-CAP-010
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: moderate
+  trust_credibility: strong
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Disclosure APIs produce restricted derived receipts and preserve source binding.
+  cli_behavior:
+    - External verification reports stay explicit about what is and is not disclosed.
+  data_model:
+    - Disclosure manifests and source bindings are public data-model concepts.
+  schema:
+    - Derived receipt semantics remain within the public receipt family.
+  errors:
+    - Verification explains missing disclosure context or broken source binding.
+  version_impact: Establishes the first public cross-boundary sharing surface for receipts.
+public_behavior:
+  added:
+    - Restricted external receipt derivation
+    - Source-digest binding
+    - Disclosure manifest
+  changed:
+    - Sharing moves from internal-only assumption to explicit selective disclosure
+  removed:
+    - Assumption that internal and external receipt surfaces are identical
+failure_model:
+  - code: IR-DISCLOSE-001
+    condition: Source binding absent
+    meaning: Derived receipt cannot be traced back to the internal source artifact
+claim_boundary:
+  proves:
+    - A derived receipt remains bound to the internal source artifact.
+  does_not_prove:
+    - SD-JWT, zero-knowledge proofs, or hosted disclosure exchange.
+non_goals:
+  - SD-JWT
+  - Zero-knowledge proofs
+  - Credential exchange
+  - Hosted disclosure service
+implementation:
+  executable_loc:
+    low: 420
+    high: 760
+  test_loc:
+    low: 260
+    high: 520
+  fixture_count:
+    low: 4
+    high: 8
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 2
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_api.py
+  examples:
+    - examples/09_redacted_external_receipt
+  specifications:
+    - content/specifications/privacy.mdx
+    - content/specifications/receipt-specification.mdx
+  decisions:
+    - DR-0003
+  questions:
+    - Q-001
+  vectors: []
+  external: []
+release_gate:
+  - A full internal receipt can produce a restricted external receipt.
+  - Source-digest binding is preserved.
+  - A disclosure manifest is produced.
+  - External verification explains the derived artifact clearly.
+open_questions:
+  - Q-001
+---
+
+## Why This Exists
+
+Receipt portability becomes useful only when it can cross an organizational boundary without forcing disclosure of everything internal.

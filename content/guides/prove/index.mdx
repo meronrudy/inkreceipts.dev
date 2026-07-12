@@ -1,0 +1,37 @@
+---
+title: Prove It
+slug: index
+summary: Walk the shortest possible path from installation to a failed verification and an explicit claim boundary.
+owner: developer-experience
+updated: "2026-07-11"
+document_type: guide
+status: verified
+section: prove
+related_capabilities:
+  - IR-CAP-008
+evidence:
+  tests:
+    - tests/test_cli.py
+  examples:
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/verification.mdx
+    - content/specifications/trust-model.mdx
+claim_boundary:
+  proves:
+    - The SDK can issue a structured receipt, verify it, and detect a material mutation.
+  does_not_prove:
+    - That the signer was legally authorized or institutionally trusted.
+---
+
+The fastest useful path through Ink Receipts is not abstract protocol reading. It is issuing one receipt, verifying it, mutating one consequential field, and seeing the verifier explain what changed.
+
+This section keeps the loop narrow:
+
+- install the SDK
+- issue the underwriting demo
+- inspect passing verification
+- tamper with the receipt
+- watch verification fail at the changed path
+
+By the end of the loop, a developer should understand both the product thesis and its limits.

@@ -1,0 +1,68 @@
+{
+  "current_sdk": "v0.5.0",
+  "documentation_status": "Experimental",
+  "repository_commit": "a3f451f",
+  "schema_version": "v0.1",
+  "last_site_verification": "a3f451f",
+  "current_state": {
+    "sdk_release": "v0.5.0",
+    "verified_capabilities": 1,
+    "capabilities_ready_to_build": 2,
+    "capabilities_in_implementation": 1,
+    "capabilities_under_assurance": 0,
+    "blocking_questions": 4,
+    "published_test_vectors": 0,
+    "independent_verifiers": 0
+  },
+  "evidence_health": [
+    {
+      "label": "Executable examples",
+      "current": 9,
+      "total": 9,
+      "state": "current",
+      "detail": "9 current / 0 stale"
+    },
+    {
+      "label": "Public schemas",
+      "current": 2,
+      "total": 2,
+      "state": "current",
+      "detail": "Receipt and underwriting profile schemas"
+    },
+    {
+      "label": "CLI snapshots",
+      "current": 4,
+      "total": 4,
+      "state": "current",
+      "detail": "CLI help, demo, pass, and fail outputs"
+    },
+    {
+      "label": "Capability documents",
+      "current": 10,
+      "total": 10,
+      "state": "current",
+      "detail": "10 canonical capability pages"
+    },
+    {
+      "label": "Linked negative tests",
+      "current": 5,
+      "total": 5,
+      "state": "current",
+      "detail": "5/5 linked test paths resolve"
+    },
+    {
+      "label": "Conformance vectors",
+      "current": 0,
+      "total": 0,
+      "state": "missing",
+      "detail": "Not yet published"
+    },
+    {
+      "label": "External evidence",
+      "current": 0,
+      "total": 10,
+      "state": "missing",
+      "detail": "Not yet established"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+---
+id: DR-0010
+slug: defer-remote-revocation
+title: Defer remote revocation
+summary: Keeps revocation reporting explicit while deferring any remote revocation service or network claim.
+document_type: decision
+status: deferred
+owner: security
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - security
+reviewers:
+  - protocol
+affects:
+  - IR-CAP-004
+---
+
+## Context
+
+The verifier needs a truthful revocation story today, but the project does not yet have the operational basis for an always-available revocation network.
+
+## Decision
+
+Expose revocation knowledge explicitly and use `NOT_CHECKED` when no remote source is consulted. Defer any remote revocation service beyond the local SDK product boundary.
+
+## Consequences
+
+- Verification output stays truthful.
+- Hosted operational commitments remain deferred.

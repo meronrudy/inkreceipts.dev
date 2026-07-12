@@ -1,0 +1,15 @@
+---
+title: Threat Model
+slug: threat-model
+summary: Describe the attacks the local SDK is meant to detect and the classes of misuse it intentionally leaves to external controls.
+owner: security
+updated: "2026-07-11"
+document_type: specification
+status: normative
+related_capabilities:
+  - IR-CAP-004
+  - IR-CAP-005
+normative_scope: security
+---
+
+The local SDK is designed to detect payload mutation, signature mismatch, missing evidence structure, and broken lineage. It does not by itself solve signer proofing, online revocation, fairness, or regulatory reliance.

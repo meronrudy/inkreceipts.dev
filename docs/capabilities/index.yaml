@@ -1,0 +1,25 @@
+capabilities:
+  - id: IR-DOC-001
+    name: Proof-carrying documentation standard
+    status: implementation
+    target_release: 0.5
+    owner: developer-experience
+    document: docs/index.md
+  - id: IR-DOC-002
+    name: Executable example set
+    status: implementation
+    target_release: 0.5
+    owner: developer-experience
+    document: docs/prove-it/five-minute-proof.md
+  - id: IR-DOC-003
+    name: Generated reference artifacts
+    status: implementation
+    target_release: 0.5
+    owner: sdk-core
+    document: docs/reference/cli.md
+  - id: IR-DOC-004
+    name: Normative protocol layer
+    status: implementation
+    target_release: 0.5
+    owner: protocol
+    document: docs/rely-on-it/receipt-specification.md

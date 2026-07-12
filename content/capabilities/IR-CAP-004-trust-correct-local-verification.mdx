@@ -1,0 +1,138 @@
+---
+id: IR-CAP-004
+slug: trust-correct-local-verification
+title: Trust-Correct Local Verification
+summary: Separates structural validity, payload integrity, signature validity, signer identity, institutional trust, and revocation knowledge in local verification.
+document_type: capability
+status: building
+owner: security
+reviewers:
+  - sdk-core
+  - protocol
+scope: security
+target_release: "0.4"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: A developer can independently distinguish structural validity, payload integrity, signature validity, signer identity, institutional trust, and revocation knowledge.
+problem: The current verifier risks collapsing mathematically valid signatures into broader trust claims it cannot justify.
+user: Developers and auditors relying on verification output in consequential underwriting flows.
+trust_impact: material
+dependencies:
+  requires:
+    - IR-CAP-002
+    - IR-CAP-003
+  blocks:
+    - IR-CAP-005
+    - IR-CAP-010
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: moderate
+  trust_credibility: strong
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Verification reports expose separate trust and signature dimensions.
+  cli_behavior:
+    - CLI output avoids unsupported authenticity wording.
+  data_model:
+    - Verification report carries signer identity status, institutional trust status, revocation status, and trust level separately.
+  schema:
+    - No standalone receipt schema change required.
+  errors:
+    - Verification findings distinguish signature invalidity from absent institutional trust.
+  version_impact: Public verification wording and report fields become explicitly trust-correct.
+public_behavior:
+  added:
+    - Independent trust-status fields
+    - Development trust level
+    - Explicit revocation state
+  changed:
+    - Verification output wording and report structure
+  removed:
+    - Unsupported “authentic and unaltered” success language
+failure_model:
+  - code: IR-SIG-001
+    condition: Signature malformed
+    meaning: Signature cannot be parsed
+  - code: IR-SIG-002
+    condition: Signature invalid
+    meaning: Signature does not verify
+  - code: IR-TRUST-001
+    condition: Identity self-asserted
+    meaning: No external identity source is established
+  - code: IR-TRUST-002
+    condition: Institutional trust absent
+    meaning: Organizational trust has not been established
+  - code: IR-TRUST-003
+    condition: Revocation unknown
+    meaning: No revocation source was checked
+claim_boundary:
+  proves:
+    - Signature verification succeeded against the supplied key.
+    - The payload matches the signed canonical bytes.
+  does_not_prove:
+    - The key belongs to the claimed organization.
+    - The signer had authority to perform the action.
+    - The signer has not been revoked.
+non_goals:
+  - Organization registry
+  - Managed signer service
+  - Cloud KMS implementation
+  - PKCS#11 implementation
+  - Legal authorization verification
+  - Revocation network
+implementation:
+  executable_loc:
+    low: 600
+    high: 900
+  test_loc:
+    low: 400
+    high: 700
+  fixture_count:
+    low: 8
+    high: 12
+  vector_count:
+    low: 4
+    high: 6
+  specification_sections: 3
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_api.py
+    - tests/test_cli.py
+  examples:
+    - examples/00_five_minute_proof
+    - examples/07_targeted_tamper
+  specifications:
+    - content/specifications/verification.mdx
+    - content/specifications/trust-model.mdx
+  decisions:
+    - DR-0008
+    - DR-0009
+    - DR-0010
+  questions:
+    - Q-004
+  vectors: []
+  external: []
+release_gate:
+  - Structural validity is independently reported.
+  - Payload integrity is independently reported.
+  - Signature validity is independently reported.
+  - Signer identity is independently reported.
+  - Institutional trust is independently reported.
+  - Revocation knowledge is independently reported.
+  - Development key produces DEVELOPMENT trust level.
+  - CLI contains no unsupported authenticity wording.
+  - Positive and negative tests pass.
+  - Documentation example output is generated from CI.
+open_questions:
+  - Q-004
+---
+
+## Why This Exists
+
+Trust-correct verification is the point where the project stops sounding impressive and starts becoming reliable. The verifier must only claim what it can actually prove.
+
+## Consequence
+
+If signature validity is conflated with organizational trust, downstream developers will over-rely on the output and make unsafe product claims.

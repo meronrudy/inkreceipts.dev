@@ -1,0 +1,109 @@
+---
+id: IR-CAP-002
+slug: verification-core-decomposition
+title: Verification-Core Decomposition
+summary: Keeps existing verification behavior stable while breaking verification responsibilities into independently testable units.
+document_type: capability
+status: ready
+owner: sdk-core
+reviewers:
+  - protocol
+  - security
+scope: local-sdk
+target_release: "0.2"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: Existing verification behavior remains unchanged while schema, integrity, signature, trust, chain, report, and error responsibilities become independently testable.
+problem: The current verification implementation is too concentrated to safely expand cryptographic, trust, and chain behavior.
+user: SDK maintainers and independent verifiers extending or reviewing verification logic.
+trust_impact: material
+dependencies:
+  requires:
+    - IR-CAP-001
+  blocks:
+    - IR-CAP-004
+    - IR-CAP-005
+strategic_fit:
+  underwriting_first: moderate
+  developer_activation: moderate
+  trust_credibility: strong
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - "Existing `verify*` entry points remain behaviorally compatible."
+  cli_behavior:
+    - Existing verification output remains behaviorally equivalent.
+  data_model:
+    - Verification report semantics remain stable while implementation boundaries change.
+  schema:
+    - No public schema change required.
+  errors:
+    - Existing finding behavior remains stable during decomposition.
+  version_impact: Internal decomposition only; downstream callers should not need to change.
+public_behavior:
+  added:
+    - Independently testable verification responsibilities.
+  changed:
+    - Internal module boundaries for verification logic.
+  removed:
+    - Oversized verification implementation as the only place trust and signature behavior can evolve.
+failure_model:
+  - code: IR-VER-ARCH-001
+    condition: Responsibility still concentrated
+    meaning: Verification concerns remain coupled enough to block safe expansion.
+claim_boundary:
+  proves:
+    - Verification internals can evolve without silently changing public results.
+  does_not_prove:
+    - New trust semantics or canonicalization behavior by itself.
+non_goals:
+  - New trust network
+  - New canonicalization protocol
+  - New chain behavior
+  - UI redesign
+implementation:
+  executable_loc:
+    low: 300
+    high: 650
+  test_loc:
+    low: 180
+    high: 320
+  fixture_count:
+    low: 2
+    high: 4
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 1
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_api.py
+    - tests/test_cli.py
+  examples:
+    - examples/00_five_minute_proof
+  specifications:
+    - content/specifications/verification.mdx
+  decisions:
+    - DR-0011
+  questions: []
+  vectors: []
+  external: []
+release_gate:
+  - Existing verification tests pass unchanged.
+  - Existing output remains behaviorally equivalent.
+  - Verification responsibilities are isolated.
+  - No oversized verification module remains without justification.
+open_questions: []
+build_next:
+  reason: Verification decomposition is required before trust semantics and cross-language canonicalization can be expanded safely.
+  evidence_gap: none
+---
+
+## Why This Exists
+
+The public verifier is already doing too many jobs at once. That is acceptable for a prototype and unacceptable for a governed protocol surface.
+
+## Consequence
+
+Without decomposition, every later trust or canonicalization change risks changing behavior in ways reviewers cannot isolate.

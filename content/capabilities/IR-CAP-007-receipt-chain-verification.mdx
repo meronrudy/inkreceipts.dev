@@ -1,0 +1,102 @@
+---
+id: IR-CAP-007
+slug: receipt-chain-verification
+title: Receipt-Chain Verification
+summary: Verifies linked recommendation, referral, override, quote, and bind receipts as one consequential sequence.
+document_type: capability
+status: observed
+owner: sdk-core
+reviewers:
+  - protocol
+scope: local-sdk
+target_release: "0.5"
+created: "2026-07-11"
+updated: "2026-07-11"
+capability_statement: Recommendation, referral, override, quote, and bind receipts can be linked and independently verified as a consequential underwriting sequence.
+problem: Single receipts are not enough when downstream reliance depends on the exact chain that led to a quote or bind.
+user: Teams auditing how authority and consequence evolved across an underwriting sequence.
+trust_impact: material
+dependencies:
+  requires:
+    - IR-CAP-005
+    - IR-CAP-006
+  blocks:
+    - IR-CAP-009
+    - IR-CAP-010
+strategic_fit:
+  underwriting_first: strong
+  developer_activation: moderate
+  trust_credibility: strong
+  local_sdk_fit: strong
+public_contract:
+  python_api:
+    - Parent receipt references are verifiable first-class fields.
+  cli_behavior:
+    - Chain verification yields distinct findings for missing or mismatched lineage.
+  data_model:
+    - Parent digest and sequence semantics are part of the public chain model.
+  schema:
+    - Parent reference expectations are part of the receipt contract.
+  errors:
+    - Distinct findings exist for missing parent, digest mismatch, sequence gap, reordering, wrong signer, invalid authority, and unsupported profile.
+  version_impact: Establishes chain semantics needed for consequential reliance beyond a single receipt.
+public_behavior:
+  added:
+    - Chain verification for parent-linked receipts
+  changed:
+    - Verification expands from single-artifact reasoning to sequence reasoning
+  removed:
+    - Assumption that one receipt alone captures consequential lineage
+failure_model:
+  - code: IR-CHAIN-001
+    condition: Parent missing
+    meaning: Referenced parent receipt cannot be resolved
+  - code: IR-CHAIN-002
+    condition: Parent digest mismatch
+    meaning: Parent relationship does not bind to the expected artifact
+claim_boundary:
+  proves:
+    - The documented chain ordering and parent relationships are intact.
+  does_not_prove:
+    - That a distributed ledger, workflow host, or global registry exists.
+non_goals:
+  - Distributed ledger
+  - Workflow hosting
+  - Event-stream service
+  - Global receipt registry
+implementation:
+  executable_loc:
+    low: 420
+    high: 800
+  test_loc:
+    low: 260
+    high: 520
+  fixture_count:
+    low: 6
+    high: 10
+  vector_count:
+    low: 0
+    high: 0
+  specification_sections: 2
+  independent_implementations_required: false
+evidence:
+  tests:
+    - tests/test_workflows.py
+  examples:
+    - examples/06_complete_chain
+  specifications:
+    - content/specifications/receipt-specification.mdx
+  decisions:
+    - DR-0011
+  questions: []
+  vectors: []
+  external: []
+release_gate:
+  - A complete chain verifies from recommendation through bind.
+  - Distinct findings exist for missing parent, mismatch, sequence gap, reordering, wrong signer, invalid authority, and unsupported profile.
+open_questions: []
+---
+
+## Why This Exists
+
+Consequential underwriting often depends on how an action came to exist, not just on the final artifact.

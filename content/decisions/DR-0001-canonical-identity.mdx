@@ -1,0 +1,31 @@
+---
+id: DR-0001
+slug: canonical-identity
+title: inkreceipts becomes the sole canonical public identity
+summary: Canonicalizes Ink Receipts as the only primary public identity while retaining legacy compatibility surfaces as deprecated behavior.
+document_type: decision
+status: accepted
+owner: sdk-core
+updated: "2026-07-11"
+date: "2026-07-11"
+owners:
+  - sdk-core
+reviewers:
+  - developer-experience
+affects:
+  - IR-CAP-001
+---
+
+## Context
+
+The repository still contains legacy names, shims, and historical surfaces. Public documentation cannot treat those as peers without weakening the product boundary.
+
+## Decision
+
+Use Ink Receipts as the only canonical public identity across package, import, CLI, schema, examples, and documentation. Keep legacy surfaces only as explicit compatibility behavior with deprecation language.
+
+## Consequences
+
+- Public docs become coherent.
+- Compatibility remains available for migration.
+- Historical aliases stop driving the product narrative.

@@ -1,0 +1,32 @@
+CAPTURE
+Underwriting receipt recorded
+Submission/Reason: ir_<receipt_id>
+Actor: example-mga / commercial-underwriter
+Model version: contractor-risk-v3
+Policy version: da-contractors-2026-04
+Authority boundary: recommend_quote up to 1000000.00 USD
+Evidence references:
+- submission: submission://SUB-1048
+- loss_runs: s3://private/loss-runs.pdf
+Control results:
+- appetite_check: PASS
+- authority_limit: PASS
+Review status: not_required
+Outcome: quote
+Premium: 18420.00
+Limit: 1000000.00
+Consequence: quote_issued
+Economic value: 1000000.00 USD
+
+VERIFY
+Signature valid and payload unmodified
+Schema valid: PASS
+Authority present: PASS
+Controls recorded: PASS
+Signer key: ink:key:<development>
+Trust level: development
+
+KEEP
+Receipt written to <tmp>/receipts/underwriting-quote.json
+Next step
+inkreceipts replay <tmp>/receipts/underwriting-quote.json

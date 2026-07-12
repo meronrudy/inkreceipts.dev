@@ -1,0 +1,17 @@
+---
+title: Verification
+slug: verification
+summary: Define verification as layered findings rather than one collapsed authenticity verdict.
+owner: sdk-core
+updated: "2026-07-11"
+document_type: specification
+status: normative
+related_capabilities:
+  - IR-CAP-004
+  - IR-CAP-010
+normative_scope: assurance
+---
+
+Verification output is intentionally decomposed into structural validity, payload integrity, signature validity, signer identity, institutional trust, revocation knowledge, and trust level.
+
+This separation is mandatory because a single success phrase can mislead integrators into relying on claims the SDK does not make.
