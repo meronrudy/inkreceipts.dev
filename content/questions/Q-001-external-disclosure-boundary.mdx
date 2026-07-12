@@ -4,7 +4,7 @@ slug: external-disclosure-boundary
 title: How much source linkage should an external recipient see?
 summary: Resolves whether restricted receipts expose only a source digest or also disclose structural lineage metadata.
 document_type: question
-status: researching
+status: resolved
 owner: privacy
 updated: "2026-07-11"
 affects:
@@ -13,4 +13,4 @@ decision_required_before:
   - IR-CAP-009:ready
 ---
 
-The decision affects privacy guarantees, external verifier UX, and how much internal topology leaks during cross-boundary sharing.
+The decision is resolved in favor of minimal structural lineage only. Restricted external receipts expose source digest binding, source receipt identity, source action/profile, and source parent count, but not full internal topology.

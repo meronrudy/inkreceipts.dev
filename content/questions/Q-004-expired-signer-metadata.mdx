@@ -4,7 +4,7 @@ slug: expired-signer-metadata
 title: Should expired signer metadata fail verification or produce a warning?
 summary: Resolves how the verifier reports credential staleness when the signature itself remains mathematically valid.
 document_type: question
-status: researching
+status: resolved
 owner: security
 updated: "2026-07-11"
 affects:
@@ -13,4 +13,4 @@ decision_required_before:
   - IR-CAP-004:ready
 ---
 
-The result changes verification semantics, CLI exit-code behavior, and how much downstream systems can rely on warning versus failure states.
+Expired signer metadata now produces a verification warning, not a hard signature failure, when the signature remains mathematically valid. Revocation knowledge is reported as `EXPIRED` while signature validity remains independent.

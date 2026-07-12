@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .api import diff, doctor, issue, replay, validate, verify, verify_batch, verify_bytes, verify_path, verify_receipt, verify_string
+from .api import diff, doctor, issue, replay, validate, verify, verify_batch, verify_bytes, verify_chain, verify_chain_path, verify_path, verify_receipt, verify_string
 from .constants import RECEIPT_KIND, RECEIPT_SCHEMA_ID, SCHEMA_NAMESPACE, UNDERWRITING_PROFILE_SCHEMA_ID
 from .crypto import (
     AWSKMSSigner,
@@ -15,13 +15,18 @@ from .crypto import (
     ensure_key_record,
 )
 from .demo import DemoResult, demo, mock_receipt, render_demo
+from .disclosure import create_disclosure_manifest, diff_disclosure, verify_disclosure_manifest
 from .models import (
     Action,
     Actor,
+    ChainLink,
+    ChainVerificationReport,
     Authority,
     Consequence,
     Control,
     ControlStatus,
+    DisclosureLineage,
+    DisclosureManifest,
     Evidence,
     EvidenceDisclosure,
     FieldChange,
@@ -33,6 +38,7 @@ from .models import (
     Outcome,
     ParentReceipt,
     ReplayResult,
+    RevocationStatus,
     Review,
     ReviewStatus,
     Signature,
@@ -54,10 +60,14 @@ __all__ = [
     "Authority",
     "AWSKMSSigner",
     "AzureKeyVaultSigner",
+    "ChainLink",
+    "ChainVerificationReport",
     "Consequence",
     "Control",
     "ControlStatus",
     "DemoResult",
+    "DisclosureLineage",
+    "DisclosureManifest",
     "EnvironmentSigner",
     "EphemeralSigner",
     "Evidence",
@@ -76,6 +86,7 @@ __all__ = [
     "RECEIPT_KIND",
     "RECEIPT_SCHEMA_ID",
     "ReplayResult",
+    "RevocationStatus",
     "Review",
     "ReviewStatus",
     "SCHEMA_NAMESPACE",
@@ -92,6 +103,7 @@ __all__ = [
     "demo",
     "diff",
     "doctor",
+    "create_disclosure_manifest",
     "ensure_key_record",
     "explain",
     "issue",
@@ -105,6 +117,9 @@ __all__ = [
     "render_demo",
     "render_receipt",
     "render_verification",
+    "verify_chain",
+    "verify_chain_path",
+    "verify_disclosure_manifest",
     "underwriting_profile_schema",
     "validate",
     "verify",
@@ -113,4 +128,5 @@ __all__ = [
     "verify_path",
     "verify_receipt",
     "verify_string",
+    "diff_disclosure",
 ]

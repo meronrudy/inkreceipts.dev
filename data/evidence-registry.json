@@ -176,8 +176,8 @@
       },
       {
         "label": "Vectors",
-        "state": "not-required",
-        "detail": "No vectors required."
+        "state": "current",
+        "detail": "1/1 linked vectors current"
       },
       {
         "label": "External validation",
@@ -361,8 +361,8 @@
       },
       {
         "label": "Vectors",
-        "state": "not-required",
-        "detail": "No vectors required."
+        "state": "current",
+        "detail": "1/1 linked vectors current"
       },
       {
         "label": "External validation",

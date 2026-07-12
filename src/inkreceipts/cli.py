@@ -11,13 +11,13 @@ from rich.console import Console
 
 from . import __version__
 from .api import diff as diff_receipts
-from .api import doctor, issue, replay, validate, verify, verify_batch
+from .api import doctor, issue, replay, validate, verify, verify_batch, verify_chain
 from .constants import DEVELOPMENT_KEY_LABEL
 from .crypto import EnvironmentSigner, EphemeralSigner, FileSigner, default_key_path, ensure_key_record, load_key_record
 from .demo import demo
 from .models import VerificationStatus
 from .render import explain as explain_report
-from .render import render_receipt, render_verification
+from .render import render_chain_verification, render_receipt, render_verification
 from .schema import receipt_schema, underwriting_profile_schema
 from .utils import json_dumps, parse_cli_value, parse_json_input, set_path_value
 
@@ -120,6 +120,13 @@ def issue_command(
 def verify_command(path: str = typer.Argument(..., help="Receipt path or inline JSON.")) -> None:
     report = verify(path)
     console.print(render_verification(report))
+    _exit_for_status(report.status)
+
+
+@app.command("verify-chain")
+def verify_chain_command(path: Path = typer.Argument(..., help="Chain JSON file or directory of receipts.")) -> None:
+    report = verify_chain(path)
+    console.print(render_chain_verification(report))
     _exit_for_status(report.status)
 
 

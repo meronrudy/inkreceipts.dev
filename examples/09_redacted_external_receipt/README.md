@@ -40,7 +40,7 @@ python main.py artifacts
 ```
 
 ## Expected artifact
-The example writes `source.json` and `public.json`.
+The example writes `source.json`, `public.json`, and `disclosure-manifest.json`.
 
 ## Verify
 ```bash

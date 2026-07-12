@@ -1,10 +1,14 @@
 {
-  "src/inkreceipts/doctor.py": [
-    "DEMO_READY",
-    "KEY_READY",
-    "RUNTIME"
+  "src/inkreceipts/_verification/chain.py": [
+    "IR-CHAIN-001",
+    "IR-CHAIN-002",
+    "IR-CHAIN-003",
+    "IR-CHAIN-004",
+    "IR-CHAIN-005",
+    "IR-CHAIN-006",
+    "IR-CHAIN-007"
   ],
-  "src/inkreceipts/verification.py": [
+  "src/inkreceipts/_verification/single.py": [
     "LEGACY_COMPATIBILITY",
     "LEGACY_DIGEST_MISMATCH",
     "LEGACY_SIGNATURE_INVALID",
@@ -16,6 +20,19 @@
     "SIGNATURE_INVALID",
     "SIGNED_PAYLOAD_DIGEST_MISMATCH",
     "SIGNED_PAYLOAD_MODIFIED",
+    "SIGNER_METADATA_EXPIRED",
     "UNSIGNED_RECEIPT"
+  ],
+  "src/inkreceipts/disclosure.py": [
+    "DISCLOSURE_BOUND",
+    "IR-DISCLOSE-001",
+    "IR-DISCLOSE-002",
+    "IR-DISCLOSE-003",
+    "IR-DISCLOSE-004"
+  ],
+  "src/inkreceipts/doctor.py": [
+    "DEMO_READY",
+    "KEY_READY",
+    "RUNTIME"
   ]
 }

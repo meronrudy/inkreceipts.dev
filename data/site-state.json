@@ -1,18 +1,18 @@
 {
   "current_sdk": "v0.5.0",
   "documentation_status": "Experimental",
-  "repository_commit": "a3f451f",
+  "repository_commit": "230ffc8",
   "schema_version": "v0.1",
-  "last_site_verification": "a3f451f",
+  "last_site_verification": "inkreceipts-0.5.0",
   "current_state": {
     "sdk_release": "v0.5.0",
-    "verified_capabilities": 1,
-    "capabilities_ready_to_build": 2,
-    "capabilities_in_implementation": 1,
-    "capabilities_under_assurance": 0,
-    "blocking_questions": 4,
-    "published_test_vectors": 0,
-    "independent_verifiers": 0
+    "verified_capabilities": 8,
+    "capabilities_ready_to_build": 1,
+    "capabilities_in_implementation": 0,
+    "capabilities_under_assurance": 1,
+    "blocking_questions": 0,
+    "published_test_vectors": 1,
+    "independent_verifiers": 1
   },
   "evidence_health": [
     {
@@ -52,10 +52,10 @@
     },
     {
       "label": "Conformance vectors",
-      "current": 0,
-      "total": 0,
-      "state": "missing",
-      "detail": "Not yet published"
+      "current": 1,
+      "total": 1,
+      "state": "current",
+      "detail": "1 vector files linked"
     },
     {
       "label": "External evidence",

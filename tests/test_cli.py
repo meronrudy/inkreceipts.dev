@@ -113,3 +113,15 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
 
     verify_batch = _cli(tmp_path, "verify-batch", str(receipts_dir))
     assert verify_batch.returncode == 0, verify_batch.stdout + verify_batch.stderr
+
+
+def test_verify_chain_command(tmp_path: Path) -> None:
+    demo = _cli(tmp_path, "demo", "underwriting", "--out", str(tmp_path / "receipts"))
+    assert demo.returncode == 0, demo.stdout + demo.stderr
+
+    chain_path = tmp_path / "receipts" / "underwriting-chain.json"
+    result = _cli(tmp_path, "verify-chain", str(chain_path))
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Chain verification: PASS" in result.stdout
+    assert "recommendation" in result.stdout

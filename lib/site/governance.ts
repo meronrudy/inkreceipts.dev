@@ -349,7 +349,7 @@ function deriveSiteData(): DerivedSiteData {
   const uniqueTestPaths = unique(
     capabilities.flatMap((capability) => capability.frontmatter.evidence.tests).filter(Boolean)
   );
-  const vectorFiles = capabilities.flatMap((capability) => capability.frontmatter.evidence.vectors);
+  const vectorFiles = unique(capabilities.flatMap((capability) => capability.frontmatter.evidence.vectors));
   const currentExamples = uniqueExamplePaths.filter((examplePath) => repoPathExists(examplePath)).length;
   const currentTests = uniqueTestPaths.filter((testPath) => repoPathExists(testPath)).length;
 

@@ -1,32 +1,17 @@
 [
   {
-    "capability": "IR-CAP-002",
-    "title": "Verification-Core Decomposition",
-    "reason": "Verification decomposition is required before trust semantics and cross-language canonicalization can be expanded safely.",
+    "capability": "IR-CAP-008",
+    "title": "Thirty-Minute Developer Activation",
+    "reason": "Audited activation evidence is now the highest-value remaining SDK proof before broader external protocol adoption claims.",
     "dependencies": [
-      "IR-CAP-001"
-    ],
-    "evidence_gap": "none",
-    "status": "READY",
-    "href": "/ledger/capabilities/IR-CAP-002",
-    "unblocks": [
+      "IR-CAP-003",
       "IR-CAP-004",
-      "IR-CAP-005"
-    ]
-  },
-  {
-    "capability": "IR-CAP-003",
-    "title": "Underwriting-Native Receipt Model",
-    "reason": "The underwriting-native model is the last core dependency needed before trust-correct verification and workflow pattern expansion can be built on stable public shapes.",
-    "dependencies": [
-      "IR-CAP-001"
-    ],
-    "evidence_gap": "none",
-    "status": "READY",
-    "href": "/ledger/capabilities/IR-CAP-003",
-    "unblocks": [
-      "IR-CAP-004",
+      "IR-CAP-005",
       "IR-CAP-006"
-    ]
+    ],
+    "evidence_gap": "Five unfamiliar evaluator runs and recorded failure points are still required.",
+    "status": "READY",
+    "href": "/ledger/capabilities/IR-CAP-008",
+    "unblocks": []
   }
 ]

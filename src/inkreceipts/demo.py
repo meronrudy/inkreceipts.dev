@@ -76,8 +76,19 @@ def mock_receipt(action: str = "recommendation", signer: Any = None) -> InkRecei
 def demo(profile: str = "underwriting", out_dir: str | Path = "receipts", signer: Any = None) -> DemoResult:
     if profile != "underwriting":
         raise ValueError("v0.5 demo supports the underwriting profile only")
+    data = _demo_inputs()
     recommendation_receipt = mock_receipt("recommendation", signer=signer)
-    receipt = mock_receipt("quote", signer=signer)
+    receipt = quote(
+        actor=data["actor"],
+        authority=data["authority"],
+        evidence=data["evidence"],
+        controls=data["controls"],
+        review=data["review"],
+        premium=Decimal("18420.00"),
+        limit=Decimal("1000000.00"),
+        signer=signer,
+        parents=[recommendation_receipt],
+    )
     report = verify_receipt(receipt)
     target_dir = Path(out_dir)
     target_dir.mkdir(parents=True, exist_ok=True)

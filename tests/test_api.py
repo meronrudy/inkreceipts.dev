@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from tests.support import load_sdk, load_sdk_submodule
@@ -47,6 +48,24 @@ def test_disclose_redacts_evidence_reference() -> None:
     assert public_receipt.evidence[0].reference == "redacted://evidence"
     assert public_receipt.parents[-1].receipt_id == receipt.receipt_id
 
+    manifest = ink.create_disclosure_manifest(
+        receipt,
+        public_receipt,
+        include=[
+            "receipt_id",
+            "action",
+            "actor.organization",
+            "authority",
+            "controls",
+            "review",
+            "outcome",
+            "consequence",
+        ],
+    )
+    findings = ink.verify_disclosure_manifest(receipt, public_receipt, manifest)
+    assert findings[0].severity == ink.FindingSeverity.PASS
+    assert manifest.lineage.source_parent_count == len(receipt.parents)
+
 
 def test_replay_returns_structured_data() -> None:
     receipt = ink.mock_receipt("quote")
@@ -72,3 +91,28 @@ def test_legacy_receipt_verifies_in_compatibility_mode() -> None:
 
     assert report.status == ink.VerificationStatus.WARNING
     assert report.signature_validity == ink.VerificationStatus.UNAVAILABLE
+
+
+def test_expired_signer_metadata_warns_without_invalidating_signature() -> None:
+    receipt = ink.mock_receipt("quote")
+    signature = receipt.integrity.signature
+    assert signature is not None
+    expired_receipt = receipt.model_copy(
+        deep=True,
+        update={
+            "integrity": receipt.integrity.model_copy(
+                update={
+                    "signature": signature.model_copy(
+                        update={"expires_at": datetime(2020, 1, 1, tzinfo=UTC)}
+                    )
+                }
+            )
+        },
+    )
+
+    report = expired_receipt.verify()
+
+    assert report.signature_validity == ink.VerificationStatus.PASS
+    assert report.revocation_status == ink.RevocationStatus.EXPIRED
+    assert report.status == ink.VerificationStatus.WARNING
+    assert any(finding.code == "SIGNER_METADATA_EXPIRED" for finding in report.findings)

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .models import InkReceipt, VerificationReport, VerificationStatus
+from .models import ChainVerificationReport, InkReceipt, VerificationReport, VerificationStatus
 
 
 def render_verification(report: VerificationReport) -> str:
     lines = [
-        f"Verification: {report.status.value}",
+        f"Structural validity: {report.structural_validity.value}",
         f"Payload integrity: {report.payload_integrity.value}",
         f"Signature validity: {report.signature_validity.value}",
         f"Signer key: {report.signer_key_id or 'none'}",
@@ -15,6 +15,7 @@ def render_verification(report: VerificationReport) -> str:
         f"Institutional trust: {report.institutional_trust_status.value}",
         f"Revocation status: {report.revocation_status.value}",
         f"Trust level: {report.trust_level.value}",
+        f"Verification: {report.status.value}",
     ]
     for change in report.changes:
         lines.extend(
@@ -24,6 +25,17 @@ def render_verification(report: VerificationReport) -> str:
                 f"Observed value: {change.observed_value!r}",
             ]
         )
+    return "\n".join(lines)
+
+
+def render_chain_verification(report: ChainVerificationReport) -> str:
+    lines = [f"Chain verification: {report.status.value}", f"Receipts: {len(report.links)}"]
+    for link in report.links:
+        lines.append(
+            f"- {link.action} {link.receipt_id} signer={link.signer_key_id or 'none'} parents={','.join(link.parent_receipt_ids) or 'none'}"
+        )
+    for finding in report.findings:
+        lines.append(f"- {finding.code}: {finding.message}")
     return "\n".join(lines)
 
 
@@ -53,8 +65,8 @@ def render_receipt(receipt: InkReceipt, report: VerificationReport, *, path: str
             f"Economic value: {consequence_value} {receipt.consequence.currency}",
             "",
             "VERIFY",
-            "Signature valid and payload unmodified" if report.status == VerificationStatus.PASS else "Signed payload modified or unverifiable",
-            f"Schema valid: {report.schema_validity.value}",
+            "Structural validity, integrity, and signature status are reported separately.",
+            f"Structural validity: {report.structural_validity.value}",
             f"Authority present: {'PASS' if bool(receipt.authority.principal) else 'FAIL'}",
             f"Controls recorded: {'PASS' if bool(receipt.controls) else 'FAIL'}",
             f"Signer key: {report.signer_key_id or 'none'}",
@@ -72,7 +84,7 @@ def render_receipt(receipt: InkReceipt, report: VerificationReport, *, path: str
 
 def explain(report: VerificationReport) -> str:
     if report.status == VerificationStatus.PASS:
-        return "Signature valid and payload unmodified."
+        return "Structural validity, payload integrity, and signature validity passed."
     if report.status == VerificationStatus.WARNING:
         return "Receipt can be parsed, but the trust context is incomplete or compatibility mode was used."
     if report.changes:

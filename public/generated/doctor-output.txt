@@ -1,11 +1,12 @@
-Verification: PASS
+Structural validity: PASS
 Payload integrity: PASS
 Signature validity: PASS
-Signer key: none
-Signer identity: NOT_ESTABLISHED
+Signer key: ink:key:<development>
+Signer identity: SELF_ASSERTED
 Institutional trust: NOT_ESTABLISHED
 Revocation status: NOT_CHECKED
-Trust level: unsigned
+Trust level: development
+Verification: PASS
 - RUNTIME: Python runtime 3.12.10 on Darwin
 - KEY_READY: Development key ready at <tmp>/.inkreceipts/keys/dev-ed25519.json
 - DEMO_READY: Demo receipt can be issued and verified in a clean directory.

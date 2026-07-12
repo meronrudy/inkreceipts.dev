@@ -19,8 +19,8 @@ Consequence: quote_issued
 Economic value: 1000000.00 USD
 
 VERIFY
-Signature valid and payload unmodified
-Schema valid: PASS
+Structural validity, integrity, and signature status are reported separately.
+Structural validity: PASS
 Authority present: PASS
 Controls recorded: PASS
 Signer key: ink:key:<development>

@@ -51,6 +51,10 @@ class VerificationReport(BaseModel):
     changes: list[FieldChange] = Field(default_factory=list)
 
     @property
+    def structural_validity(self) -> VerificationStatus:
+        return self.schema_validity
+
+    @property
     def status(self) -> VerificationStatus:
         severities = {finding.severity for finding in self.findings}
         if FindingSeverity.FAIL in severities:
@@ -64,3 +68,34 @@ class VerificationReport(BaseModel):
     @property
     def verified(self) -> bool:
         return self.status == VerificationStatus.PASS
+
+
+class ChainLink(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    receipt_id: str
+    action: str
+    profile: str
+    parent_receipt_ids: list[str] = Field(default_factory=list)
+    signer_key_id: str | None = None
+    signer_organization_id: str | None = None
+
+
+class ChainVerificationReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    links: list[ChainLink] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    receipt_reports: list[VerificationReport] = Field(default_factory=list)
+    verified_order: list[str] = Field(default_factory=list)
+
+    @property
+    def status(self) -> VerificationStatus:
+        severities = {finding.severity for finding in self.findings}
+        if FindingSeverity.FAIL in severities:
+            return VerificationStatus.FAIL
+        if FindingSeverity.WARNING in severities:
+            return VerificationStatus.WARNING
+        if any(report.status != VerificationStatus.PASS for report in self.receipt_reports):
+            return VerificationStatus.FAIL
+        return VerificationStatus.PASS

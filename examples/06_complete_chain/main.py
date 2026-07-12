@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 from decimal import Decimal
 from pathlib import Path
@@ -58,7 +59,18 @@ def run(out_dir: str | Path = "artifacts") -> int:
         "bind.json": bind,
     }.items():
         receipt.write_json(out / name)
+    (out / "chain.json").write_text(
+        json.dumps(
+            [receipt.to_json() for receipt in [recommendation, referral, override, quote, bind]],
+            indent=2,
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"bind_status={bind.verify().status.value}")
+    print(f"chain_status={inkreceipts.verify_chain(out / 'chain.json').status.value}")
     return 0
 
 

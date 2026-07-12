@@ -1,4 +1,4 @@
-Verification: FAIL
+Structural validity: PASS
 Payload integrity: FAIL
 Signature validity: FAIL
 Signer key: ink:key:<development>
@@ -6,6 +6,7 @@ Signer identity: SELF_ASSERTED
 Institutional trust: NOT_ESTABLISHED
 Revocation status: NOT_CHECKED
 Trust level: development
+Verification: FAIL
 Changed path: outcome.premium
 Signed value: '18420.00'
 Observed value: '12000.00'

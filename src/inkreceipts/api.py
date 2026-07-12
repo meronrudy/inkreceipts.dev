@@ -8,7 +8,7 @@ from .doctor import doctor
 from .models import InkReceipt
 from .replay import replay
 from .render import explain
-from .verification import validate, verify, verify_batch, verify_bytes, verify_path, verify_receipt, verify_string
+from .verification import validate, verify, verify_batch, verify_bytes, verify_chain, verify_chain_path, verify_path, verify_receipt, verify_string
 
 
 def issue(**kwargs: Any) -> InkReceipt:
@@ -35,6 +35,8 @@ __all__ = [
     "verify",
     "verify_batch",
     "verify_bytes",
+    "verify_chain",
+    "verify_chain_path",
     "verify_path",
     "verify_receipt",
     "verify_string",

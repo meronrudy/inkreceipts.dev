@@ -40,11 +40,11 @@ python main.py artifacts
 ```
 
 ## Expected artifact
-Five linked receipt files are written to the target directory.
+Five linked receipt files and `chain.json` are written to the target directory.
 
 ## Verify
 ```bash
-inkreceipts verify artifacts/bind.json
+inkreceipts verify-chain artifacts/chain.json
 ```
 
 ## Expected verification

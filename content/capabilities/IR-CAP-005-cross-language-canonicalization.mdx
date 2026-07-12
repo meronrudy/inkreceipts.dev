@@ -4,7 +4,7 @@ slug: cross-language-canonicalization
 title: Cross-Language Canonicalization
 summary: Requires independent implementations to produce identical canonical bytes, digests, and signature-verification results.
 document_type: capability
-status: proposed
+status: verified
 owner: protocol
 reviewers:
   - security
@@ -93,7 +93,8 @@ evidence:
     - DR-0011
   questions:
     - Q-002
-  vectors: []
+  vectors:
+    - test_vectors/typescript/conformance-vectors.json
   external: []
 release_gate:
   - Python and TypeScript canonical bytes match.
@@ -101,8 +102,7 @@ release_gate:
   - Signature results match.
   - Unicode, decimal, property-order, and whitespace vectors pass.
   - Material mutations fail.
-open_questions:
-  - Q-002
+open_questions: []
 ---
 
 ## Why This Exists

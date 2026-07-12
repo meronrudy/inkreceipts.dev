@@ -42,8 +42,14 @@ def doctor() -> VerificationReport:
         else:
             findings.extend(report.findings)
     return VerificationReport(
-        schema_validity=VerificationStatus.PASS,
-        payload_integrity=VerificationStatus.PASS,
-        signature_validity=VerificationStatus.PASS,
+        schema_validity=report.schema_validity,
+        payload_integrity=report.payload_integrity,
+        signature_validity=report.signature_validity,
+        signer_key_id=report.signer_key_id,
+        signer_identity_status=report.signer_identity_status,
+        institutional_trust_status=report.institutional_trust_status,
+        revocation_status=report.revocation_status,
+        trust_level=report.trust_level,
+        canonicalization=report.canonicalization,
         findings=findings,
     )

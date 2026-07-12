@@ -2,6 +2,7 @@ from .actor import Actor
 from .authority import Authority
 from .consequence import Consequence
 from .control import Control
+from .disclosure import DisclosureLineage, DisclosureManifest
 from .enums import (
     Action,
     ControlStatus,
@@ -20,7 +21,7 @@ from .outcome import Outcome
 from .parent import ParentReceipt
 from .receipt import InkReceipt
 from .replay import ReplayResult
-from .report import FieldChange, Finding, VerificationReport
+from .report import ChainLink, ChainVerificationReport, FieldChange, Finding, VerificationReport
 from .review import Review
 
 __all__ = [
@@ -30,6 +31,10 @@ __all__ = [
     "Consequence",
     "Control",
     "ControlStatus",
+    "ChainLink",
+    "ChainVerificationReport",
+    "DisclosureLineage",
+    "DisclosureManifest",
     "Evidence",
     "EvidenceDisclosure",
     "FieldChange",

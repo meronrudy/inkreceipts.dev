@@ -4,7 +4,7 @@ slug: public-v1-protocol
 title: Public v1 Protocol
 summary: Makes third-party verification possible without reading the Python source by publishing complete public specifications and conformance evidence.
 document_type: capability
-status: observed
+status: proving
 owner: protocol
 reviewers:
   - security
@@ -92,7 +92,8 @@ evidence:
   decisions:
     - DR-0011
   questions: []
-  vectors: []
+  vectors:
+    - test_vectors/typescript/conformance-vectors.json
   external: []
 release_gate:
   - Public specifications are complete.

@@ -9,55 +9,55 @@
     {
       "id": "IR-CAP-002",
       "title": "Verification-Core Decomposition",
-      "status": "READY",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-002"
     },
     {
       "id": "IR-CAP-003",
       "title": "Underwriting-Native Receipt Model",
-      "status": "READY",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-003"
     },
     {
       "id": "IR-CAP-004",
       "title": "Trust-Correct Local Verification",
-      "status": "BUILDING",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-004"
     },
     {
       "id": "IR-CAP-005",
       "title": "Cross-Language Canonicalization",
-      "status": "PROPOSED",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-005"
     },
     {
       "id": "IR-CAP-006",
       "title": "Five Underwriting Patterns",
-      "status": "OBSERVED",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-006"
     },
     {
       "id": "IR-CAP-007",
       "title": "Receipt-Chain Verification",
-      "status": "OBSERVED",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-007"
     },
     {
       "id": "IR-CAP-008",
       "title": "Thirty-Minute Developer Activation",
-      "status": "APPROVED",
+      "status": "READY",
       "href": "/ledger/capabilities/IR-CAP-008"
     },
     {
       "id": "IR-CAP-009",
       "title": "Restricted External Receipt",
-      "status": "OBSERVED",
+      "status": "VERIFIED",
       "href": "/ledger/capabilities/IR-CAP-009"
     },
     {
       "id": "IR-CAP-010",
       "title": "Public v1 Protocol",
-      "status": "OBSERVED",
+      "status": "PROVING",
       "href": "/ledger/capabilities/IR-CAP-010"
     }
   ],
