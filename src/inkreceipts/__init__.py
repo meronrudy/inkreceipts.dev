@@ -30,6 +30,7 @@ from .crypto import (
     FileSigner,
     GoogleCloudKMSSigner,
     PKCS11Signer,
+    RecordedSigner,
     Signer,
     default_key_path,
     ensure_key_record,
@@ -72,6 +73,7 @@ from .models import (
 )
 from .render import RenderContext, explain, render_receipt, render_verification
 from .schema import ai_risk_profile_schema, receipt_schema, underwriting_profile_schema
+from .version import DISPLAY_VERSION, VERSION
 from .workflows import (
     bind,
     decline,
@@ -84,9 +86,10 @@ from .workflows import (
     referral,
 )
 
-__version__ = "0.5.1"
+__version__ = VERSION
 
 __all__ = [
+    "DISPLAY_VERSION",
     "__version__",
     "Action",
     "AI_RISK_PROFILE_SCHEMA_ID",
@@ -121,6 +124,7 @@ __all__ = [
     "ParentReceipt",
     "RECEIPT_KIND",
     "RECEIPT_SCHEMA_ID",
+    "RecordedSigner",
     "RenderContext",
     "ReplayResult",
     "RevocationStatus",

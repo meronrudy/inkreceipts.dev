@@ -121,6 +121,29 @@ class EnvironmentSigner(BaseSigner):
         )
 
 
+class RecordedSigner(BaseSigner):
+    def __init__(self, record: dict[str, Any], *, issued_at: datetime | None = None):
+        self.record = record
+        self.issued_at = issued_at or datetime.now(timezone.utc)
+
+    def key_id(self) -> str:
+        return str(self.record["key_id"])
+
+    def sign(self, payload: bytes) -> Signature:
+        private_key = Ed25519PrivateKey.from_private_bytes(_b64decode(str(self.record["private_key"])))
+        signature = private_key.sign(payload)
+        return Signature(
+            key_id=str(self.record["key_id"]),
+            organization_id=str(self.record.get("organization_id", "local-development")),
+            environment=str(self.record.get("environment", DEFAULT_ENVIRONMENT)),
+            purpose=str(self.record.get("purpose", DEFAULT_SIGNING_PURPOSE)),
+            issued_at=self.issued_at,
+            trust_level=TrustLevel(str(self.record.get("trust_level", TrustLevel.DEVELOPMENT.value))),
+            public_key=str(self.record["public_key"]),
+            value=_b64encode(signature),
+        )
+
+
 class AWSKMSSigner(BaseSigner):
     def key_id(self) -> str:
         raise NotImplementedError("AWS KMS signer is out of scope for v0.5")
@@ -156,7 +179,19 @@ class PKCS11Signer(BaseSigner):
 def resolve_signer(signer: Any = None) -> Signer:
     if signer is None:
         return FileSigner()
-    if isinstance(signer, (EphemeralSigner, FileSigner, EnvironmentSigner, AWSKMSSigner, AzureKeyVaultSigner, GoogleCloudKMSSigner, PKCS11Signer)):
+    if isinstance(
+        signer,
+        (
+            EphemeralSigner,
+            FileSigner,
+            EnvironmentSigner,
+            RecordedSigner,
+            AWSKMSSigner,
+            AzureKeyVaultSigner,
+            GoogleCloudKMSSigner,
+            PKCS11Signer,
+        ),
+    ):
         return signer
     if signer == "ephemeral":
         return EphemeralSigner()

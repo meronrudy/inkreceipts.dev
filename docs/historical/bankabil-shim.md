@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_bankabil_compatibility.py
 related_examples: []
@@ -21,7 +21,7 @@ Status: HISTORICAL
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page records why the `bankabil` import and CLI still exist and why they are no longer canonical.
@@ -37,7 +37,7 @@ Required:
 Read this page only if you maintain older integrations or need migration context.
 
 ## Expected artifact
-The deprecated `bankabil` package forwards to `inkreceipts` while emitting warnings.
+The deprecated `bankabil` package forwards to `inkreceipts` while emitting warnings through the `0.x` line. The published retirement schedule is `0.5.x` supported, `0.6.x` compatibility-only, `0.7.x` final compatibility line, `1.0.0` removed.
 
 ## Verify
 Run `python -m bankabil --version` from a clean environment and confirm the deprecation warning appears.
@@ -50,12 +50,13 @@ If the shim stops warning or diverges from the canonical package unexpectedly, c
 
 ## What this establishes
 - `bankabil` remains only as a compatibility shim in the current line.
+- The shim has a finite retirement schedule rather than indefinite support.
 
 ## What this does not establish
 - Long-term support for the old brand or surface.
 
 ## Production considerations
-Migrate active users to `inkreceipts` before the next major release removes the shim.
+Migrate active users to `inkreceipts` before `1.0.0` removes the shim.
 
 ## Related specifications
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)

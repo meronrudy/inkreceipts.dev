@@ -42,13 +42,20 @@ def test_demo_verify_tamper_and_doctor(tmp_path: Path) -> None:
     assert tampered_path.exists()
 
     verify_tampered = _cli(tmp_path, "verify", str(tampered_path))
-    assert verify_tampered.returncode == 1, verify_tampered.stdout + verify_tampered.stderr
+    assert verify_tampered.returncode == 4, verify_tampered.stdout + verify_tampered.stderr
     assert "Changed path: outcome.premium" in verify_tampered.stdout
     assert "Payload integrity: FAIL" in verify_tampered.stdout
 
     doctor = _cli(tmp_path, "doctor")
     assert doctor.returncode == 0, doctor.stdout + doctor.stderr
     assert "KEY_READY" in doctor.stdout
+
+    doctor_json = _cli(tmp_path, "doctor", "--format", "json")
+    assert doctor_json.returncode == 0, doctor_json.stdout + doctor_json.stderr
+    doctor_payload = json.loads(doctor_json.stdout)
+    assert doctor_payload["command"] == "doctor"
+    assert doctor_payload["exit_code"] == 0
+    assert doctor_payload["core_version"]
 
 
 def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
@@ -114,8 +121,21 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
     validate = _cli(tmp_path, "validate", str(receipt_path))
     assert validate.returncode == 0, validate.stdout + validate.stderr
 
+    validate_json = _cli(tmp_path, "validate", str(receipts_dir), "--format", "json")
+    assert validate_json.returncode == 0, validate_json.stdout + validate_json.stderr
+    validate_payload = json.loads(validate_json.stdout)
+    assert validate_payload["command"] == "validate"
+    assert validate_payload["counts"]["files"] == 1
+    assert validate_payload["results"][0]["status"] == "PASS"
+
+    validate_trust_unknown = _cli(tmp_path, "validate", str(receipt_path), "--fail-on", "trust-unknown")
+    assert validate_trust_unknown.returncode == 6, validate_trust_unknown.stdout + validate_trust_unknown.stderr
+
     verify_batch = _cli(tmp_path, "verify-batch", str(receipts_dir))
     assert verify_batch.returncode == 0, verify_batch.stdout + verify_batch.stderr
+
+    verify_batch_trust_unknown = _cli(tmp_path, "verify-batch", str(receipts_dir), "--fail-on", "trust-unknown")
+    assert verify_batch_trust_unknown.returncode == 6, verify_batch_trust_unknown.stdout + verify_batch_trust_unknown.stderr
 
 
 def test_verify_chain_command(tmp_path: Path) -> None:
@@ -138,10 +158,37 @@ def test_verify_json_output_and_exit_codes(tmp_path: Path) -> None:
     result = _cli(tmp_path, "verify", str(receipt_path), "--format", "json")
     assert result.returncode == 0, result.stdout + result.stderr
     payload = json.loads(result.stdout)
+    assert payload["command"] == "verify"
+    assert payload["exit_code"] == 0
+    assert payload["core_version"]
+    assert payload["subject"]["path"] == str(receipt_path)
     assert payload["report_version"] == "0.1"
     assert payload["checks"]["authority_validity"] == "PASS"
     assert payload["checks"]["evidence_completeness"] == "PASS"
     assert payload["checks"]["institutional_trust"] == "NOT_ESTABLISHED"
+
+    trust_unknown = _cli(tmp_path, "verify", str(receipt_path), "--fail-on", "trust-unknown")
+    assert trust_unknown.returncode == 6, trust_unknown.stdout + trust_unknown.stderr
+
+    tampered = _cli(tmp_path, "tamper", str(receipt_path), "--set", "outcome.premium=12000.00")
+    assert tampered.returncode == 0, tampered.stdout + tampered.stderr
+    tampered_path = tmp_path / "receipts" / "underwriting-quote-tampered.json"
+    tampered_verify = _cli(tmp_path, "verify", str(tampered_path))
+    assert tampered_verify.returncode == 4, tampered_verify.stdout + tampered_verify.stderr
+
+    invalid_signature_path = tmp_path / "receipts" / "underwriting-quote-invalid-signature.json"
+    invalid_signature = json.loads(receipt_path.read_text(encoding="utf-8"))
+    invalid_signature["integrity"]["signature"]["value"] = "AAAA"
+    invalid_signature_path.write_text(json.dumps(invalid_signature), encoding="utf-8")
+    invalid_signature_verify = _cli(tmp_path, "verify", str(invalid_signature_path))
+    assert invalid_signature_verify.returncode == 5, invalid_signature_verify.stdout + invalid_signature_verify.stderr
+
+    unsupported_profile_path = tmp_path / "receipts" / "underwriting-quote-unsupported.json"
+    unsupported_profile = json.loads(receipt_path.read_text(encoding="utf-8"))
+    unsupported_profile["profile"] = "unsupported-profile-v9"
+    unsupported_profile_path.write_text(json.dumps(unsupported_profile), encoding="utf-8")
+    unsupported_profile_verify = _cli(tmp_path, "verify", str(unsupported_profile_path))
+    assert unsupported_profile_verify.returncode == 7, unsupported_profile_verify.stdout + unsupported_profile_verify.stderr
 
     invalid = _cli(tmp_path, "verify", "not-json")
     assert invalid.returncode == 2, invalid.stdout + invalid.stderr

@@ -9,6 +9,7 @@
     "Consequence",
     "Control",
     "ControlStatus",
+    "DISPLAY_VERSION",
     "DemoResult",
     "DependencyContext",
     "DisclosureLineage",
@@ -29,6 +30,7 @@
     "ParentReceipt",
     "RECEIPT_KIND",
     "RECEIPT_SCHEMA_ID",
+    "RecordedSigner",
     "RenderContext",
     "ReplayResult",
     "Review",
@@ -81,5 +83,5 @@
     "verify_receipt",
     "verify_string"
   ],
-  "version": "0.5.1"
+  "version": "0.6.0a0"
 }

@@ -137,6 +137,14 @@
     "normative_meaning": "The legacy artifact is unsigned, so only payload structure can be checked.",
     "required_fields": []
   },
+  "MISSING_REQUIRED_FIELD": {
+    "category": "template",
+    "default_severity": "FAIL",
+    "normative_meaning": "The declared receipt profile requires a field that is missing or empty in the artifact being validated.",
+    "required_fields": [
+      "path"
+    ]
+  },
   "MISSING_CONTROLS": {
     "category": "schema",
     "default_severity": "FAIL",
@@ -153,6 +161,20 @@
     "category": "signature",
     "default_severity": "FAIL",
     "normative_meaning": "The signature is not valid for the observed payload.",
+    "required_fields": []
+  },
+  "PROFILE_MISMATCH": {
+    "category": "schema",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt does not satisfy the declared profile semantics.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "PROFILE_VALIDATED": {
+    "category": "template",
+    "default_severity": "PASS",
+    "normative_meaning": "The receipt satisfies the declared template profile shape.",
     "required_fields": []
   },
   "RECEIPT_VERIFIED": {
@@ -198,5 +220,13 @@
     "default_severity": "WARNING",
     "normative_meaning": "The receipt is unsigned, so payload integrity cannot be fully established.",
     "required_fields": []
+  },
+  "UNSUPPORTED_PROFILE": {
+    "category": "schema",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt declares a profile that this verifier does not support.",
+    "required_fields": [
+      "path"
+    ]
   }
 }

@@ -124,13 +124,13 @@ def explain(report: VerificationReport) -> str:
     if report.status == VerificationStatus.PASS:
         return "Structural validity, payload integrity, and signature validity passed."
     if report.status == VerificationStatus.WARNING:
-        return "Receipt can be parsed, but the trust context is incomplete or compatibility mode was used."
+        return "Receipt can be parsed, but the trust context is incomplete or compatibility mode was used.\nRemediation: Check the trust registry or update the receipt format."
     if report.changes:
         first = report.changes[0]
-        return f"Signed payload modified at {first.path}. The observed value no longer matches the signed value."
+        return f"Signed payload modified at {first.path}. The observed value no longer matches the signed value.\nRemediation: Obtain a fresh, untampered receipt from the issuer."
     if report.findings:
-        return report.findings[0].message
-    return "Verification unavailable."
+        return f"{report.findings[0].message}\nRemediation: Review the finding and correct the receipt structure or signature."
+    return "Verification unavailable.\nRemediation: Ensure the receipt is well-formed and the verifier is correctly configured."
 
 
 def render_verification_json(report: VerificationReport) -> dict[str, object]:

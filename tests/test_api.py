@@ -7,6 +7,7 @@ from decimal import Decimal
 from tests.support import load_sdk, load_sdk_submodule
 
 ink = load_sdk()
+exit_codes = load_sdk_submodule("exit_codes")
 payload_digest = load_sdk_submodule("crypto").payload_digest
 
 
@@ -129,3 +130,25 @@ def test_verification_report_output_shape() -> None:
     assert output["report_version"] == "0.1"
     assert output["checks"]["authority_validity"] == "PASS"
     assert output["checks"]["evidence_completeness"] == "PASS"
+
+
+def test_unsupported_profile_and_profile_mismatch_are_detected(tmp_path) -> None:
+    receipt = ink.mock_receipt("quote")
+
+    unsupported = receipt.model_copy(update={"profile": "unsupported-profile-v9"})
+    unsupported_report = unsupported.verify()
+    assert unsupported_report.schema_validity == ink.VerificationStatus.FAIL
+    assert any(finding.code == "UNSUPPORTED_PROFILE" for finding in unsupported_report.findings)
+    assert exit_codes.verification_exit_code(unsupported_report) == int(exit_codes.ExitCode.UNSUPPORTED_PROFILE)
+
+    mismatch = receipt.model_copy(update={"profile": "underwriting-bind-v1"})
+    mismatch_report = mismatch.verify()
+    assert mismatch_report.schema_validity == ink.VerificationStatus.FAIL
+    assert any(finding.code == "PROFILE_MISMATCH" for finding in mismatch_report.findings)
+    assert exit_codes.verification_exit_code(mismatch_report) == int(exit_codes.ExitCode.SCHEMA_INVALID)
+
+    unsupported_path = tmp_path / "unsupported.json"
+    unsupported.write_json(unsupported_path)
+    validation_result = ink.validate(unsupported_path)
+    assert validation_result[0][1] is False
+    assert validation_result[0][2].startswith("unsupported profile")

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from ..crypto.canonical import canonicalize, payload_digest
 from ..crypto.keys import _b64decode
+from ..profiles import PROFILE_NAMES, matches_profile
 from ..models import (
     FieldChange,
     Finding,
@@ -255,6 +256,30 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
             )
         )
 
+    if receipt.profile not in PROFILE_NAMES:
+        schema_validity = VerificationStatus.FAIL
+        findings.append(
+            Finding(
+                severity=FindingSeverity.FAIL,
+                code="UNSUPPORTED_PROFILE",
+                message="Receipt profile is unsupported for this verifier.",
+                path="profile",
+                observed=receipt.profile,
+            )
+        )
+    elif not matches_profile(receipt, receipt.profile):
+        schema_validity = VerificationStatus.FAIL
+        findings.append(
+            Finding(
+                severity=FindingSeverity.FAIL,
+                code="PROFILE_MISMATCH",
+                message="Receipt does not satisfy the declared profile.",
+                path="profile",
+                expected=receipt.profile,
+                observed=receipt.action.value,
+            )
+        )
+
     if (receipt.authority.approval_required or receipt.review.required) and not receipt.review.complete:
         authority_validity = VerificationStatus.WARNING
         findings.append(
@@ -352,6 +377,9 @@ def verify(target: Any, signature: Any = None) -> VerificationReport:
     if isinstance(target, bytes):
         return verify_bytes(target, signature_bytes=signature if isinstance(signature, bytes) else None)
     if isinstance(target, str):
+        if target == "-":
+            import sys
+            return verify_string(sys.stdin.read(), signature_json=signature if isinstance(signature, str) else None)
         path = Path(target)
         if path.exists():
             return verify_path(path)
@@ -378,7 +406,12 @@ def validate(path: str | Path) -> list[tuple[Path, bool, str]]:
                 results.append((file_path, True, "legacy"))
             else:
                 InkReceipt.model_validate(loaded.model_dump(mode="json"))
-                results.append((file_path, True, "ok"))
+                if loaded.profile not in PROFILE_NAMES:
+                    results.append((file_path, False, f"unsupported profile {loaded.profile!r}"))
+                elif not matches_profile(loaded, loaded.profile):
+                    results.append((file_path, False, f"profile mismatch for {loaded.profile!r}"))
+                else:
+                    results.append((file_path, True, "ok"))
         except (ValidationError, ValueError, json.JSONDecodeError) as exc:
             results.append((file_path, False, str(exc)))
     return results

@@ -3,7 +3,7 @@ title: Compatibility
 slug: compatibility
 summary: Define versioned schema expectations, compatibility surfaces, and the treatment of legacy Bankabil artifacts.
 owner: protocol
-updated: "2026-07-11"
+updated: "2026-07-12"
 document_type: specification
 status: normative
 related_capabilities:
@@ -13,3 +13,10 @@ normative_scope: compatibility
 ---
 
 Compatibility is explicit. Legacy artifacts may remain readable through compatibility mode, but the canonical public identity of the product is Ink Receipts.
+
+Deprecated `bankabil` schedule:
+
+- `0.5.x`: supported compatibility shim, warning-emitting, still covered by compatibility tests
+- `0.6.x`: compatibility-only shim, not a canonical public surface
+- `0.7.x`: final compatibility line
+- `1.0.0`: shim removed

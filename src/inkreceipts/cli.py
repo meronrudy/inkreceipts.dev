@@ -14,6 +14,7 @@ from .api import doctor, issue, replay, validate, verify, verify_batch, verify_c
 from .constants import DEVELOPMENT_KEY_LABEL
 from .crypto import EnvironmentSigner, EphemeralSigner, FileSigner, default_key_path, ensure_key_record, load_key_record
 from .demo import demo
+from .exit_codes import ExitCode, aggregate_exit_codes, command_envelope, verification_exit_code
 from .models import VerificationStatus
 from .render import (
     RenderContext,
@@ -51,8 +52,72 @@ def _load_json_option(name: str, value: str | None):
         raise typer.BadParameter(f"{name} must be valid JSON or a path to JSON") from exc
 
 
-def _exit_for_status(status: VerificationStatus) -> None:
-    raise typer.Exit(0 if status == VerificationStatus.PASS else 1)
+def _parse_fail_on(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if value not in {"warning", "trust-unknown"}:
+        raise typer.BadParameter("fail-on must be 'warning' or 'trust-unknown'")
+    return value
+
+
+def _parse_output_format(value: str) -> str:
+    if value not in {"text", "json"}:
+        raise typer.BadParameter("format must be 'text' or 'json'")
+    return value
+
+
+def _subject_for_receipt(target: str | Path, report) -> dict[str, object]:
+    subject: dict[str, object] = {
+        "kind": "receipt",
+        "receipt_id": report.receipt_id,
+    }
+    path = Path(str(target))
+    if path.exists():
+        subject["path"] = str(path)
+    return subject
+
+
+def _subject_for_path(target: Path, *, kind: str = "path", file_count: int | None = None) -> dict[str, object]:
+    subject: dict[str, object] = {
+        "kind": kind,
+        "path": str(target),
+    }
+    if file_count is not None:
+        subject["file_count"] = file_count
+    return subject
+
+
+def _print_json_envelope(
+    *,
+    command: str,
+    exit_code: int,
+    subject: dict[str, object],
+    payload: dict[str, object],
+    stable_output: bool,
+) -> None:
+    console.print(
+        json_dumps(
+            command_envelope(
+                command=command,
+                exit_code=exit_code,
+                core_version=__version__,
+                subject=subject,
+                payload=payload,
+                stable=stable_output,
+            )
+        )
+    )
+
+
+def _chain_exit_code(report) -> int:
+    finding_codes = {finding.code for finding in report.findings}
+    if "IR-CHAIN-007" in finding_codes:
+        return int(ExitCode.UNSUPPORTED_PROFILE)
+    if report.status == VerificationStatus.WARNING:
+        return int(ExitCode.WARNING)
+    if report.status == VerificationStatus.FAIL:
+        return int(ExitCode.PAYLOAD_INTEGRITY_FAILURE)
+    return int(ExitCode.PASS)
 
 
 @app.callback()
@@ -86,7 +151,7 @@ def demo_command(
             context=RenderContext(stable=stable_output),
         )
     )
-    _exit_for_status(result.report.status)
+    raise typer.Exit(verification_exit_code(result.report, fail_on="warning"))
 
 
 @app.command("issue")
@@ -127,33 +192,41 @@ def issue_command(
     console.print(render_receipt(receipt, report, path=out, next_step=next_step))
     if not out:
         console.print(receipt.to_json_str())
-    _exit_for_status(report.status)
+    raise typer.Exit(verification_exit_code(report, fail_on="warning"))
 
 
 @app.command("verify")
 def verify_command(
     path: str = typer.Argument(..., help="Receipt path or inline JSON."),
     output_format: str = typer.Option("text", "--format", help="Verification output format: text or json."),
+    fail_on: str | None = typer.Option(None, "--fail-on", help="Escalate warning or trust-unknown results."),
     stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
 ) -> None:
-    if output_format not in {"text", "json"}:
-        raise typer.BadParameter("format must be 'text' or 'json'")
+    output_format = _parse_output_format(output_format)
+    fail_on = _parse_fail_on(fail_on)
     try:
         report = verify(path)
     except (FileNotFoundError, TypeError, ValueError, json.JSONDecodeError) as exc:
         raise typer.BadParameter(str(exc)) from exc
+    exit_code = verification_exit_code(report, fail_on=fail_on)
     if output_format == "json":
-        console.print(json_dumps(render_verification_json(report)))
+        _print_json_envelope(
+            command="verify",
+            exit_code=exit_code,
+            subject=_subject_for_receipt(path, report),
+            payload=render_verification_json(report),
+            stable_output=stable_output,
+        )
     else:
         console.print(render_verification(report, context=RenderContext(stable=stable_output)))
-    _exit_for_status(report.status)
+    raise typer.Exit(exit_code)
 
 
 @app.command("verify-chain")
 def verify_chain_command(path: Path = typer.Argument(..., help="Chain JSON file or directory of receipts.")) -> None:
     report = verify_chain(path)
     console.print(render_chain_verification(report))
-    _exit_for_status(report.status)
+    raise typer.Exit(_chain_exit_code(report))
 
 
 @app.command("explain")
@@ -191,13 +264,27 @@ def tamper_command(
 
 
 @app.command("doctor")
-def doctor_command(stable_output: bool = typer.Option(False, "--stable-output", hidden=True)) -> None:
+def doctor_command(
+    output_format: str = typer.Option("text", "--format", help="Doctor output format: text or json."),
+    stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
+) -> None:
+    output_format = _parse_output_format(output_format)
     context = RenderContext(stable=stable_output)
     report = doctor(context=context)
-    console.print(render_verification(report, context=context))
-    for finding in report.findings:
-        console.print(f"- {finding.code}: {finding.message}")
-    _exit_for_status(report.status)
+    exit_code = verification_exit_code(report, fail_on="warning")
+    if output_format == "json":
+        _print_json_envelope(
+            command="doctor",
+            exit_code=exit_code,
+            subject={"kind": "environment"},
+            payload=render_verification_json(report),
+            stable_output=stable_output,
+        )
+    else:
+        console.print(render_verification(report, context=context))
+        for finding in report.findings:
+            console.print(f"- {finding.code}: {finding.message}")
+    raise typer.Exit(exit_code)
 
 
 @key_app.command("create")
@@ -252,24 +339,108 @@ def schema_command(
 
 
 @app.command("validate")
-def validate_command(path: Path = typer.Argument(..., help="Receipt file or directory.")) -> None:
+def validate_command(
+    path: Path = typer.Argument(..., help="Receipt file or directory."),
+    output_format: str = typer.Option("text", "--format", help="Validation output format: text or json."),
+    fail_on: str | None = typer.Option(None, "--fail-on", help="Escalate warning or trust-unknown results."),
+    stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
+) -> None:
+    output_format = _parse_output_format(output_format)
+    fail_on = _parse_fail_on(fail_on)
     results = validate(path)
-    failed = False
+    items: list[dict[str, object]] = []
+    exit_codes: list[int] = []
     for file_path, ok, detail in results:
         status = "PASS" if ok else "FAIL"
-        console.print(f"{status} {file_path} {detail}")
-        failed = failed or not ok
-    raise typer.Exit(1 if failed else 0)
+        exit_code = int(ExitCode.PASS)
+        verification_payload: dict[str, object] | None = None
+        if not ok:
+            exit_code = (
+                int(ExitCode.UNSUPPORTED_PROFILE)
+                if detail.startswith("unsupported profile")
+                else int(ExitCode.SCHEMA_INVALID)
+            )
+        else:
+            if detail == "legacy":
+                status = "WARNING"
+            if fail_on is not None:
+                report = verify(file_path)
+                verification_payload = render_verification_json(report)
+                verify_exit = verification_exit_code(report, fail_on=fail_on)
+                if verify_exit != int(ExitCode.PASS):
+                    exit_code = verify_exit
+                    status = "WARNING" if verify_exit == int(ExitCode.WARNING) else "FAIL"
+        if output_format == "text":
+            console.print(f"{status} {file_path} {detail}")
+        item: dict[str, object] = {
+            "path": str(file_path),
+            "status": status,
+            "exit_code": exit_code,
+            "valid": ok,
+            "detail": detail,
+        }
+        if verification_payload is not None:
+            item["verification"] = verification_payload
+        items.append(item)
+        exit_codes.append(exit_code)
+    overall_exit_code = aggregate_exit_codes(exit_codes)
+    if output_format == "json":
+        counts = {
+            "files": len(items),
+            "passed": sum(1 for item in items if item["status"] == "PASS"),
+            "warnings": sum(1 for item in items if item["status"] == "WARNING"),
+            "failed": sum(1 for item in items if item["status"] == "FAIL"),
+        }
+        _print_json_envelope(
+            command="validate",
+            exit_code=overall_exit_code,
+            subject=_subject_for_path(path, file_count=len(items)),
+            payload={"results": items, "counts": counts},
+            stable_output=stable_output,
+        )
+    raise typer.Exit(overall_exit_code)
 
 
 @app.command("verify-batch")
-def verify_batch_command(path: Path = typer.Argument(..., help="Receipt file or directory.")) -> None:
+def verify_batch_command(
+    path: Path = typer.Argument(..., help="Receipt file or directory."),
+    output_format: str = typer.Option("text", "--format", help="Batch verification output format: text or json."),
+    fail_on: str | None = typer.Option(None, "--fail-on", help="Escalate warning or trust-unknown results."),
+    stable_output: bool = typer.Option(False, "--stable-output", hidden=True),
+) -> None:
+    output_format = _parse_output_format(output_format)
+    fail_on = _parse_fail_on(fail_on)
     reports = verify_batch(path)
-    failed = False
+    items: list[dict[str, object]] = []
+    exit_codes: list[int] = []
     for file_path, report in reports:
-        console.print(f"{report.status.value} {file_path}")
-        failed = failed or report.status != VerificationStatus.PASS
-    raise typer.Exit(1 if failed else 0)
+        exit_code = verification_exit_code(report, fail_on=fail_on)
+        if output_format == "text":
+            console.print(f"{report.status.value} {file_path} exit={exit_code}")
+        items.append(
+            {
+                "path": str(file_path),
+                "exit_code": exit_code,
+                **render_verification_json(report),
+            }
+        )
+        exit_codes.append(exit_code)
+    overall_exit_code = aggregate_exit_codes(exit_codes)
+    if output_format == "json":
+        counts = {
+            "files": len(items),
+            "passed": sum(1 for item in items if item["status"] == "PASS"),
+            "warnings": sum(1 for item in items if item["status"] == "WARNING"),
+            "failed": sum(1 for item in items if item["status"] == "FAIL"),
+        }
+        _print_json_envelope(
+            command="verify-batch",
+            exit_code=overall_exit_code,
+            subject=_subject_for_path(path, file_count=len(items)),
+            payload={"results": items, "counts": counts},
+            stable_output=stable_output,
+        )
+    raise typer.Exit(overall_exit_code)
 
 
 @app.command("diff")
@@ -305,10 +476,10 @@ def run(argv: list[str] | None = None, *, prog_name: str = "inkreceipts", deprec
         return int(exc.code) if isinstance(exc.code, int) else 0
     except typer.BadParameter as exc:
         print(f"{prog_name}: {exc}", file=sys.stderr)
-        return 2
+        return int(ExitCode.USAGE)
     except Exception as exc:
         print(f"{prog_name} error: {exc}", file=sys.stderr)
-        return 10
+        return int(ExitCode.INTERNAL)
 
 
 def main() -> None:

@@ -25,7 +25,7 @@
     "platform": "runtime-diagnostic",
     "python_version": "runtime-diagnostic"
   },
-  "generated_at": "inkreceipts-0.5.1",
+  "generated_at": "inkreceipts-0.6.0a0",
   "verify_fail": "Report version: 0.1\nStructural validity: PASS\nPayload integrity: FAIL\nSignature validity: FAIL\nAuthority validity: PASS\nEvidence completeness: PASS\nSigner identity: SELF_ASSERTED\nInstitutional trust: NOT_ESTABLISHED\nRevocation status: NOT_CHECKED\nSigner key: ink:key:<development>\nTrust level: development\nVerification: FAIL\nChanged path: outcome.premium\nSigned value: '18420.00'\nObserved value: '12000.00'\n",
   "verify_pass": "Report version: 0.1\nStructural validity: PASS\nPayload integrity: PASS\nSignature validity: PASS\nAuthority validity: PASS\nEvidence completeness: PASS\nSigner identity: SELF_ASSERTED\nInstitutional trust: NOT_ESTABLISHED\nRevocation status: NOT_CHECKED\nSigner key: ink:key:<development>\nTrust level: development\nVerification: PASS\n"
 }

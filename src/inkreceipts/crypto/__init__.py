@@ -15,6 +15,7 @@ from .signer import (
     FileSigner,
     GoogleCloudKMSSigner,
     PKCS11Signer,
+    RecordedSigner,
     Signer,
     resolve_signer,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "FileSigner",
     "GoogleCloudKMSSigner",
     "PKCS11Signer",
+    "RecordedSigner",
     "Signer",
     "canonicalize",
     "default_key_dir",

@@ -1,0 +1,29 @@
+---
+id: IR-REL-0003A
+slug: v0-6-0-alpha-template-factory-preview
+title: v0.6.0-alpha Template Factory Preview
+summary: Tracks the separate alpha line for template-factory experiments without redefining the stable v0.6.0 activation gate.
+document_type: release
+status: planned
+owner: sdk-core
+updated: "2026-07-12"
+date: "2026-07-12"
+capabilities:
+  - IR-CAP-010
+---
+
+This document defines a separate pre-release track. It does not replace the stable `v0.6.0` activation gate.
+
+Planned boundary:
+
+- template-factory contract exists for first-party in-tree alpha templates
+- MAND8, BLKBX, and DUE are scaffoldable and testable as alpha fixtures
+- receipt-core changes required for profile-driven payloads are explicit and versioned
+- template assets resolve from wheel installs, not only editable installs
+
+Not implied by this release:
+
+- `IR-CAP-008` activation evidence completion
+- production support for external template authors
+- a public plugin ecosystem
+- protocol-v1 stability guarantees

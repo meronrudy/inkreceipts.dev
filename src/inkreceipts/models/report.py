@@ -39,7 +39,10 @@ class VerificationReport(BaseModel):
 
     report_version: str = "0.1"
     receipt_id: str | None = None
+    profile: str | None = None
+    template_id: str | None = None
     schema_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
+    profile_validation: VerificationStatus = VerificationStatus.UNAVAILABLE
     payload_integrity: VerificationStatus = VerificationStatus.UNAVAILABLE
     signature_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
     authority_validity: VerificationStatus = VerificationStatus.UNAVAILABLE
@@ -77,8 +80,11 @@ class VerificationReport(BaseModel):
             "report_version": self.report_version,
             "status": self.status.value,
             "receipt_id": self.receipt_id,
+            "profile": self.profile,
+            "template_id": self.template_id,
             "checks": {
                 "schema": self.schema_validity.value,
+                "profile_validation": self.profile_validation.value,
                 "payload_integrity": self.payload_integrity.value,
                 "signature": self.signature_validity.value,
                 "signer_identity": self.signer_identity_status.value,

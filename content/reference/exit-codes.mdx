@@ -3,11 +3,20 @@ title: Exit Codes
 slug: exit-codes
 summary: CLI success and failure semantics for verification, validation, and evidence generation flows.
 owner: developer-experience
-updated: "2026-07-11"
+updated: "2026-07-12"
 document_type: reference
 status: verified
 reference_kind: exit-codes
 excludes: []
 ---
 
-Exit codes define whether a command is safe to rely on in automation. The hardening release uses `0` for pass, `1` for verification failure, `2` for invalid input or unsupported format, and `10` for internal errors.
+Exit codes define whether a command is safe to rely on in automation.
+
+- `0`: pass
+- `2`: invalid input or CLI usage
+- `3`: schema or declared-profile invalid
+- `4`: payload integrity failure
+- `5`: signature failure
+- `6`: warning or trust policy escalated through `--fail-on`
+- `7`: unsupported profile or template target
+- `10`: internal error

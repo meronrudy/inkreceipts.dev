@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_cli.py
 related_examples:
@@ -22,7 +22,7 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page documents the current CLI exit-code contract used by examples and CI.
@@ -40,7 +40,13 @@ Run a passing verification command and a failing tamper verification command.
 ## Expected artifact
 Current exit-code behavior:
 - `0`: command succeeded or verification passed
-- `1`: command failed or verification did not pass
+- `2`: invalid CLI usage or malformed input
+- `3`: schema or declared profile is invalid
+- `4`: payload integrity failed
+- `5`: signature verification failed
+- `6`: warning or trust policy was escalated with `--fail-on`
+- `7`: unsupported profile or template target
+- `10`: internal command error
 
 ## Verify
 Use the CLI smoke tests in `tests/test_cli.py`.
@@ -53,13 +59,14 @@ If a failing verification returns `0`, CI must fail because downstream automatio
 
 ## What this establishes
 - The current automation contract for command exit status.
+- The distinction between schema, integrity, signature, warning, and unsupported-profile failures.
 
 ## What this does not establish
 - All reasons for failure without reading structured output.
 - Future stability beyond the compatibility policy.
 
 ## Production considerations
-Use exit codes for control flow and verification findings for diagnosis.
+Use exit codes for control flow and verification findings for diagnosis. Use `--fail-on warning` or `--fail-on trust-unknown` when warnings or incomplete trust context must stop automation.
 
 ## Related specifications
 - [Compatibility policy](../rely-on-it/compatibility-policy.md)

@@ -1006,27 +1006,66 @@
     }
   },
   "$id": "https://inkreceipts.dev/schema/receipt-v0.1.json",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "properties": {
     "action": {
-      "$ref": "#/$defs/Action"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Action"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "actor": {
-      "$ref": "#/$defs/Actor"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Actor"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "authority": {
-      "$ref": "#/$defs/Authority"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Authority"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "consequence": {
-      "$ref": "#/$defs/Consequence"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Consequence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "controls": {
-      "items": {
-        "$ref": "#/$defs/Control"
-      },
-      "minItems": 1,
-      "title": "Controls",
-      "type": "array"
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Control"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Controls"
     },
     "dependencies": {
       "anyOf": [
@@ -1040,12 +1079,19 @@
       "default": null
     },
     "evidence": {
-      "items": {
-        "$ref": "#/$defs/Evidence"
-      },
-      "minItems": 1,
-      "title": "Evidence",
-      "type": "array"
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence"
     },
     "exposure": {
       "anyOf": [
@@ -1067,7 +1113,15 @@
       "type": "string"
     },
     "outcome": {
-      "$ref": "#/$defs/Outcome"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Outcome"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "parents": {
       "items": {
@@ -1086,7 +1140,15 @@
       "type": "string"
     },
     "review": {
-      "$ref": "#/$defs/Review"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Review"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "schema": {
       "default": "https://inkreceipts.dev/schema/receipt-v0.1.json",
@@ -1115,16 +1177,6 @@
       "default": null
     }
   },
-  "required": [
-    "action",
-    "actor",
-    "authority",
-    "evidence",
-    "controls",
-    "review",
-    "outcome",
-    "consequence"
-  ],
   "title": "InkReceipt",
   "type": "object"
 }

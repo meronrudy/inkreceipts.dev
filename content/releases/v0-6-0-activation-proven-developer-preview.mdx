@@ -2,18 +2,26 @@
 id: IR-REL-0003
 slug: v0-6-0-activation-proven-developer-preview
 title: v0.6.0 Activation-Proven Developer Preview
-summary: Promotes the developer preview only after unfamiliar activation evidence is retained and the proof loop is reproducible.
+summary: Promotes the stable developer preview only after unfamiliar activation evidence is retained and the proof loop is reproducible.
 document_type: release
 status: planned
 owner: developer-experience
-updated: "2026-07-11"
-date: "2026-07-11"
+updated: "2026-07-12"
+date: "2026-07-12"
 capabilities:
   - IR-CAP-008
 ---
+
+This document defines the stable `v0.6.0` gate. It is intentionally narrower than the separate `v0.6.0-alpha` template-factory track.
 
 Planned boundary:
 
 - `IR-CAP-008` reaches `VERIFIED`
 - clean-clone activation evidence is retained
 - deterministic generated evidence remains green across supported environments
+
+Not included in this release gate:
+
+- first-party alpha template-factory work
+- receipt-core unification experiments
+- MAND8, BLKBX, or DUE alpha scaffolds
