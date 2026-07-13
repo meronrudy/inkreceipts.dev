@@ -187,7 +187,7 @@ class InkReceipt(BaseModel):
         resolved = resolve_signer(signer)
         return resolved.sign_receipt(self)
 
-    def verify(self) -> VerificationReport:
+    def verify(self, *, mode: str = "strict") -> VerificationReport:
         from ..verification import verify_receipt
 
-        return verify_receipt(self)
+        return verify_receipt(self, mode=mode)

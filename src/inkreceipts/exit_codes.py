@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from enum import IntEnum
 from typing import Any
 
+from . import _core
 from .models import InstitutionalTrustStatus, RevocationStatus, VerificationReport, VerificationStatus
 
 UNSUPPORTED_PROFILE_CODES = {"UNSUPPORTED_PROFILE", "IR-CHAIN-007"}
@@ -55,20 +56,7 @@ def trust_unknown(report: VerificationReport) -> bool:
 
 
 def verification_exit_code(report: VerificationReport, *, fail_on: str | None = None) -> int:
-    finding_codes = {finding.code for finding in report.findings}
-    if finding_codes & UNSUPPORTED_PROFILE_CODES:
-        return int(ExitCode.UNSUPPORTED_PROFILE)
-    if report.schema_validity == VerificationStatus.FAIL:
-        return int(ExitCode.SCHEMA_INVALID)
-    if report.payload_integrity == VerificationStatus.FAIL:
-        return int(ExitCode.PAYLOAD_INTEGRITY_FAILURE)
-    if report.signature_validity == VerificationStatus.FAIL:
-        return int(ExitCode.SIGNATURE_FAILURE)
-    if fail_on == "warning" and report.status == VerificationStatus.WARNING:
-        return int(ExitCode.WARNING)
-    if fail_on == "trust-unknown" and trust_unknown(report):
-        return int(ExitCode.WARNING)
-    return int(ExitCode.PASS)
+    return _core.verification_exit_code(report.model_dump_json(), fail_on)
 
 
 def aggregate_exit_codes(codes: Iterable[int]) -> int:

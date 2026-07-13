@@ -1,12 +1,19 @@
-Report version: 0.1
-Structural validity: PASS
-Payload integrity: PASS
-Signature validity: PASS
-Authority validity: PASS
-Evidence completeness: PASS
-Signer identity: SELF_ASSERTED
-Institutional trust: NOT_ESTABLISHED
-Revocation status: NOT_CHECKED
-Signer key: ink:key:<development>
-Trust level: development
-Verification: PASS
+{
+  "decision": "warn",
+  "findings": [
+    {
+      "code": "SIGNATURE_VALID",
+      "message": "Receipt signature verified against the bounded transcript.",
+      "severity": "pass"
+    }
+  ],
+  "issuer_trusted": true,
+  "payload_hash_matches": true,
+  "reasons": [
+    "DETERMINISTIC_DEMO_OK"
+  ],
+  "receipt_id": "ir_demo",
+  "report_version": "2.0.0",
+  "signature_valid": true,
+  "status": "pass"
+}

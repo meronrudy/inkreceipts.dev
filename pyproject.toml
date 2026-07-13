@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
 
 [project]
 name = "inkreceipts"
-version = "0.5.1"
-description = "Signed, portable, independently verifiable underwriting decision receipts."
+version = "0.6.0"
+description = "Thin-waist receipts for normalized model evidence, policy decisions, manifests, and signatures."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
@@ -65,22 +65,18 @@ Changelog = "https://github.com/meronrudy/inkreceipts.dev/blob/main/CHANGELOG.md
 
 [project.scripts]
 inkreceipts = "inkreceipts.cli:main"
-bankabil = "bankabil.cli:main"
 
-[tool.setuptools]
-include-package-data = true
-package-dir = { "" = "src" }
-
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["inkreceipts*", "bankabil*"]
-
-[tool.setuptools.package-data]
-inkreceipts = ["py.typed"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "crates/inkreceipts-py/Cargo.toml"
+python-source = "src"
+module-name = "inkreceipts._inkcore"
+python-packages = ["inkreceipts"]
+exclude = ["src/bankabil/**"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
-testpaths = ["tests"]
+testpaths = ["tests_v2"]
 
 [tool.ruff]
 line-length = 120

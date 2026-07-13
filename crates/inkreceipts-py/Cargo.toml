@@ -1,0 +1,14 @@
+[package]
+name = "inkreceipts-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "_inkcore"
+crate-type = ["cdylib"]
+
+[dependencies]
+inkreceipts-host = { path = "../inkreceipts-host" }
+pyo3.workspace = true
+serde_json = { workspace = true, default-features = true }

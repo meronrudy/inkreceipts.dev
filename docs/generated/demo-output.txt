@@ -1,40 +1,406 @@
-CAPTURE
-Underwriting receipt recorded
-Submission/Reason: ir_<receipt_id>
-Actor: example-mga / commercial-underwriter
-Model version: contractor-risk-v3
-Policy version: da-contractors-2026-04
-Authority boundary: recommend_quote up to 1000000.00 USD
-Evidence references:
-- submission: submission://SUB-1048
-- loss_runs: s3://private/loss-runs.pdf
-Control results:
-- appetite_check: PASS
-- authority_limit: PASS
-Review status: not_required
-Outcome: quote
-Premium: 18420.00
-Limit: 1000000.00
-Consequence: quote_issued
-Economic value: 1000000.00 USD
-Geospatial: WGS84 geodesic context attached
-Geo points: 3
-Geo calculations: 3
-
-VERIFY
-Structural validity, integrity, authority, evidence completeness, and trust are reported separately.
-Structural validity: PASS
-Payload integrity: PASS
-Signature validity: PASS
-Authority validity: PASS
-Evidence completeness: PASS
-Signer identity: SELF_ASSERTED
-Institutional trust: NOT_ESTABLISHED
-Revocation status: NOT_CHECKED
-Signer key: ink:key:<development>
-Trust level: development
-
-KEEP
-Receipt written to receipts/underwriting-quote.json
-Next step
-inkreceipts replay receipts/underwriting-quote.json
+{
+  "artifacts_written": [
+    "artifacts/demo_request.json",
+    "artifacts/demo_response.json",
+    "artifacts/policy.json",
+    "artifacts/plugin_manifest.json",
+    "artifacts/model_identity.json",
+    "artifacts/model_invocation.json",
+    "artifacts/model_observation.json",
+    "artifacts/runtime_claim.json",
+    "artifacts/plugin_claim.json",
+    "artifacts/control_observations.json"
+  ],
+  "manifest": {
+    "action_id": "action_demo",
+    "artifacts": [
+      {
+        "artifact_type": "model_input",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/demo_request.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/demo_request.json",
+        "schema_hash": null,
+        "size_bytes": 74
+      },
+      {
+        "artifact_type": "model_output",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/demo_response.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/demo_response.json",
+        "schema_hash": null,
+        "size_bytes": 71
+      },
+      {
+        "artifact_type": "policy",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/policy.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/policy.json",
+        "schema_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "size_bytes": 346
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/plugin_manifest.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/plugin_manifest.json",
+        "schema_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "size_bytes": 450
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/model_identity.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/model_identity.json",
+        "schema_hash": null,
+        "size_bytes": 235
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/model_invocation.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/model_invocation.json",
+        "schema_hash": null,
+        "size_bytes": 793
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/model_observation.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/model_observation.json",
+        "schema_hash": null,
+        "size_bytes": 362
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/runtime_claim.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/runtime_claim.json",
+        "schema_hash": null,
+        "size_bytes": 294
+      },
+      {
+        "artifact_type": "other",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/plugin_claim.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/plugin_claim.json",
+        "schema_hash": null,
+        "size_bytes": 666
+      },
+      {
+        "artifact_type": "control_evidence",
+        "content_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "media_type": "application/json",
+        "path": "artifacts/control_observations.json",
+        "path_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "path_hint": "artifacts/control_observations.json",
+        "schema_hash": null,
+        "size_bytes": 361
+      }
+    ],
+    "kind": "ink_manifest",
+    "manifest_hash": {
+      "algorithm": "sha-256",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "schema": "https://inkreceipts.dev/schema/ink_manifest.v2.json",
+    "schema_version": "2.0.0"
+  },
+  "plugin_manifest": {
+    "description": "Calibrated deterministic demo adapter bundled with the Rust host.",
+    "future_abi": "wasi_component_v1_deferred",
+    "kind": "ink_plugin_manifest",
+    "loading_mode": "builtin_reference",
+    "maintainer_class": "first_party_reference",
+    "plugin_api_version": "v1",
+    "plugin_id": "builtin.deterministic_demo",
+    "schema": "https://inkreceipts.dev/schema/ink_plugin_manifest.v1.json",
+    "schema_version": "1.0.0",
+    "trust_level": "first_party_reference",
+    "version": "0.6.0"
+  },
+  "policy": {
+    "default_decision": "warn",
+    "id": "deterministic-demo",
+    "kind": "ink_policy",
+    "rules": [
+      {
+        "condition": {
+          "op": "runtime_kind_equals",
+          "value": "deterministic_demo"
+        },
+        "effect": "pass",
+        "id": "demo-runtime",
+        "priority": 0,
+        "reason_code": "DETERMINISTIC_DEMO_OK"
+      }
+    ],
+    "schema": "https://inkreceipts.dev/schema/ink_policy.v1.json",
+    "schema_version": "1.0.0",
+    "version": "1.0.0"
+  },
+  "receipt": {
+    "action_id": "action_demo",
+    "controls_summary_hash": {
+      "algorithm": "sha-256",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "decision": "warn",
+    "evidence_summary_hash": {
+      "algorithm": "sha-256",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "issued_at": {
+      "nanos": 0,
+      "unix_seconds": 0
+    },
+    "issuer": {
+      "key_id": "ink-dev:reference",
+      "organization_id": "ink-labs",
+      "public_key": "PUBLIC_KEY",
+      "trust_tier": "development"
+    },
+    "kind": "ink_receipt",
+    "manifest_hash": {
+      "algorithm": "sha-256",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "model": {
+      "identity": {
+        "identity_evidence": {
+          "kind": "declared"
+        },
+        "model_class": "deterministic_demo",
+        "model_ref_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "model_slug": "builtin.deterministic_demo"
+      },
+      "invocation": {
+        "action_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "messages_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "parameters_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "requested_output": {
+          "kind": "json_schema",
+          "schema_hash": {
+            "algorithm": "sha-256",
+            "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "tool_spec_hash": null
+        },
+        "response_schema_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "system_prompt_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "tool_spec_hash": null
+      },
+      "observation": {
+        "finish_reason": "stop",
+        "output_text_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "provider_metadata_hash": null,
+        "structured_output_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "usage": {
+          "input_tokens": 12,
+          "output_tokens": 8,
+          "total_tokens": 20
+        }
+      },
+      "plugin": {
+        "maintainer_class": "first_party_reference",
+        "normalization": {
+          "input_normalized": true,
+          "output_normalized": true,
+          "raw_request_preserved": true,
+          "raw_response_preserved": true,
+          "secrets_redacted": true
+        },
+        "plugin_api_version": "v1",
+        "plugin_id_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "plugin_id_hint": "builtin.deterministic_demo",
+        "plugin_manifest_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "plugin_version_hash": {
+          "algorithm": "sha-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "trust_level": "first_party_reference"
+      },
+      "runtime": {
+        "determinism": "deterministic_replay",
+        "execution_topology": "rule_based_local",
+        "isolation": "dedicated_process",
+        "provider_routing": {
+          "data_collection_policy": "declared_deny",
+          "fallbacks_allowed": false,
+          "provider_pinned": true
+        },
+        "replay_strength": "fully_replayable",
+        "runtime_kind": "deterministic_demo"
+      }
+    },
+    "policy": {
+      "id": "deterministic-demo",
+      "policy_hash": {
+        "algorithm": "sha-256",
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "version": "1.0.0"
+    },
+    "reasons": [
+      "DETERMINISTIC_DEMO_OK"
+    ],
+    "receipt_id": "ir_demo",
+    "receipt_profile": "thin-waist-v2",
+    "runtime": {
+      "determinism": "deterministic_replay",
+      "execution_topology": "rule_based_local",
+      "isolation": "dedicated_process",
+      "provider_routing": {
+        "data_collection_policy": "declared_deny",
+        "fallbacks_allowed": false,
+        "provider_pinned": true
+      },
+      "replay_strength": "fully_replayable",
+      "runtime_kind": "deterministic_demo"
+    },
+    "schema": "https://inkreceipts.dev/schema/ink_receipt.v2.json",
+    "schema_version": "2.0.0",
+    "signing": {
+      "algorithm": "Ed25519",
+      "canonicalization": "INK-CORE-TRANSCRIPT-V1",
+      "key_id": "ink-dev:reference",
+      "payload_hash": {
+        "algorithm": "sha-256",
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "signature": "SIGNATURE"
+    }
+  },
+  "verification": {
+    "decision": "warn",
+    "findings": [
+      {
+        "code": "SIGNATURE_VALID",
+        "message": "Receipt signature verified against the bounded transcript.",
+        "severity": "pass"
+      }
+    ],
+    "issuer_trusted": true,
+    "payload_hash_matches": true,
+    "reasons": [
+      "DETERMINISTIC_DEMO_OK"
+    ],
+    "receipt_id": "ir_demo",
+    "report_version": "2.0.0",
+    "signature_valid": true,
+    "status": "pass"
+  }
+}

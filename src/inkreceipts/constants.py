@@ -1,17 +1,31 @@
 from __future__ import annotations
 
 SCHEMA_NAMESPACE = "https://inkreceipts.dev/schema"
-RECEIPT_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/receipt-v0.1.json"
-UNDERWRITING_PROFILE_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/underwriting-profile-v0.1.json"
-AI_RISK_PROFILE_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ai-risk-profile-v0.1.json"
-RECEIPT_KIND = "InkReceipt"
-DEPRECATED_PACKAGE = "bankabil"
-CANONICAL_PACKAGE = "inkreceipts"
-CANONICALIZATION_ALGORITHM = "RFC8785-JCS"
+RECEIPT_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ink_receipt.v2.json"
+MANIFEST_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ink_manifest.v2.json"
+POLICY_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ink_policy.v1.json"
+PLUGIN_MANIFEST_SCHEMA_ID = f"{SCHEMA_NAMESPACE}/ink_plugin_manifest.v1.json"
+
+RECEIPT_KIND = "ink_receipt"
+MANIFEST_KIND = "ink_manifest"
+POLICY_KIND = "ink_policy"
+PLUGIN_MANIFEST_KIND = "ink_plugin_manifest"
+
+DEFAULT_PROFILE = "thin-waist-v2"
+CANONICALIZATION_ALGORITHM = "INK-CORE-TRANSCRIPT-V1"
 SIGNATURE_ALGORITHM = "Ed25519"
-DEFAULT_ENVIRONMENT = "development"
-DEFAULT_SIGNING_PURPOSE = "underwriting_receipt_signing"
-DEVELOPMENT_KEY_LABEL = "DEVELOPMENT KEY - Not suitable for production"
-DEFAULT_KEY_FILENAME = "dev-ed25519.json"
-DEMO_PROFILE = "underwriting"
-DEFAULT_PROFILE = "underwriting-recommendation-v1"
+
+__all__ = [
+    "CANONICALIZATION_ALGORITHM",
+    "DEFAULT_PROFILE",
+    "MANIFEST_KIND",
+    "MANIFEST_SCHEMA_ID",
+    "PLUGIN_MANIFEST_KIND",
+    "PLUGIN_MANIFEST_SCHEMA_ID",
+    "POLICY_KIND",
+    "POLICY_SCHEMA_ID",
+    "RECEIPT_KIND",
+    "RECEIPT_SCHEMA_ID",
+    "SCHEMA_NAMESPACE",
+    "SIGNATURE_ALGORITHM",
+]

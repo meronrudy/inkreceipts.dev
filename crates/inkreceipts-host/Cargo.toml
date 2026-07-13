@@ -1,0 +1,22 @@
+[package]
+name = "inkreceipts-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "inkreceipts_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "inkreceipts-host"
+path = "src/main.rs"
+
+[dependencies]
+base64.workspace = true
+ed25519-dalek.workspace = true
+hex.workspace = true
+inkreceipts-core = { path = "../inkreceipts-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

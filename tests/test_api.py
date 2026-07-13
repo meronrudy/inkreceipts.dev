@@ -118,7 +118,7 @@ def test_legacy_receipt_verifies_in_compatibility_mode() -> None:
         "digest": "",
     }
     legacy["digest"] = payload_digest({k: v for k, v in legacy.items() if k != "digest"})
-    report = ink.verify(json.dumps(legacy))
+    report = ink.verify(json.dumps(legacy), mode="legacy")
 
     assert report.status == ink.VerificationStatus.WARNING
     assert report.signature_validity == ink.VerificationStatus.UNAVAILABLE

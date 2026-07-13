@@ -1,0 +1,63 @@
+{
+  "$id": "https://inkreceipts.dev/schema/ink_plugin_manifest.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "future_abi": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "ink_plugin_manifest"
+    },
+    "loading_mode": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "maintainer_class": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plugin_api_version": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "plugin_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "https://inkreceipts.dev/schema/ink_plugin_manifest.v1.json"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "trust_level": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "version": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "schema",
+    "schema_version",
+    "plugin_id",
+    "version",
+    "plugin_api_version",
+    "maintainer_class",
+    "trust_level",
+    "loading_mode",
+    "future_abi",
+    "description"
+  ],
+  "title": "Ink Plugin Manifest v1",
+  "type": "object"
+}

@@ -19,6 +19,7 @@ def require_tool(name: str) -> str:
 def preflight() -> None:
     if sys.version_info < MINIMUM_PYTHON:
         raise RuntimeError("python 3.11+ is required for repository validation")
+    require_tool("cargo")
     require_tool("node")
     require_tool("npm")
 
@@ -33,6 +34,10 @@ def main() -> int:
         preflight()
         run_step("ruff", [sys.executable, "-m", "ruff", "check", "."])
         run_step("mypy", [sys.executable, "-m", "mypy", "src"])
+        run_step("core dependency boundary", [sys.executable, "scripts/check_core_dependencies.py"])
+        run_step("cargo test core", ["cargo", "test", "-p", "inkreceipts-core"])
+        run_step("cargo test host", ["cargo", "test", "-p", "inkreceipts-host"])
+        run_step("cargo check py bridge", ["cargo", "check", "-p", "inkreceipts-py"])
         run_step("pytest", [sys.executable, "-m", "pytest", "-q"])
         run_step("generated artifacts", [sys.executable, "scripts/generate_docs_artifacts.py", "--check"])
         run_step("python package build", [sys.executable, "-m", "build"])

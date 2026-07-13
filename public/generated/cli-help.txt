@@ -1,24 +1,16 @@
-Usage: inkreceipts [OPTIONS] COMMAND [ARGS]...                                 
-                                                                                
- Ink Receipts: signed, portable underwriting decision receipts.                 
-                                                                                
-╭─ Options ────────────────────────────────────────────────────────────────────╮
-│ --version          Show version and exit.                                    │
-│ --help             Show this message and exit.                               │
-╰──────────────────────────────────────────────────────────────────────────────╯
-╭─ Commands ───────────────────────────────────────────────────────────────────╮
-│ demo                                                                         │
-│ issue                                                                        │
-│ verify                                                                       │
-│ verify-chain                                                                 │
-│ explain                                                                      │
-│ replay                                                                       │
-│ tamper                                                                       │
-│ doctor                                                                       │
-│ schema                                                                       │
-│ validate                                                                     │
-│ verify-batch                                                                 │
-│ diff                                                                         │
-│ key           Manage local signing keys.                                     │
-│ geo           WGS84 geodesic helpers.                                        │
-╰──────────────────────────────────────────────────────────────────────────────╯
+usage: inkreceipts [-h] [--version] {demo,gate,verify,compare,doctor} ...
+
+Thin-waist receipt host for normalized model evidence.
+
+positional arguments:
+  {demo,gate,verify,compare,doctor}
+    demo                Run the built-in deterministic demo flow.
+    gate                Normalize evidence, evaluate policy, and issue a
+                        receipt.
+    verify              Verify an issued receipt.
+    compare             Compare two verified receipts.
+    doctor              Report host/runtime readiness.
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit

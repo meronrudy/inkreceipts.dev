@@ -1,10 +1,4 @@
 {
-  "package": "inkreceipts",
-  "requires_python": ">=3.11",
-  "supported_python": [
-    "3.11",
-    "3.12",
-    "3.13"
-  ],
-  "version": "0.5.1"
+  "python_package": "0.6.0",
+  "rust_host": "0.6.0"
 }

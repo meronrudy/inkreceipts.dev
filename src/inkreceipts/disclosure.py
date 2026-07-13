@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 
+from . import _core
 from ._receipt_requirements import REPLAY_REQUIRED_FIELDS, REQUIRED_RECEIPT_FIELDS, missing_receipt_fields
-from .models import DisclosureLineage, DisclosureManifest, Finding, FindingSeverity, InkReceipt
+from .models import DisclosureLineage, DisclosureManifest, Finding, InkReceipt
 from .utils import compare_values
 
 
@@ -156,57 +158,9 @@ def create_disclosure_manifest(original: InkReceipt, redacted: InkReceipt, inclu
 
 
 def verify_disclosure_manifest(original: InkReceipt, redacted: InkReceipt, manifest: DisclosureManifest | dict[str, Any]) -> list[Finding]:
-    resolved = manifest if isinstance(manifest, DisclosureManifest) else DisclosureManifest.model_validate(manifest)
-    findings: list[Finding] = []
-    if resolved.source_receipt_id != original.receipt_id:
-        findings.append(
-            Finding(
-                severity=FindingSeverity.FAIL,
-                code="IR-DISCLOSE-001",
-                message="Disclosure manifest source receipt id does not match the internal source artifact.",
-                expected=original.receipt_id,
-                observed=resolved.source_receipt_id,
-            )
-        )
-    if resolved.source_sha256 != original.integrity.payload_sha256:
-        findings.append(
-            Finding(
-                severity=FindingSeverity.FAIL,
-                code="IR-DISCLOSE-002",
-                message="Disclosure manifest source digest does not match the internal source artifact.",
-                expected=original.integrity.payload_sha256,
-                observed=resolved.source_sha256,
-            )
-        )
-    if resolved.derived_receipt_id != redacted.receipt_id:
-        findings.append(
-            Finding(
-                severity=FindingSeverity.FAIL,
-                code="IR-DISCLOSE-003",
-                message="Disclosure manifest derived receipt id does not match the disclosed artifact.",
-                expected=redacted.receipt_id,
-                observed=resolved.derived_receipt_id,
-            )
-        )
-    if resolved.derived_sha256 != redacted.integrity.payload_sha256:
-        findings.append(
-            Finding(
-                severity=FindingSeverity.FAIL,
-                code="IR-DISCLOSE-004",
-                message="Disclosure manifest derived digest does not match the disclosed artifact.",
-                expected=redacted.integrity.payload_sha256,
-                observed=resolved.derived_sha256,
-            )
-        )
-    if findings:
-        return findings
-    return [
-        Finding(
-            severity=FindingSeverity.PASS,
-            code="DISCLOSURE_BOUND",
-            message="Disclosure manifest preserves source and derived digest binding with minimal lineage metadata.",
-        )
-    ]
+    manifest_json = manifest.model_dump_json() if isinstance(manifest, DisclosureManifest) else json.dumps(manifest)
+    findings_json = _core.verify_disclosure_manifest(original.to_json_str(), redacted.to_json_str(), manifest_json)
+    return [Finding.model_validate(item) for item in json.loads(findings_json)]
 
 
 def diff_disclosure(original: InkReceipt, redacted: InkReceipt) -> list[tuple[str, Any, Any]]:

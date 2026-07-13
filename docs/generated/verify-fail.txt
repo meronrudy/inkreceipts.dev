@@ -1,15 +1,19 @@
-Report version: 0.1
-Structural validity: PASS
-Payload integrity: FAIL
-Signature validity: FAIL
-Authority validity: PASS
-Evidence completeness: PASS
-Signer identity: SELF_ASSERTED
-Institutional trust: NOT_ESTABLISHED
-Revocation status: NOT_CHECKED
-Signer key: ink:key:<development>
-Trust level: development
-Verification: FAIL
-Changed path: outcome.premium
-Signed value: '18420.00'
-Observed value: '12000.00'
+{
+  "decision": "warn",
+  "findings": [
+    {
+      "code": "SIGNATURE_INVALID",
+      "message": "signature must decode to 64 bytes",
+      "severity": "fail"
+    }
+  ],
+  "issuer_trusted": true,
+  "payload_hash_matches": true,
+  "reasons": [
+    "DETERMINISTIC_DEMO_OK"
+  ],
+  "receipt_id": "ir_demo",
+  "report_version": "2.0.0",
+  "signature_valid": false,
+  "status": "fail"
+}

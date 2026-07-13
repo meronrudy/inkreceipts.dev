@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
@@ -7,6 +8,7 @@ from typing import Any, Protocol
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from .. import _core
 from ..constants import DEFAULT_ENVIRONMENT, DEFAULT_SIGNING_PURPOSE
 from ..models import InkReceipt, Signature, TrustLevel
 from .canonical import canonicalize, payload_digest
@@ -24,6 +26,13 @@ class BaseSigner:
         raise NotImplementedError
 
     def sign_receipt(self, receipt: InkReceipt) -> InkReceipt:
+        if hasattr(self, "_record_for_native_signing"):
+            record = getattr(self, "_record_for_native_signing")()
+            signed_json = _core.sign_receipt(
+                receipt.to_json_str(),
+                json.dumps(record, ensure_ascii=False, separators=(",", ":")),
+            )
+            return InkReceipt.model_validate_json(signed_json)
         payload = receipt.signable_payload()
         payload_bytes = canonicalize(payload)
         signature = self.sign(payload_bytes)
@@ -43,6 +52,9 @@ class EphemeralSigner(BaseSigner):
 
     def key_id(self) -> str:
         return str(self.record["key_id"])
+
+    def _record_for_native_signing(self) -> dict[str, Any]:
+        return self.record
 
     def sign(self, payload: bytes) -> Signature:
         private_key = Ed25519PrivateKey.from_private_bytes(_b64decode(str(self.record["private_key"])))
@@ -67,6 +79,11 @@ class FileSigner(BaseSigner):
 
     def key_id(self) -> str:
         return str(self.record["key_id"])
+
+    def _record_for_native_signing(self) -> dict[str, Any]:
+        if str(self.record.get("environment", DEFAULT_ENVIRONMENT)) != DEFAULT_ENVIRONMENT and not self.allow_insecure:
+            raise ValueError("file signers outside development require --allow-insecure-development-key")
+        return self.record
 
     def sign(self, payload: bytes) -> Signature:
         if str(self.record.get("environment", DEFAULT_ENVIRONMENT)) != DEFAULT_ENVIRONMENT and not self.allow_insecure:
@@ -102,9 +119,21 @@ class EnvironmentSigner(BaseSigner):
         self.organization_id = os.environ.get(organization_env)
         self.environment = os.environ.get(environment_env, DEFAULT_ENVIRONMENT)
         self.trust_level = TrustLevel(os.environ.get(trust_level_env, TrustLevel.DEVELOPMENT.value))
+        self.record = {
+            "key_id": self.key_id_value,
+            "organization_id": self.organization_id,
+            "environment": self.environment,
+            "purpose": DEFAULT_SIGNING_PURPOSE,
+            "trust_level": self.trust_level.value,
+            "private_key": self.private_key,
+            "public_key": self.public_key,
+        }
 
     def key_id(self) -> str:
         return self.key_id_value
+
+    def _record_for_native_signing(self) -> dict[str, Any]:
+        return self.record
 
     def sign(self, payload: bytes) -> Signature:
         private_key = Ed25519PrivateKey.from_private_bytes(_b64decode(self.private_key))
@@ -128,6 +157,9 @@ class RecordedSigner(BaseSigner):
 
     def key_id(self) -> str:
         return str(self.record["key_id"])
+
+    def _record_for_native_signing(self) -> dict[str, Any]:
+        return self.record
 
     def sign(self, payload: bytes) -> Signature:
         private_key = Ed25519PrivateKey.from_private_bytes(_b64decode(str(self.record["private_key"])))

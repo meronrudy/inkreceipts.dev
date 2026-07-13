@@ -1,67 +1,49 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
-from .demo import demo, mock_receipt
-from .doctor import doctor
-from .geo import (
-    build_geospatial,
-    geodesic_direct,
-    geodesic_inverse,
-    geodesic_path_length,
-    geodesic_radius_check,
-    underwriting_geospatial,
-)
-from .models import InkReceipt
-from .render import explain
-from .replay import replay
-from .verification import (
-    validate,
-    verify,
-    verify_batch,
-    verify_bytes,
-    verify_chain,
-    verify_chain_path,
-    verify_path,
-    verify_receipt,
-    verify_string,
-)
+from . import _core
 
 
-def issue(**kwargs: Any) -> InkReceipt:
-    return InkReceipt.issue(**kwargs)
+def _to_json_text(value: dict[str, Any] | list[Any] | str | bytes | Path) -> str:
+    if isinstance(value, Path):
+        return value.read_text(encoding="utf-8")
+    if isinstance(value, bytes):
+        return value.decode("utf-8")
+    if isinstance(value, str):
+        path = Path(value)
+        if path.exists():
+            return path.read_text(encoding="utf-8")
+        return value
+    return json.dumps(value)
 
 
-def diff(old: InkReceipt | str | Path, new: InkReceipt | str | Path) -> list[tuple[str, Any, Any]]:
-    from .utils import compare_values
-
-    old_receipt = old if isinstance(old, InkReceipt) else InkReceipt.model_validate_json(Path(old).read_text(encoding="utf-8"))
-    new_receipt = new if isinstance(new, InkReceipt) else InkReceipt.model_validate_json(Path(new).read_text(encoding="utf-8"))
-    return compare_values(old_receipt.signable_payload(), new_receipt.signable_payload())
+def _from_json_text(value: str) -> dict[str, Any]:
+    return json.loads(value)
 
 
-__all__ = [
-    "demo",
-    "diff",
-    "doctor",
-    "build_geospatial",
-    "explain",
-    "geodesic_direct",
-    "geodesic_inverse",
-    "geodesic_path_length",
-    "geodesic_radius_check",
-    "issue",
-    "mock_receipt",
-    "replay",
-    "underwriting_geospatial",
-    "validate",
-    "verify",
-    "verify_batch",
-    "verify_bytes",
-    "verify_chain",
-    "verify_chain_path",
-    "verify_path",
-    "verify_receipt",
-    "verify_string",
-]
+def demo(*, out: str | Path | None = None) -> dict[str, Any]:
+    out_dir = str(out) if out is not None else None
+    return _from_json_text(_core.demo(out_dir))
+
+
+def gate(request: dict[str, Any] | str | bytes | Path, *, out: str | Path | None = None) -> dict[str, Any]:
+    out_dir = str(out) if out is not None else None
+    return _from_json_text(_core.gate(_to_json_text(request), out_dir))
+
+
+def verify(receipt: dict[str, Any] | str | bytes | Path) -> dict[str, Any]:
+    return _from_json_text(_core.verify(_to_json_text(receipt)))
+
+
+def compare(left: dict[str, Any] | str | bytes | Path, right: dict[str, Any] | str | bytes | Path) -> dict[str, Any]:
+    return _from_json_text(_core.compare(_to_json_text(left), _to_json_text(right)))
+
+
+def doctor() -> dict[str, Any]:
+    return _from_json_text(_core.doctor())
+
+
+__all__ = ["compare", "demo", "doctor", "gate", "verify"]

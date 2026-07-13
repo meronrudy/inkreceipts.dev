@@ -1,15 +1,12 @@
-Report version: 0.1
-Structural validity: PASS
-Payload integrity: PASS
-Signature validity: PASS
-Authority validity: UNAVAILABLE
-Evidence completeness: UNAVAILABLE
-Signer identity: SELF_ASSERTED
-Institutional trust: NOT_ESTABLISHED
-Revocation status: NOT_CHECKED
-Signer key: ink:key:<development>
-Trust level: development
-Verification: PASS
-- RUNTIME: Python runtime supported
-- KEY_READY: Development key ready
-- DEMO_READY: Demo receipt can be issued and verified in a clean directory.
+{
+  "built_in_adapters": [
+    "deterministic_demo",
+    "replay_fixture",
+    "openrouter_reference"
+  ],
+  "plugin_runtime": "builtin_reference_now;wasi_component_v1_deferred",
+  "py_bridge": "pyo3_optional",
+  "signer": "ink-dev:reference",
+  "status": "ready",
+  "version": "0.6.0"
+}

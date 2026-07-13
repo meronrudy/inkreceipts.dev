@@ -1,0 +1,276 @@
+{
+  "$defs": {
+    "digest": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha-256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "runtime": {
+      "additionalProperties": false,
+      "properties": {
+        "determinism": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "execution_topology": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "isolation": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "provider_routing": {
+          "additionalProperties": false,
+          "properties": {
+            "data_collection_policy": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "fallbacks_allowed": {
+              "type": "boolean"
+            },
+            "provider_pinned": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "fallbacks_allowed",
+            "provider_pinned",
+            "data_collection_policy"
+          ],
+          "type": "object"
+        },
+        "replay_strength": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "runtime_kind": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "runtime_kind",
+        "execution_topology",
+        "replay_strength",
+        "determinism",
+        "isolation",
+        "provider_routing"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://inkreceipts.dev/schema/ink_receipt.v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "controls_summary_hash": {
+      "$ref": "#/$defs/digest"
+    },
+    "decision": {
+      "enum": [
+        "pass",
+        "warn",
+        "fail"
+      ]
+    },
+    "evidence_summary_hash": {
+      "$ref": "#/$defs/digest"
+    },
+    "issued_at": {
+      "additionalProperties": false,
+      "properties": {
+        "nanos": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unix_seconds": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "unix_seconds",
+        "nanos"
+      ],
+      "type": "object"
+    },
+    "issuer": {
+      "additionalProperties": false,
+      "properties": {
+        "key_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "public_key": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "trust_tier": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "public_key",
+        "trust_tier"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "const": "ink_receipt"
+    },
+    "manifest_hash": {
+      "$ref": "#/$defs/digest"
+    },
+    "model": {
+      "additionalProperties": true,
+      "properties": {
+        "identity": {
+          "type": "object"
+        },
+        "invocation": {
+          "type": "object"
+        },
+        "observation": {
+          "type": "object"
+        },
+        "plugin": {
+          "type": "object"
+        },
+        "runtime": {
+          "$ref": "#/$defs/runtime"
+        }
+      },
+      "required": [
+        "identity",
+        "invocation",
+        "observation",
+        "runtime",
+        "plugin"
+      ],
+      "type": "object"
+    },
+    "policy": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "policy_hash": {
+          "$ref": "#/$defs/digest"
+        },
+        "version": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "policy_hash"
+      ],
+      "type": "object"
+    },
+    "reasons": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "receipt_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "receipt_profile": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "runtime": {
+      "$ref": "#/$defs/runtime"
+    },
+    "schema": {
+      "const": "https://inkreceipts.dev/schema/ink_receipt.v2.json"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "signing": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "canonicalization": {
+          "const": "INK-CORE-TRANSCRIPT-V1"
+        },
+        "key_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "payload_hash": {
+          "$ref": "#/$defs/digest"
+        },
+        "signature": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "canonicalization",
+        "payload_hash",
+        "algorithm",
+        "key_id",
+        "signature"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "kind",
+    "schema",
+    "schema_version",
+    "receipt_id",
+    "receipt_profile",
+    "action_id",
+    "issued_at",
+    "issuer",
+    "manifest_hash",
+    "policy",
+    "runtime",
+    "model",
+    "decision",
+    "reasons",
+    "evidence_summary_hash",
+    "controls_summary_hash",
+    "signing"
+  ],
+  "title": "Ink Receipt v2",
+  "type": "object"
+}

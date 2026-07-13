@@ -1,0 +1,81 @@
+{
+  "$id": "https://inkreceipts.dev/schema/ink_policy.v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "default_decision": {
+      "enum": [
+        "pass",
+        "warn",
+        "fail"
+      ]
+    },
+    "id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "kind": {
+      "const": "ink_policy"
+    },
+    "rules": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "type": "object"
+          },
+          "effect": {
+            "enum": [
+              "pass",
+              "warn",
+              "fail"
+            ]
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "priority": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason_code": {
+            "maxLength": 96,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "priority",
+          "effect",
+          "reason_code",
+          "condition"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "https://inkreceipts.dev/schema/ink_policy.v1.json"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "version": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "schema",
+    "schema_version",
+    "id",
+    "version",
+    "default_decision",
+    "rules"
+  ],
+  "title": "Ink Policy v1",
+  "type": "object"
+}

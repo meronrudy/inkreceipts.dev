@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inkreceipts.dev/schema/ink_manifest.v2.json",
+  "title": "Ink Manifest v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schema", "schema_version", "action_id", "manifest_hash", "artifacts"],
+  "properties": {
+    "kind": { "const": "ink_manifest" },
+    "schema": { "const": "https://inkreceipts.dev/schema/ink_manifest.v2.json" },
+    "schema_version": { "type": "string" },
+    "action_id": { "type": "string", "minLength": 1 },
+    "manifest_hash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha-256" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_type",
+          "media_type",
+          "path",
+          "path_hash",
+          "size_bytes",
+          "content_hash",
+          "path_hint"
+        ],
+        "properties": {
+          "artifact_type": { "type": "string", "minLength": 1 },
+          "media_type": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "path_hash": { "$ref": "#/$defs/digest" },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "content_hash": { "$ref": "#/$defs/digest" },
+          "schema_hash": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+          "path_hint": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest"],
+      "properties": {
+        "algorithm": { "const": "sha-256" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

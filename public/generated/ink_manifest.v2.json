@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "digest": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha-256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://inkreceipts.dev/schema/ink_manifest.v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "artifacts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_type": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "content_hash": {
+            "$ref": "#/$defs/digest"
+          },
+          "media_type": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "path_hash": {
+            "$ref": "#/$defs/digest"
+          },
+          "path_hint": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema_hash": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "artifact_type",
+          "media_type",
+          "path",
+          "path_hash",
+          "size_bytes",
+          "content_hash",
+          "path_hint"
+        ],
+        "type": "object"
+      },
+      "maxItems": 64,
+      "type": "array"
+    },
+    "kind": {
+      "const": "ink_manifest"
+    },
+    "manifest_hash": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "sha-256"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "digest"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "https://inkreceipts.dev/schema/ink_manifest.v2.json"
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "schema",
+    "schema_version",
+    "action_id",
+    "manifest_hash",
+    "artifacts"
+  ],
+  "title": "Ink Manifest v2",
+  "type": "object"
+}
