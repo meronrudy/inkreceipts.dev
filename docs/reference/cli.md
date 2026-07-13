@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/00_five_minute_proof
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # CLI Reference
 
@@ -36,7 +36,7 @@ Required:
 
 ## Minimal path
 ```bash
-inkreceipts --help
+python -m inkreceipts --help
 ```
 
 ## Expected artifact
@@ -66,7 +66,7 @@ If a command name, help string, or option surface changes without regenerating `
 CLI capture runs from an isolated working directory with the canonical `src/` package on `PYTHONPATH`.
 
 ## Related specifications
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Generated source: `docs/generated/cli-help.txt`

@@ -13,7 +13,7 @@ related_tests:
   - tests/test_bankabil_compatibility.py
 related_examples: []
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # ADR 0001 Canonical Ink Receipts Naming
 

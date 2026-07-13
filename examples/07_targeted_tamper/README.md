@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/07_targeted_tamper
 related_specs:
-  - docs/prove-it/tamper-test.md
+  - docs/prove-it/tamper.md
 ---
 # Example 07 Targeted Tamper
 
@@ -63,7 +63,7 @@ This example is the failure demonstration.
 Keep targeted tamper examples in CI whenever verification logic changes.
 
 ## Related specifications
-- [Tamper test](../../docs/prove-it/tamper-test.md)
+- [Detect tampering](../../docs/prove-it/tamper.md)
 
 ## Integrity metadata
 - Example source: `examples/07_targeted_tamper/main.py`

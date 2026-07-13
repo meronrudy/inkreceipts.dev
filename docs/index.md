@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/00_five_minute_proof
 related_specs:
-  - docs/rely-on-it/receipt-specification.md
+  - docs/rely-on-it/index.md
 ---
 # Documentation Index
 
@@ -22,31 +22,32 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Developer Experience  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
-This index routes readers to proof, implementation, and protocol material without mixing activation, integration, and reliance concerns.
+This index routes readers through the current local SDK, its proof loop, its task-first integration guides, and the protocol/reference material that backs them.
 
 ## Trust context
-Layer 1 pages assume local development signing by default. Layer 3 pages define what must hold before stronger institutional claims are made.
+The docs describe the repo as it behaves today: local signing by default, explicit trust limits, and no hosted trust or workflow service claims.
 
 ## Prerequisites
 Required:
 - a checked-out repository
-- Python `3.10+`
+- Python `3.11+`
 
 Optional:
-- a clean venv for running examples
+- a clean venv for examples and tests
+- Node/npm for the docs site and TypeScript verifier only
 
 ## Minimal path
-- [Prove It](prove-it/five-minute-proof.md)
-- [Build With It](build-with-it/receipt-model.md)
-- [Rely On It](rely-on-it/receipt-specification.md)
-- [Reference](reference/cli.md)
+- [Prove It](prove-it/index.md)
+- [Build With It](build-with-it/index.md)
+- [Rely On It](rely-on-it/index.md)
+- [Reference](reference/index.md)
 - [Decisions](decisions/0001-canonical-inkreceipts.md)
 
 ## Expected artifact
-The docs tree separates activation, implementation, and normative protocol behavior into distinct pages with stable metadata and linked evidence.
+The canonical docs, site routes, examples, and generated reference artifacts describe the same current product boundary.
 
 ## Verify
 ```bash
@@ -57,28 +58,28 @@ python scripts/generate_docs_artifacts.py --check
 ## Expected verification
 - metadata presence check passes
 - generated artifact drift check passes
-- every canonical page exposes a failure path and limitations
+- canonical prove/build/rely/reference pages exist and link to current repo evidence
 
 ## Failure demonstration
-If a page is missing front matter, a required section, or a linked example, `python scripts/check_docs.py` exits nonzero and reports the file and missing evidence.
+If a canonical page is missing front matter, drops a required section, or drifts from generated artifacts, the docs checks fail. If site routes or homepage task cards point to stale paths, the docs surface is no longer coherent even if the Markdown checks still pass.
 
 ## What this establishes
-- The repository docs follow a single proof-carrying structure.
-- Canonical pages are versioned and owned.
+- The repository docs follow one task-first information architecture.
+- Canonical Markdown is the repo-facing source for prove/build/rely/reference material.
 - Generated reference artifacts are checked for drift.
 
 ## What this does not establish
-- That every future page will remain verified without CI.
-- That experimental material is stable.
-- That historical material reflects current behavior.
+- That every documentation claim is backed by production adoption evidence.
+- That experimental or historical pages reflect the stable product boundary.
+- That the Node/npm toolchain is available everywhere this repo is checked out.
 
 ## Production considerations
-Readers integrating the SDK should start with Layer 1, then move to Layer 2 integration guides and Layer 3 protocol definitions as their assurance needs increase.
+Start with the proof loop, move into the task-first build guides, and only then rely on the protocol and reference sections for external-facing or automated use.
 
 ## Related specifications
-- [Receipt specification](rely-on-it/receipt-specification.md)
+- [Rely on It](rely-on-it/index.md)
 - [Trust model](rely-on-it/trust-model.md)
-- [Compatibility policy](rely-on-it/compatibility-policy.md)
+- [Compatibility](rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Capability registry: `docs/capabilities/index.yaml`

@@ -23,7 +23,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Product / Underwriting Domain  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This profile defines the underwriting-specific field meanings and action set for the v0.5 SDK.
@@ -68,7 +68,7 @@ Keep the first public profile narrow and delegated-authority specific. New domai
 
 ## Related specifications
 - [Receipt specification](receipt-specification.md)
-- [Compatibility policy](compatibility-policy.md)
+- [Compatibility](compatibility.md)
 
 ## Integrity metadata
 - Schema source: `schemas/underwriting-profile-v0.1.json`

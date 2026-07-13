@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/00_five_minute_proof
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # Exit Codes
 
@@ -45,7 +45,7 @@ Current exit-code behavior:
 - `4`: payload integrity failed
 - `5`: signature verification failed
 - `6`: warning or trust policy was escalated with `--fail-on`
-- `7`: unsupported profile or template target
+- `7`: unsupported profile or unsupported chain profile
 - `10`: internal command error
 
 ## Verify
@@ -69,7 +69,7 @@ If a failing verification returns `0`, CI must fail because downstream automatio
 Use exit codes for control flow and verification findings for diagnosis. Use `--fail-on warning` or `--fail-on trust-unknown` when warnings or incomplete trust context must stop automation.
 
 ## Related specifications
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - CLI evidence: `tests/test_cli.py`

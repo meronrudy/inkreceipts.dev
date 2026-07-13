@@ -49,7 +49,7 @@ export function getVersionMatrixReference() {
   }>("data/generated/version-matrix.json", {
     package: "inkreceipts",
     version: "0.0.0",
-    requires_python: ">=3.10",
+    requires_python: ">=3.11",
     supported_python: []
   });
 }

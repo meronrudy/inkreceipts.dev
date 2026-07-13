@@ -22,7 +22,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Protocol  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This specification defines the public receipt artifact shape for the v0.5 underwriting SDK.
@@ -53,14 +53,17 @@ A receipt MUST include:
 - consequence
 - integrity metadata
 
+A receipt MAY also include:
+- one optional top-level `geospatial` block carrying WGS84 points and recorded calculations
+
 ## Verify
 Validate a generated receipt against `schemas/receipt-v0.1.json` and then verify it with the SDK verifier.
 
 ## Expected verification
-Schema validation and SDK verification agree on required fields and enum values.
+Schema validation and SDK verification agree on required fields, enum values, and optional geospatial shape rules.
 
 ## Failure demonstration
-Remove `evidence`, `controls`, or `integrity` fields and validation must fail before the receipt is considered conformant.
+Remove `evidence`, `controls`, or `integrity` fields and validation must fail before the receipt is considered conformant. If `geospatial` is present with out-of-range coordinates or broken point references, structural verification must fail deterministically.
 
 ## What this establishes
 - The structural contract for the canonical receipt artifact.
@@ -75,7 +78,7 @@ Independent implementations should treat the schema plus verification and canoni
 
 ## Related specifications
 - [Underwriting profile](underwriting-profile.md)
-- [Verification algorithm](verification-algorithm.md)
+- [Verification](verification.md)
 - [Canonicalization](canonicalization.md)
 
 ## Integrity metadata

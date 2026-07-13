@@ -10,7 +10,7 @@ capabilities:
     status: implementation
     target_release: 0.5
     owner: developer-experience
-    document: docs/prove-it/five-minute-proof.md
+    document: docs/prove-it/index.md
   - id: IR-DOC-003
     name: Generated reference artifacts
     status: implementation
@@ -23,3 +23,9 @@ capabilities:
     target_release: 0.5
     owner: protocol
     document: docs/rely-on-it/receipt-specification.md
+  - id: IR-DOC-005
+    name: Geospatial receipt documentation surface
+    status: implementation
+    target_release: 0.5
+    owner: sdk-core
+    document: docs/build-with-it/geospatial.md

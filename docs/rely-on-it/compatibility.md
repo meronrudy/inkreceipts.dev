@@ -1,5 +1,5 @@
 ---
-title: Compatibility Policy
+title: Compatibility
 document_type: normative
 status: NORMATIVE
 owner: sdk-core
@@ -15,7 +15,7 @@ related_examples: []
 related_specs:
   - docs/migrations/bankabil-to-inkreceipts.md
 ---
-# Compatibility Policy
+# Compatibility
 
 Status: NORMATIVE  
 Applies to: `inkreceipts 0.5.x`  
@@ -27,16 +27,16 @@ Last verified: `2026-07-12` / `working-tree`
 This page defines what the current SDK keeps compatible and what it explicitly deprecates.
 
 ## Trust context
-Compatibility policy constrains naming and protocol drift. It does not by itself guarantee behavioral correctness.
+Compatibility policy constrains naming and protocol drift. It does not guarantee behavioral correctness by itself.
 
 ## Prerequisites
 Required:
-- knowledge of current package and CLI names
+- knowledge of the current package and CLI names
 
 ## Minimal path
 Prefer:
 - `import inkreceipts`
-- `inkreceipts ...`
+- `python -m inkreceipts ...`
 
 Treat:
 - `import bankabil`
@@ -44,35 +44,31 @@ Treat:
 as deprecated compatibility shims.
 
 ## Expected artifact
-The current line preserves a warning-emitting shim for `bankabil` while making `inkreceipts` canonical. The removal schedule is explicit:
-- `0.5.x`: shim remains supported and tested, with deprecation warnings on import and CLI use
-- `0.6.x`: shim remains compatibility-only; no new documentation treats it as canonical
-- `0.7.x`: final compatibility line; migration is expected to be complete before the next major release
-- `1.0.0`: `bankabil` package and CLI are removed
+The current line preserves a warning-emitting shim for `bankabil` while making `inkreceipts` canonical.
 
 ## Verify
-Run the compatibility tests and the migration example.
+Run the compatibility tests and inspect the migration guide.
 
 ## Expected verification
 Deprecated shims still forward and warn in the current line.
 
 ## Failure demonstration
-If canonical docs or generated outputs still describe Bankabil as the primary surface, the compatibility policy is being violated.
+If canonical docs still describe `bankabil` as primary or the shim stops warning in `0.5.x`, the compatibility boundary is being violated.
 
 ## What this establishes
 - The current naming and migration expectations.
 - The requirement to analyze compatibility impact before changing the public surface.
-- The version-by-version schedule for removing the deprecated `bankabil` surface.
 
 ## What this does not establish
 - Permanent support for deprecated names.
 - Cross-major compatibility guarantees.
 
 ## Production considerations
-Remove the shim at `1.0.0`. Keep the shim warning-emitting and compatibility-tested throughout `0.5.x` to `0.7.x`, but do not add new primary documentation or new feature surfaces under the deprecated name.
+Keep the shim compatibility-tested through the remaining `0.x` line, but do not add new primary docs or features under the deprecated name.
 
 ## Related specifications
 - [Bankabil to Ink Receipts migration](../migrations/bankabil-to-inkreceipts.md)
+- [Reference Python API](../reference/python.md)
 
 ## Integrity metadata
 - Compatibility evidence: `tests/test_bankabil_compatibility.py`

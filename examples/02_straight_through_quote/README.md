@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/02_straight_through_quote
 related_specs:
-  - docs/build-with-it/underwriting-patterns.md
+  - docs/build-with-it/quote.md
 ---
 # Example 02 Straight Through Quote
 
@@ -63,7 +63,7 @@ Change `outcome.premium` and verify again.
 Use stringified decimal values for money and limits throughout the integration.
 
 ## Related specifications
-- [Receipt model](../../docs/build-with-it/receipt-model.md)
+- [Quote receipts](../../docs/build-with-it/quote.md)
 
 ## Integrity metadata
 - Example source: `examples/02_straight_through_quote/main.py`

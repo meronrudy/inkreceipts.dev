@@ -6,22 +6,22 @@ owner: developer-experience
 applies_to:
   package: inkreceipts
   version: 0.5.x
-profile: ai-risk-receipt/0.1
+profile: ai-risk-receipt-v0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_ai_risk_examples.py
 related_examples:
   - examples/21_ai_claims_payment
 related_specs:
-  - content/specifications/ai-risk-profile.mdx
+  - docs/rely-on-it/ai-risk-profile.md
 ---
 # Example 21 AI Claims Payment
 
-Status: VERIFIED  
-Applies to: `inkreceipts 0.5.x`  
-Profile: `ai-risk-receipt/0.1`  
-Owner: Developer Experience  
+Status: VERIFIED
+Applies to: `inkreceipts 0.5.x`
+Profile: `ai-risk-receipt-v0.1`
+Owner: Developer Experience
 Last verified: `2026-07-11` / `working-tree`
 
 ## Capability
@@ -67,7 +67,7 @@ The invalid chain corrupts the recorded parent digest for the payment receipt.
 Claims-specific actions are draft workflow helpers for the hardening release and remain outside current independent-protocol claims.
 
 ## Related specifications
-- [AI Risk Profile](../../content/specifications/ai-risk-profile.mdx)
+- [AI risk profile](../../docs/rely-on-it/ai-risk-profile.md)
 
 ## Integrity metadata
 - Example source: `examples/21_ai_claims_payment/main.py`

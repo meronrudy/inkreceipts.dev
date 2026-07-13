@@ -8,13 +8,13 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_api.py
 related_examples:
   - examples/09_redacted_external_receipt
 related_specs:
-  - docs/rely-on-it/privacy-model.md
+  - docs/rely-on-it/privacy.md
 ---
 # Disclosure
 
@@ -22,7 +22,7 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This guide creates a derived receipt that preserves verification while reducing exposed evidence and actor detail.
@@ -65,7 +65,7 @@ If the disclosed payload is changed after signing, verification fails in the sam
 Use disclosure policies conservatively and assume an external relying party may need a separate trust source for authority and identity.
 
 ## Related specifications
-- [Privacy model](../rely-on-it/privacy-model.md)
+- [Privacy](../rely-on-it/privacy.md)
 - [Receipt specification](../rely-on-it/receipt-specification.md)
 
 ## Integrity metadata

@@ -888,7 +888,6 @@ export function validateSiteContent(): { issues: ValidationIssue[]; derived: Der
     if (!activationSummary) {
       issues.push({ level: "error", message: `${ACTIVATION_EVIDENCE_DIRECTORY}/summary.json: activation summary is required` });
     } else {
-      const completedRuns = activationRuns.filter((run) => run.result.completed).length;
       const successfulUnaidedRuns = activationRuns.filter(
         (run) => run.result.outcome === "pass" && run.result.unaided && run.undocumented_requirements.length === 0
       ).length;
@@ -943,14 +942,14 @@ export function validateSiteContent(): { issues: ValidationIssue[]; derived: Der
   if (withoutIndex(listProveGuides()).length !== 5) {
     issues.push({ level: "error", message: "Prove It must contain exactly five detailed subroutes." });
   }
-  if (withoutIndex(listBuildGuides()).length !== 12) {
-    issues.push({ level: "error", message: "Build With It must contain exactly twelve detailed subroutes." });
+  if (withoutIndex(listBuildGuides()).length !== 13) {
+    issues.push({ level: "error", message: "Build With It must contain exactly thirteen detailed subroutes." });
   }
   if (withoutIndex(listSpecifications()).length !== 12) {
     issues.push({ level: "error", message: "Rely on It must contain exactly twelve detailed subroutes." });
   }
-  if (withoutIndex(referencePages).length !== 8) {
-    issues.push({ level: "error", message: "Reference must contain exactly eight detailed subroutes." });
+  if (withoutIndex(referencePages).length !== 9) {
+    issues.push({ level: "error", message: "Reference must contain exactly nine detailed subroutes." });
   }
   for (const capabilityId of INITIAL_CAPABILITY_IDS) {
     if (!capabilityMap.has(capabilityId)) {

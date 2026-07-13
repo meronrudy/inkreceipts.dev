@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/07_targeted_tamper
 related_specs:
-  - docs/rely-on-it/verification-algorithm.md
+  - docs/rely-on-it/verification.md
 ---
 # Threat Model
 
@@ -22,7 +22,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Security  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page states the primary attack and failure classes the local SDK is designed to surface.
@@ -65,7 +65,7 @@ Treat the threat model as a boundary document. External trust services belong to
 
 ## Related specifications
 - [Trust model](trust-model.md)
-- [Verification algorithm](verification-algorithm.md)
+- [Verification](verification.md)
 
 ## Integrity metadata
 - Example source: `examples/07_targeted_tamper`

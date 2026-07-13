@@ -13,7 +13,7 @@ related_tests:
   - tests/test_bankabil_compatibility.py
 related_examples: []
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # Bankabil to Ink Receipts Migration
 
@@ -66,7 +66,7 @@ If a codebase still depends on `bankabil` after the shim is removed, imports or 
 Complete the migration before `1.0.0` removes the shim. Do not start new integrations on `bankabil` during the `0.6.x` or `0.7.x` lines.
 
 ## Related specifications
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Compatibility evidence: `tests/test_bankabil_compatibility.py`

@@ -6,22 +6,22 @@ owner: developer-experience
 applies_to:
   package: inkreceipts
   version: 0.5.x
-profile: ai-risk-receipt/0.1
+profile: ai-risk-receipt-v0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_ai_risk_examples.py
 related_examples:
   - examples/20_ai_underwriting_referral
 related_specs:
-  - content/specifications/ai-risk-profile.mdx
+  - docs/rely-on-it/ai-risk-profile.md
 ---
 # Example 20 AI Underwriting Referral
 
-Status: VERIFIED  
-Applies to: `inkreceipts 0.5.x`  
-Profile: `ai-risk-receipt/0.1`  
-Owner: Developer Experience  
+Status: VERIFIED
+Applies to: `inkreceipts 0.5.x`
+Profile: `ai-risk-receipt-v0.1`
+Owner: Developer Experience
 Last verified: `2026-07-11` / `working-tree`
 
 ## Capability
@@ -72,7 +72,7 @@ The tampered artifact changes the referral destination after signing and must fa
 Treat the AI-risk profile as draft demo surface until independent protocol evidence expands to cover it.
 
 ## Related specifications
-- [AI Risk Profile](../../content/specifications/ai-risk-profile.mdx)
+- [AI risk profile](../../docs/rely-on-it/ai-risk-profile.md)
 
 ## Integrity metadata
 - Example source: `examples/20_ai_underwriting_referral/main.py`

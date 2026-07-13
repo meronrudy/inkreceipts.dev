@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/05_bind
 related_specs:
-  - docs/build-with-it/underwriting-patterns.md
+  - docs/build-with-it/bind.md
 ---
 # Example 05 Bind
 
@@ -63,7 +63,7 @@ Change the binding authority or subjectivity list and verify again.
 Use bind receipts as a durable event boundary, not as a substitute for policy records.
 
 ## Related specifications
-- [Underwriting patterns](../../docs/build-with-it/underwriting-patterns.md)
+- [Bind receipts](../../docs/build-with-it/bind.md)
 
 ## Integrity metadata
 - Example source: `examples/05_bind/main.py`

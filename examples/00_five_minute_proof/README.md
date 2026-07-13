@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/00_five_minute_proof
 related_specs:
-  - docs/prove-it/five-minute-proof.md
+  - docs/prove-it/index.md
 ---
 # Example 00 Five-Minute Proof
 
@@ -63,7 +63,7 @@ The example mutates `outcome.premium` and re-runs verification on the tampered f
 Use this as an activation path and CI smoke test, not as a production signer policy.
 
 ## Related specifications
-- [Five-minute proof](../../docs/prove-it/five-minute-proof.md)
+- [Prove It](../../docs/prove-it/index.md)
 
 ## Integrity metadata
 - Example source: `examples/00_five_minute_proof/main.py`

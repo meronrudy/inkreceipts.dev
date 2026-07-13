@@ -16,8 +16,8 @@ related_tests:
 related_examples:
   - examples/00_five_minute_proof
 related_specs:
-  - content/specifications/verification.mdx
-  - content/specifications/trust-model.mdx
+  - docs/rely-on-it/verification.md
+  - docs/rely-on-it/trust-model.md
 ---
 # Ink Receipts
 
@@ -25,30 +25,32 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Developer Experience  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
-What do you need to prove?
+What do you need to do?
 
-- [Issue an underwriting receipt](content/guides/prove/underwriting.mdx)
-- [Verify a receipt](content/guides/prove/verify.mdx)
-- [Detect tampering](content/guides/prove/tamper.mdx)
-- [Link an underwriting chain](content/guides/build/chains.mdx)
-- [Share a restricted receipt](content/guides/build/disclosure.mdx)
-- [Implement an independent verifier](content/specifications/conformance.mdx)
+- [Install the local SDK](docs/prove-it/install.md)
+- [Run the proof loop](docs/prove-it/index.md)
+- [Issue an underwriting receipt](docs/build-with-it/recommendation.md)
+- [Attach WGS84 geodesic calculations](docs/build-with-it/geospatial.md)
+- [Link an underwriting chain](docs/build-with-it/chains.md)
+- [Share a restricted receipt](docs/prove-it/external-receipt.md)
+- [Read the protocol and references](docs/rely-on-it/index.md)
 
 ## Capability
-This repository gives an underwriting engineer the shortest path to a signed, portable, independently verifiable decision receipt.
+This repository gives an underwriting engineer a local SDK, examples, docs, and generated artifacts for signed underwriting decision receipts.
 
 ## Trust context
-The default examples use a local development key. Signer identity is self-asserted, institutional trust is not established, and revocation is not checked.
+The default examples use a local development key. Signer identity is self-asserted, institutional trust is not established, and revocation is not checked. The repo does not ship a hosted trust service, organization registry, or workflow control plane.
 
 ## Prerequisites
 Required:
-- Python `3.10+`
+- Python `3.11+`
 - `pip`
 
 Development-only:
 - a clean virtual environment
+- `npm` only if you need the docs site or TypeScript verifier surfaces
 
 Production-only:
 - a signer that is not a local development key
@@ -58,13 +60,11 @@ Production-only:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
-npm install
-python scripts/check_repository.py
-inkreceipts demo underwriting --out receipts
-inkreceipts verify receipts/underwriting-quote.json
-inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
-inkreceipts verify receipts/underwriting-quote-tampered.json
+python -m pip install -e ".[dev]"
+python -m inkreceipts demo underwriting --out receipts
+python -m inkreceipts verify receipts/underwriting-quote.json
+python -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
+python -m inkreceipts verify receipts/underwriting-quote-tampered.json
 ```
 
 Windows PowerShell activation:
@@ -74,11 +74,11 @@ Windows PowerShell activation:
 ```
 
 ## Expected artifact
-The demo writes an underwriting quote receipt to `receipts/underwriting-quote.json` and a supporting chain to `receipts/underwriting-chain.json`. The receipt records action, actor, authority, evidence, controls, review state, outcome, consequence, signature metadata, and trust context.
+The demo writes an underwriting quote receipt to `receipts/underwriting-quote.json` and a supporting chain to `receipts/underwriting-chain.json`. The receipt records action, actor, authority, evidence, controls, review state, outcome, consequence, signature metadata, trust context, and optional WGS84 geospatial context.
 
 ## Verify
 ```bash
-inkreceipts verify receipts/underwriting-quote.json
+python -m inkreceipts verify receipts/underwriting-quote.json
 ```
 
 ## Expected verification
@@ -94,8 +94,8 @@ Expected statuses:
 
 ## Failure demonstration
 ```bash
-inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
-inkreceipts verify receipts/underwriting-quote-tampered.json
+python -m inkreceipts tamper receipts/underwriting-quote.json --set outcome.premium=12000.00
+python -m inkreceipts verify receipts/underwriting-quote-tampered.json
 ```
 
 Expected failure:
@@ -106,7 +106,7 @@ Expected failure:
 ## What this establishes
 - The observed payload matches the signed payload before tampering.
 - The signature verifies against the supplied public key.
-- The receipt conforms to the current underwriting receipt schema.
+- The demo receipt conforms to the current receipt and underwriting-profile contract.
 
 ## What this does not establish
 - That the underwriting evidence was truthful.
@@ -115,15 +115,15 @@ Expected failure:
 - That the decision was fair, compliant, or correctly priced.
 
 ## Production considerations
-Use the repo examples for local proof and CI regression. Replace the development key before using receipts in a production control path.
+Use the repo examples for local proof and CI regression. Replace the development key before using receipts in a production control path. Use `python scripts/check_repository.py` as the repo-wide gate when Python `3.11+`, Node `22`, and npm are available.
 
 ## Related specifications
-- [Verification](content/specifications/verification.mdx)
-- [Trust model](content/specifications/trust-model.mdx)
-- [Underwriting profile](content/specifications/underwriting-profile.mdx)
+- [Verification](docs/rely-on-it/verification.md)
+- [Trust model](docs/rely-on-it/trust-model.md)
+- [Underwriting profile](docs/rely-on-it/underwriting-profile.md)
 
 ## Integrity metadata
-- Source examples: `examples/00_five_minute_proof`
+- Source examples: `examples/00_five_minute_proof`, `examples/01_recommendation`
 - Docs site source: `app/`, `content/`, `lib/site/`
 - Generated outputs: `public/generated/`, `data/generated/`
 - Schemas: `schemas/receipt-v0.1.json`, `schemas/underwriting-profile-v0.1.json`

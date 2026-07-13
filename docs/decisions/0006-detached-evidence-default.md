@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/09_redacted_external_receipt
 related_specs:
-  - docs/rely-on-it/privacy-model.md
+  - docs/rely-on-it/privacy.md
 ---
 # ADR 0006 Detached Evidence by Default
 

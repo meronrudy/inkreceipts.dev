@@ -3,7 +3,7 @@ title: Install
 slug: install
 summary: Install the local SDK and confirm the CLI is available without repo-specific bootstrapping.
 owner: developer-experience
-updated: "2026-07-11"
+updated: "2026-07-12"
 document_type: guide
 status: verified
 section: prove
@@ -32,11 +32,12 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
-python scripts/check_repository.py
 python -m inkreceipts --help
 ```
 
 The install boundary for v0 remains local and explicit. No account creation, service registration, or cloud signer provisioning is part of the first-run path.
+
+Current repo note: `python scripts/check_repository.py` is the repo-wide validation gate. It expects Python `3.11+`, Node `22`, npm, and clean generated artifacts.
 
 Windows PowerShell activation uses:
 

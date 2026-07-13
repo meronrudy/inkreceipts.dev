@@ -15,6 +15,7 @@ related_examples:
   - examples/07_targeted_tamper
 related_specs:
   - docs/rely-on-it/signatures.md
+  - docs/rely-on-it/verification.md
 ---
 # Canonicalization
 
@@ -22,7 +23,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Protocol  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page defines the byte representation used to compute payload digests and signatures.
@@ -60,8 +61,8 @@ Reorder, insert, or change any signed material. The canonical digest must change
 Treat canonicalization as a protocol boundary. Future changes require updated vectors and compatibility review.
 
 ## Related specifications
-- [Signature specification](signatures.md)
-- [Verification algorithm](verification-algorithm.md)
+- [Signatures](signatures.md)
+- [Verification](verification.md)
 
 ## Integrity metadata
 - Implementation source: `src/inkreceipts/crypto/canonical.py`

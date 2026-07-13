@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/07_targeted_tamper
 related_specs:
-  - docs/rely-on-it/verification-algorithm.md
+  - docs/rely-on-it/verification.md
 ---
 # Findings Reference
 
@@ -22,7 +22,7 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page documents the public verification finding codes emitted by the current implementation.
@@ -63,8 +63,8 @@ If verification code paths change without updating the generated artifact or ref
 Treat codes as the primary automation surface and human-readable text as explanatory context.
 
 ## Related specifications
-- [Verification algorithm](../rely-on-it/verification-algorithm.md)
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Verification](../rely-on-it/verification.md)
+- [Finding codes](../rely-on-it/finding-codes.md)
 
 ## Integrity metadata
 - Canonical source: `data/finding-codes.json`

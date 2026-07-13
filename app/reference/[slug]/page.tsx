@@ -152,10 +152,10 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
             <div className="reference-block">
               <h2 className="content-h2">Exit semantics</h2>
               <ul className="content-list">
-                <li>`verify`: `0` on pass, `1` on verification failure, `2` on invalid input, `10` on internal error.</li>
-                <li>`validate`: `0` when every target validates, `1` when any target fails.</li>
-                <li>`verify-batch`: `0` when every receipt passes, `1` otherwise.</li>
-                <li>`doctor`: `0` when the local environment is ready, `1` otherwise.</li>
+                <li>`verify`: `0` pass, `2` invalid input, `3` schema/profile invalid, `4` integrity failure, `5` signature failure, `6` warning escalation, `7` unsupported profile, `10` internal error.</li>
+                <li>`validate`: aggregate result across files using the same Python-side exit-code priority.</li>
+                <li>`verify-batch`: aggregate result across files using the same Python-side exit-code priority.</li>
+                <li>`doctor`: `0` when the local environment is ready, `6` when warnings are escalated through the verification exit-code policy.</li>
               </ul>
             </div>
           ) : null}
@@ -188,6 +188,9 @@ export default async function ReferenceDetailPage({ params }: { params: Promise<
                   </li>
                 ))}
               </ul>
+              <p className="content-p">
+                Current repo note: package metadata, CI, and generated references align on Python {versionMatrix.requires_python}.
+              </p>
             </div>
           ) : null}
         </div>

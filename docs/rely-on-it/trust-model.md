@@ -15,7 +15,7 @@ related_examples:
   - examples/00_five_minute_proof
 related_specs:
   - docs/rely-on-it/signatures.md
-  - docs/rely-on-it/verification-algorithm.md
+  - docs/rely-on-it/verification.md
 ---
 # Trust Model
 
@@ -23,7 +23,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Security  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page defines the current trust levels and how the verifier interprets them.
@@ -70,8 +70,8 @@ If docs or CLI output imply that a development key proves institutional identity
 Stronger trust levels require external systems, not just different wording inside the local SDK.
 
 ## Related specifications
-- [Signature specification](signatures.md)
-- [Verification algorithm](verification-algorithm.md)
+- [Signatures](signatures.md)
+- [Verification](verification.md)
 
 ## Integrity metadata
 - Implementation sources: `src/inkreceipts/models/enums.py`, `src/inkreceipts/verification.py`

@@ -1,5 +1,5 @@
 ---
-title: Privacy Model
+title: Privacy
 document_type: normative
 status: NORMATIVE
 owner: security-privacy
@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_api.py
 related_examples:
@@ -16,13 +16,13 @@ related_examples:
 related_specs:
   - docs/rely-on-it/receipt-specification.md
 ---
-# Privacy Model
+# Privacy
 
 Status: NORMATIVE  
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Security / Privacy  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page defines the privacy posture of the local SDK and the current disclosure mechanism.
@@ -38,19 +38,20 @@ Required:
 Generate a public receipt through `receipt.disclose(...)`.
 
 ## Expected artifact
-Sensitive fields may be redacted or replaced while the disclosed artifact is re-signed and linked to the source receipt digest.
+Sensitive fields can be redacted or replaced while the disclosed artifact is re-signed and linked to the source receipt digest.
 
 ## Verify
 Verify the disclosed artifact independently and compare its parent digest reference to the source receipt.
 
 ## Expected verification
-The disclosed artifact passes verification as its own signed payload.
+The disclosed artifact passes verification as its own signed payload and disclosure-manifest checks can confirm source/derived digest binding.
 
 ## Failure demonstration
-If disclosed content is changed after signing, verification fails. If the original receipt is not available, the disclosed artifact does not restore omitted detail.
+If disclosed content is changed after signing, verification fails. If the original receipt is unavailable, the disclosed artifact does not restore omitted detail.
 
 ## What this establishes
 - The current repo supports deterministic redaction of selected fields.
+- External sharing can stay bound to an internal source digest.
 
 ## What this does not establish
 - Standards-based selective disclosure.
@@ -62,7 +63,7 @@ Keep raw evidence detached by default and share only the disclosed derivative ne
 
 ## Related specifications
 - [Receipt specification](receipt-specification.md)
-- [Compatibility policy](compatibility-policy.md)
+- [Reference schema](../reference/schema.md)
 
 ## Integrity metadata
 - Example source: `examples/09_redacted_external_receipt`

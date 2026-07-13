@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_api.py
 related_examples:
@@ -23,7 +23,7 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This guide shows how the SDK signs receipts with development, file, or environment-backed signers.
@@ -50,7 +50,7 @@ The receipt integrity block includes canonicalization, payload digest, signed pa
 
 ## Verify
 ```bash
-inkreceipts doctor
+python -m inkreceipts doctor
 ```
 
 ## Expected verification
@@ -71,7 +71,7 @@ If the development key is replaced unexpectedly or the signed payload is altered
 Use file keys for development only. Production signers should come from managed or organization-controlled key material.
 
 ## Related specifications
-- [Signature specification](../rely-on-it/signatures.md)
+- [Signatures](../rely-on-it/signatures.md)
 - [Trust model](../rely-on-it/trust-model.md)
 
 ## Integrity metadata

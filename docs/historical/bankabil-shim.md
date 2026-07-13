@@ -13,7 +13,7 @@ related_tests:
   - tests/test_bankabil_compatibility.py
 related_examples: []
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # Bankabil Shim History
 
@@ -59,7 +59,7 @@ If the shim stops warning or diverges from the canonical package unexpectedly, c
 Migrate active users to `inkreceipts` before `1.0.0` removes the shim.
 
 ## Related specifications
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Compatibility evidence: `tests/test_bankabil_compatibility.py`

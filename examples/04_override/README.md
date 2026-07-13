@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/04_override
 related_specs:
-  - docs/build-with-it/underwriting-patterns.md
+  - docs/build-with-it/override.md
 ---
 # Example 04 Override
 
@@ -63,7 +63,7 @@ Change the override reason code or parent reference and verify again.
 Keep reviewer identity and reason codes explicit so downstream audits can interpret the override claim.
 
 ## Related specifications
-- [Underwriting patterns](../../docs/build-with-it/underwriting-patterns.md)
+- [Override receipts](../../docs/build-with-it/override.md)
 
 ## Integrity metadata
 - Example source: `examples/04_override/main.py`

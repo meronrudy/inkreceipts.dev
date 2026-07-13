@@ -15,6 +15,7 @@ related_examples:
   - examples/00_five_minute_proof
 related_specs:
   - docs/rely-on-it/trust-model.md
+  - docs/rely-on-it/verification.md
 ---
 # Signature Specification
 
@@ -22,7 +23,7 @@ Status: NORMATIVE
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: Security  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page defines the signature metadata carried inside a signed receipt.
@@ -63,7 +64,7 @@ Development keys are valid for local proof only. Production usage requires a sig
 
 ## Related specifications
 - [Trust model](trust-model.md)
-- [Verification algorithm](verification-algorithm.md)
+- [Verification](verification.md)
 
 ## Integrity metadata
 - Implementation source: `src/inkreceipts/models/integrity.py`, `src/inkreceipts/crypto/signer.py`

@@ -13,7 +13,7 @@ related_tests:
   - tests/site/governance.test.ts
 related_examples: []
 related_specs:
-  - content/specifications/conformance.mdx
+  - docs/rely-on-it/conformance.md
 ---
 # Historical Decision Log
 

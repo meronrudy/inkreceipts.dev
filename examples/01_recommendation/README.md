@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/01_recommendation
 related_specs:
-  - docs/build-with-it/underwriting-patterns.md
+  - docs/build-with-it/recommendation.md
 ---
 # Example 01 Recommendation
 
@@ -63,7 +63,7 @@ Change the signed `outcome.decision` field and verify again.
 Keep recommendation logic in the host system and use the receipt as evidence output.
 
 ## Related specifications
-- [Underwriting patterns](../../docs/build-with-it/underwriting-patterns.md)
+- [Recommendation receipts](../../docs/build-with-it/recommendation.md)
 
 ## Integrity metadata
 - Example source: `examples/01_recommendation/main.py`

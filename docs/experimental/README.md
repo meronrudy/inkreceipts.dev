@@ -57,7 +57,7 @@ If experimental concepts appear in the canonical quick-start path, the documenta
 Do not rely on experimental material for integration or protocol conformance decisions.
 
 ## Related specifications
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Owner: SDK Core

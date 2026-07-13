@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/10_fastapi_integration
 related_specs:
-  - docs/build-with-it/integrations.md
+  - docs/build-with-it/fastapi.md
 ---
 # Example 10 FastAPI Integration
 
@@ -65,7 +65,7 @@ Change a signed field in the stored receipt and verify again.
 Keep receipts separate from telemetry and request logging.
 
 ## Related specifications
-- [Integrations](../../docs/build-with-it/integrations.md)
+- [FastAPI integration](../../docs/build-with-it/fastapi.md)
 
 ## Integrity metadata
 - Example source: `examples/10_fastapi_integration/main.py`

@@ -1,5 +1,5 @@
 ---
-title: Python API Reference
+title: Python API
 document_type: reference
 status: VERIFIED
 owner: sdk-core
@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_generated_artifacts.py
 related_examples:
@@ -16,13 +16,13 @@ related_examples:
 related_specs:
   - docs/rely-on-it/receipt-specification.md
 ---
-# Python API Reference
+# Python API
 
 Status: VERIFIED  
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This page defines the public Python surface exposed from `inkreceipts.__all__`.
@@ -67,7 +67,7 @@ Prefer generated inventories and narrative guides together: inventories show sur
 
 ## Related specifications
 - [Receipt specification](../rely-on-it/receipt-specification.md)
-- [Compatibility policy](../rely-on-it/compatibility-policy.md)
+- [Compatibility](../rely-on-it/compatibility.md)
 
 ## Integrity metadata
 - Generated source: `docs/generated/python-api.json`

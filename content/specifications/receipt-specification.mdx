@@ -12,6 +12,6 @@ related_capabilities:
 normative_scope: protocol
 ---
 
-The public receipt format is underwriting-native. It records actor, authority, evidence, controls, review, outcome, consequence, parent lineage, and integrity metadata in one transportable artifact.
+The public receipt format is underwriting-native. It records actor, authority, evidence, controls, review, outcome, consequence, parent lineage, integrity metadata, and an optional top-level WGS84 geospatial block in one transportable artifact.
 
-The specification boundary is behavioral. The Python package is one implementation, not the definition of the format.
+The specification boundary is behavioral. The Python package is one implementation, not the definition of the format. When `geospatial` is present in `0.5.x`, verifiers validate its shape, coordinate ranges, and point references rather than recomputing recorded distances.

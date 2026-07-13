@@ -8,7 +8,7 @@ applies_to:
   version: 0.5.x
 profile: delegated-authority-underwriting/0.1
 last_verified_commit: working-tree
-last_verified_date: 2026-07-11
+last_verified_date: 2026-07-12
 related_tests:
   - tests/test_api.py
 related_examples:
@@ -22,7 +22,7 @@ Status: VERIFIED
 Applies to: `inkreceipts 0.5.x`  
 Profile: `delegated-authority-underwriting/0.1`  
 Owner: SDK Core  
-Last verified: `2026-07-11` / `working-tree`
+Last verified: `2026-07-12` / `working-tree`
 
 ## Capability
 This guide reconstructs a public API call and structured receipt data from an existing artifact.
@@ -36,20 +36,20 @@ Required:
 
 ## Minimal path
 ```bash
-inkreceipts replay receipt.json
+python -m inkreceipts replay receipt.json
 ```
 
 ## Expected artifact
 Replay returns action, actor, authority, evidence, controls, review, outcome, consequence, and copyable Python and CLI snippets.
 
 ## Verify
-Run `inkreceipts replay receipt.json` and compare the structured fields to the original receipt.
+Run `python -m inkreceipts replay receipt.json` and compare the structured fields to the original receipt.
 
 ## Expected verification
-The replayed structured fields match the signed payload fields for the artifact.
+The replayed structured fields match the signed payload fields for file-based artifacts and inline JSON inputs.
 
 ## Failure demonstration
-If the underlying receipt is tampered with, verification fails even though replay can still parse the observed JSON.
+Replay still requires the core receipt sections and structured lists it reconstructs. If `outcome`, `actor`, `authority`, `review`, `consequence`, `evidence`, or `controls` are missing, replay exits with a deterministic usage error instead of an internal exception.
 
 ## What this establishes
 - Which public inputs would reproduce an equivalent receipt payload.
@@ -64,7 +64,7 @@ Treat replay as debugging and incident-analysis support, not execution orchestra
 
 ## Related specifications
 - [Receipt specification](../rely-on-it/receipt-specification.md)
-- [Verification algorithm](../rely-on-it/verification-algorithm.md)
+- [Verification](../rely-on-it/verification.md)
 
 ## Integrity metadata
 - API evidence: `tests/test_api.py`

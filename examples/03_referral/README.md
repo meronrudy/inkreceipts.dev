@@ -14,7 +14,7 @@ related_tests:
 related_examples:
   - examples/03_referral
 related_specs:
-  - docs/build-with-it/underwriting-patterns.md
+  - docs/build-with-it/referral.md
 ---
 # Example 03 Referral
 
@@ -63,7 +63,7 @@ Change the recorded parent digest and verify again.
 Parent references preserve sequence evidence but do not replace workflow history.
 
 ## Related specifications
-- [Chains](../../docs/build-with-it/chains.md)
+- [Referral receipts](../../docs/build-with-it/referral.md)
 
 ## Integrity metadata
 - Example source: `examples/03_referral/main.py`

@@ -63,7 +63,7 @@ export const specificationFrontmatterSchema = commonDocSchema.extend({
 export const referenceFrontmatterSchema = commonDocSchema.extend({
   document_type: z.literal("reference"),
   status: guideStatusSchema,
-  reference_kind: z.enum(["python", "cli", "schema", "fields", "enums", "errors", "exit-codes", "versions"]),
+  reference_kind: z.enum(["python", "cli", "schema", "fields", "enums", "errors", "exit-codes", "versions", "geospatial"]),
   excludes: z.array(z.string()).default([])
 });
 
