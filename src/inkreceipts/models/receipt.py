@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -15,6 +15,7 @@ from .consequence import Consequence
 from .control import Control
 from .enums import Action
 from .evidence import Evidence
+from .geospatial import GeospatialContext
 from .integrity import IntegrityMetadata
 from .outcome import Outcome
 from .parent import ParentReceipt
@@ -23,7 +24,7 @@ from .review import Review
 
 
 def generate_receipt_id() -> str:
-    return f"ir_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:10]}"
+    return f"ir_{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}_{uuid4().hex[:10]}"
 
 
 class InkReceipt(BaseModel):
@@ -34,7 +35,7 @@ class InkReceipt(BaseModel):
     schema_version: str = "0.1.0"
     profile: str = DEFAULT_PROFILE
     receipt_id: str = Field(default_factory=generate_receipt_id)
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     action: Action | None = None
     actor: Actor | None = None
     authority: Authority | None = None
@@ -46,6 +47,7 @@ class InkReceipt(BaseModel):
     exposure: Exposure | None = None
     uncertainty: Uncertainty | None = None
     dependencies: DependencyContext | None = None
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None
     parents: list[ParentReceipt] = Field(default_factory=list)
     integrity: IntegrityMetadata = Field(default_factory=IntegrityMetadata)
 
@@ -122,6 +124,7 @@ class InkReceipt(BaseModel):
         exposure: Exposure | dict[str, Any] | None = None,
         uncertainty: Uncertainty | dict[str, Any] | None = None,
         dependencies: DependencyContext | dict[str, Any] | None = None,
+        geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
         signer: Any = None,
         profile: str = DEFAULT_PROFILE,
         parents: list[ParentReceipt | dict[str, Any]] | None = None,
@@ -147,10 +150,11 @@ class InkReceipt(BaseModel):
             exposure=Exposure.model_validate(exposure) if exposure is not None else None,
             uncertainty=Uncertainty.model_validate(uncertainty) if uncertainty is not None else None,
             dependencies=DependencyContext.model_validate(dependencies) if dependencies is not None else None,
+            geospatial=geospatial,
             parents=[ParentReceipt.model_validate(item) for item in (parents or [])],
             profile=resolved_profile,
             receipt_id=receipt_id or generate_receipt_id(),
-            timestamp=timestamp or datetime.now(timezone.utc),
+            timestamp=timestamp or datetime.now(UTC),
             schema_version=schema_version,
         )
         return receipt.sign(signer=signer)
@@ -171,7 +175,7 @@ class InkReceipt(BaseModel):
             profile=profile,
             parents=[ParentReceipt.model_validate(item) for item in (parents or [])],
             receipt_id=receipt_id or generate_receipt_id(),
-            timestamp=timestamp or datetime.now(timezone.utc),
+            timestamp=timestamp or datetime.now(UTC),
             schema_version=schema_version,
             **(payload or {}),
         )

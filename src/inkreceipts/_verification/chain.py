@@ -4,8 +4,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from ..models import ChainLink, ChainVerificationReport, Finding, FindingSeverity, InkReceipt
-from ..profiles import PROFILE_NAMES, matches_profile
+from ..profiles import PROFILE_NAMES
+from ..utils import path_exists
 from .single import verify_receipt
 
 ALLOWED_PARENT_ACTIONS: dict[str, set[str]] = {
@@ -30,12 +33,15 @@ def _coerce_receipt(value: Any) -> InkReceipt:
         return InkReceipt.model_validate_json(value.decode("utf-8"))
     if isinstance(value, (str, Path)):
         path = Path(value)
-        if path.exists():
+        if path_exists(path):
             data = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(data, list):
                 raise TypeError("chain list files must be loaded through verify_chain_path")
             return InkReceipt.model_validate(data)
-        return InkReceipt.model_validate_json(str(value))
+        try:
+            return InkReceipt.model_validate_json(str(value))
+        except ValidationError as exc:
+            raise ValueError("Chain target must be an existing path, directory, JSON list file, or inline receipt JSON.") from exc
     raise TypeError(f"Unsupported chain receipt: {type(value).__name__}")
 
 
@@ -65,7 +71,7 @@ def verify_chain(target: Any) -> ChainVerificationReport:
         links=[
             ChainLink(
                 receipt_id=receipt.receipt_id,
-                action=receipt.action.value,
+                action=receipt.action.value if receipt.action is not None else "unknown",
                 profile=receipt.profile,
                 parent_receipt_ids=[parent.receipt_id for parent in receipt.parents],
                 signer_key_id=receipt.integrity.signature.key_id if receipt.integrity.signature else None,
@@ -79,7 +85,7 @@ def verify_chain(target: Any) -> ChainVerificationReport:
     order_map = {receipt.receipt_id: index for index, receipt in enumerate(receipts)}
 
     for receipt in receipts:
-        if receipt.profile not in PROFILE_NAMES or not matches_profile(receipt, receipt.profile):
+        if receipt.profile not in PROFILE_NAMES:
             report.findings.append(
                 Finding(
                     severity=FindingSeverity.FAIL,
@@ -128,8 +134,11 @@ def verify_chain(target: Any) -> ChainVerificationReport:
                     )
                 )
 
-            allowed_actions = ALLOWED_PARENT_ACTIONS.get(receipt.action.value, set())
-            if allowed_actions and parent_receipt.action.value not in allowed_actions:
+            if receipt.action is not None and parent_receipt.action is not None:
+                allowed_actions = ALLOWED_PARENT_ACTIONS.get(receipt.action.value, set())
+            else:
+                allowed_actions = set()
+            if allowed_actions and (parent_receipt.action is None or parent_receipt.action.value not in allowed_actions):
                 report.findings.append(
                     Finding(
                         severity=FindingSeverity.FAIL,
@@ -137,7 +146,7 @@ def verify_chain(target: Any) -> ChainVerificationReport:
                         message="Parent action does not satisfy the expected sequence for this receipt type.",
                         path=receipt.receipt_id,
                         expected=sorted(allowed_actions),
-                        observed=parent_receipt.action.value,
+                        observed=parent_receipt.action.value if parent_receipt.action is not None else None,
                     )
                 )
 
@@ -162,8 +171,12 @@ def verify_chain(target: Any) -> ChainVerificationReport:
                 )
 
             if (
-                receipt.authority.principal != parent_receipt.authority.principal
-                or receipt.authority.profile != parent_receipt.authority.profile
+                receipt.authority is not None
+                and parent_receipt.authority is not None
+                and (
+                    receipt.authority.principal != parent_receipt.authority.principal
+                    or receipt.authority.profile != parent_receipt.authority.profile
+                )
             ):
                 report.findings.append(
                     Finding(

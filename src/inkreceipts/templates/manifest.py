@@ -1,15 +1,10 @@
 from __future__ import annotations
 
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover
-    import tomli as tomllib
 
-
-@dataclass(frozen=True)
 @dataclass(frozen=True)
 class ProofConfig:
     pass_fixture: str
@@ -59,6 +54,7 @@ def load_template_manifest(manifest_path: str | Path) -> TemplateManifest:
         generators_dir=root / paths.get("generators", "generators"),
         exports_dir=root / paths.get("exports", "exports"),
         template_module_path=root / paths.get("template_module", "template.py"),
+        proof=ProofConfig(**data["proof"]) if "proof" in data else None,
     )
 
 

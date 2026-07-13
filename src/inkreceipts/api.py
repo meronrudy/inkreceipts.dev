@@ -5,6 +5,14 @@ from typing import Any
 
 from .demo import demo, mock_receipt
 from .doctor import doctor
+from .geo import (
+    build_geospatial,
+    geodesic_direct,
+    geodesic_inverse,
+    geodesic_path_length,
+    geodesic_radius_check,
+    underwriting_geospatial,
+)
 from .models import InkReceipt
 from .render import explain
 from .replay import replay
@@ -37,10 +45,16 @@ __all__ = [
     "demo",
     "diff",
     "doctor",
+    "build_geospatial",
     "explain",
+    "geodesic_direct",
+    "geodesic_inverse",
+    "geodesic_path_length",
+    "geodesic_radius_check",
     "issue",
     "mock_receipt",
     "replay",
+    "underwriting_geospatial",
     "validate",
     "verify",
     "verify_batch",

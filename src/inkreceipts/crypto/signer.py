@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -52,7 +52,7 @@ class EphemeralSigner(BaseSigner):
             organization_id=str(self.record["organization_id"]),
             environment=str(self.record["environment"]),
             purpose=str(self.record["purpose"]),
-            issued_at=datetime.now(timezone.utc),
+            issued_at=datetime.now(UTC),
             trust_level=TrustLevel.DEVELOPMENT,
             public_key=str(self.record["public_key"]),
             value=_b64encode(signature),
@@ -78,7 +78,7 @@ class FileSigner(BaseSigner):
             organization_id=str(self.record.get("organization_id", "local-development")),
             environment=str(self.record.get("environment", DEFAULT_ENVIRONMENT)),
             purpose=str(self.record.get("purpose", DEFAULT_SIGNING_PURPOSE)),
-            issued_at=datetime.now(timezone.utc),
+            issued_at=datetime.now(UTC),
             trust_level=TrustLevel(str(self.record.get("trust_level", TrustLevel.DEVELOPMENT.value))),
             public_key=str(self.record["public_key"]),
             value=_b64encode(signature),
@@ -114,7 +114,7 @@ class EnvironmentSigner(BaseSigner):
             organization_id=self.organization_id,
             environment=self.environment,
             purpose=DEFAULT_SIGNING_PURPOSE,
-            issued_at=datetime.now(timezone.utc),
+            issued_at=datetime.now(UTC),
             trust_level=self.trust_level,
             public_key=self.public_key,
             value=_b64encode(signature),
@@ -124,7 +124,7 @@ class EnvironmentSigner(BaseSigner):
 class RecordedSigner(BaseSigner):
     def __init__(self, record: dict[str, Any], *, issued_at: datetime | None = None):
         self.record = record
-        self.issued_at = issued_at or datetime.now(timezone.utc)
+        self.issued_at = issued_at or datetime.now(UTC)
 
     def key_id(self) -> str:
         return str(self.record["key_id"])

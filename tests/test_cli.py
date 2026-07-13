@@ -71,6 +71,23 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
     review = {"required": False, "status": "not_required"}
     outcome = {"decision": "quote", "premium": "18420.00", "limit": "1000000.00", "currency": "USD"}
     consequence = {"kind": "quote_issued", "economic_value": "1000000.00", "currency": "USD"}
+    geospatial = {
+        "datum": "WGS84",
+        "points": {
+            "insured_location": {"latitude": 51.5074, "longitude": -0.1278, "label": "Insured location"},
+            "hazard_location": {"latitude": 51.5007, "longitude": -0.1246, "label": "Hazard location"},
+        },
+        "calculations": [
+            {
+                "kind": "inverse",
+                "from_point_id": "insured_location",
+                "to_point_id": "hazard_location",
+                "distance_m": 777.83757,
+                "initial_azimuth_deg": 163.400991,
+                "final_azimuth_deg": 163.403496,
+            }
+        ],
+    }
     for name, payload in {
         "actor.json": actor,
         "authority.json": authority,
@@ -79,6 +96,7 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
         "review.json": review,
         "outcome.json": outcome,
         "consequence.json": consequence,
+        "geospatial.json": geospatial,
     }.items():
         (tmp_path / name).write_text(json.dumps(payload), encoding="utf-8")
 
@@ -104,11 +122,14 @@ def test_issue_schema_and_batch_commands(tmp_path: Path) -> None:
         str(tmp_path / "outcome.json"),
         "--consequence-json",
         str(tmp_path / "consequence.json"),
+        "--geospatial-json",
+        str(tmp_path / "geospatial.json"),
         "--out",
         str(receipt_path),
     )
     assert issue.returncode == 0, issue.stdout + issue.stderr
     assert receipt_path.exists()
+    assert json.loads(receipt_path.read_text(encoding="utf-8"))["geospatial"]["datum"] == "WGS84"
 
     schema = _cli(tmp_path, "schema", "--name", "receipt")
     assert schema.returncode == 0, schema.stdout + schema.stderr
@@ -192,6 +213,109 @@ def test_verify_json_output_and_exit_codes(tmp_path: Path) -> None:
 
     invalid = _cli(tmp_path, "verify", "not-json")
     assert invalid.returncode == 2, invalid.stdout + invalid.stderr
+
+
+def test_replay_accepts_inline_json_and_partial_receipts_fail_cleanly(tmp_path: Path) -> None:
+    demo = _cli(tmp_path, "demo", "underwriting", "--out", str(tmp_path / "receipts"))
+    assert demo.returncode == 0, demo.stdout + demo.stderr
+
+    receipt_path = tmp_path / "receipts" / "underwriting-quote.json"
+    receipt_json = receipt_path.read_text(encoding="utf-8")
+
+    replay_inline = _cli(tmp_path, "replay", receipt_json)
+    assert replay_inline.returncode == 0, replay_inline.stdout + replay_inline.stderr
+    assert "inkreceipts issue --action quote" in replay_inline.stdout
+    assert "--geospatial-json" in replay_inline.stdout
+
+    partial_path = tmp_path / "receipts" / "underwriting-quote-partial.json"
+    partial = json.loads(receipt_json)
+    partial["integrity"] = {}
+    partial.pop("outcome", None)
+    partial_path.write_text(json.dumps(partial), encoding="utf-8")
+
+    verify_partial = _cli(tmp_path, "verify", str(partial_path))
+    assert verify_partial.returncode == 3, verify_partial.stdout + verify_partial.stderr
+    assert "Structural validity: FAIL" in verify_partial.stdout
+
+    chain_partial = _cli(tmp_path, "verify-chain", str(partial_path))
+    assert chain_partial.returncode == 3, chain_partial.stdout + chain_partial.stderr
+
+    replay_partial = _cli(tmp_path, "replay", str(partial_path))
+    assert replay_partial.returncode == 2, replay_partial.stdout + replay_partial.stderr
+
+
+def test_geo_cli_commands_emit_geospatial_payloads(tmp_path: Path) -> None:
+    inverse = _cli(
+        tmp_path,
+        "geo",
+        "inverse",
+        "--from-lat",
+        "51.5074",
+        "--from-lon",
+        "-0.1278",
+        "--to-lat",
+        "48.8566",
+        "--to-lon",
+        "2.3522",
+    )
+    assert inverse.returncode == 0, inverse.stdout + inverse.stderr
+    inverse_payload = json.loads(inverse.stdout)
+    assert inverse_payload["datum"] == "WGS84"
+    assert inverse_payload["calculations"][0]["kind"] == "inverse"
+
+    direct = _cli(
+        tmp_path,
+        "geo",
+        "direct",
+        "--from-lat",
+        "51.5074",
+        "--from-lon",
+        "-0.1278",
+        "--azimuth-deg",
+        "120",
+        "--distance-m",
+        "1000",
+    )
+    assert direct.returncode == 0, direct.stdout + direct.stderr
+    direct_payload = json.loads(direct.stdout)
+    assert direct_payload["calculations"][0]["kind"] == "direct"
+    assert "destination" in direct_payload["points"]
+
+    path_result = _cli(
+        tmp_path,
+        "geo",
+        "path",
+        "--points-json",
+        json.dumps(
+            [
+                {"latitude": 51.5074, "longitude": -0.1278},
+                {"latitude": 51.5007, "longitude": -0.1246},
+                {"latitude": 51.5155, "longitude": -0.0922},
+            ]
+        ),
+    )
+    assert path_result.returncode == 0, path_result.stdout + path_result.stderr
+    path_payload = json.loads(path_result.stdout)
+    assert path_payload["calculations"][0]["kind"] == "path_length"
+
+    radius = _cli(
+        tmp_path,
+        "geo",
+        "radius-check",
+        "--center-lat",
+        "51.5155",
+        "--center-lon",
+        "-0.0922",
+        "--target-lat",
+        "51.5074",
+        "--target-lon",
+        "-0.1278",
+        "--radius-m",
+        "5000",
+    )
+    assert radius.returncode == 0, radius.stdout + radius.stderr
+    radius_payload = json.loads(radius.stdout)
+    assert radius_payload["calculations"][0]["kind"] == "radius_check"
 
 
 def test_run_maps_internal_errors_to_exit_code_10(monkeypatch) -> None:

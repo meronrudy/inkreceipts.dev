@@ -8,6 +8,9 @@
   "bin": {
     "inkreceipts-verify": "./bin/inkreceipts-verify.mjs"
   },
+  "dependencies": {
+    "geographiclib-geodesic": "^2.2.0"
+  },
   "scripts": {
     "conformance": "tsx --test test/*.test.ts",
     "test": "npm run conformance"

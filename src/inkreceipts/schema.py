@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from .constants import AI_RISK_PROFILE_SCHEMA_ID, RECEIPT_SCHEMA_ID, UNDERWRITING_PROFILE_SCHEMA_ID
+from .geo import geospatial_json_schema
 from .models import Action, ControlStatus, InkReceipt, ReviewStatus, TrustLevel
 
 
 def receipt_schema() -> dict:
     schema = InkReceipt.model_json_schema()
     schema["$id"] = RECEIPT_SCHEMA_ID
+    schema.setdefault("properties", {})["geospatial"] = geospatial_json_schema()
     return schema
 
 
@@ -36,6 +38,7 @@ def underwriting_profile_schema() -> dict:
                 "type": "object",
                 "properties": {"status": {"enum": [item.value for item in ReviewStatus]}},
             },
+            "geospatial": geospatial_json_schema(),
             "integrity": {
                 "type": "object",
                 "properties": {
@@ -119,6 +122,7 @@ def ai_risk_profile_schema() -> dict:
             "exposure": {"type": "object"},
             "uncertainty": {"type": "object"},
             "dependencies": {"type": "object"},
+            "geospatial": geospatial_json_schema(),
             "integrity": {
                 "type": "object",
                 "properties": {

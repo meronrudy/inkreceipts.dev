@@ -23,6 +23,23 @@ def _render_signer_key(report: VerificationReport, *, context: RenderContext) ->
     return "none"
 
 
+def _geospatial_summary(receipt: InkReceipt) -> tuple[int, int] | None:
+    geospatial = receipt.geospatial
+    if geospatial is None:
+        return None
+    if isinstance(geospatial, dict):
+        payload = geospatial
+    elif hasattr(geospatial, "model_dump"):
+        payload = geospatial.model_dump(mode="json")
+    else:
+        return None
+    points = payload.get("points")
+    calculations = payload.get("calculations")
+    point_count = len(points) if isinstance(points, dict) else 0
+    calculation_count = len(calculations) if isinstance(calculations, list) else 0
+    return point_count, calculation_count
+
+
 def render_verification(report: VerificationReport, *, context: RenderContext | None = None) -> str:
     active_context = _render_context(context)
     lines = [
@@ -70,32 +87,59 @@ def render_receipt(
     context: RenderContext | None = None,
 ) -> str:
     active_context = _render_context(context)
-    authority_limit = receipt.authority.limit or "n/a"
-    consequence_value = receipt.consequence.economic_value or "n/a"
-    submission_or_reason = receipt.outcome.reason_code or receipt.receipt_id
+    authority = receipt.authority
+    actor = receipt.actor
+    review = receipt.review
+    outcome = receipt.outcome
+    consequence = receipt.consequence
+    action = receipt.action
+    evidence = receipt.evidence or []
+    controls = receipt.controls or []
+
+    authority_limit = authority.limit if authority is not None and authority.limit is not None else "n/a"
+    consequence_value = consequence.economic_value if consequence is not None and consequence.economic_value is not None else "n/a"
+    submission_or_reason = outcome.reason_code if outcome is not None and outcome.reason_code else receipt.receipt_id
     if active_context.stable and submission_or_reason == receipt.receipt_id:
         submission_or_reason = "ir_<receipt_id>"
     lines = [
         "CAPTURE",
-        "Underwriting recommendation recorded" if receipt.action.value == "recommendation" else "Underwriting receipt recorded",
+        "Underwriting recommendation recorded" if action is not None and action.value == "recommendation" else "Underwriting receipt recorded",
         f"Submission/Reason: {submission_or_reason}",
-        f"Actor: {receipt.actor.organization} / {receipt.actor.service}",
-        f"Model version: {receipt.actor.model}",
-        f"Policy version: {receipt.authority.profile}",
-        f"Authority boundary: {receipt.authority.permitted_action} up to {authority_limit} {receipt.authority.currency}",
+        f"Actor: {(actor.organization if actor is not None else 'unknown')} / {(actor.service if actor is not None else 'unknown')}",
+        f"Model version: {actor.model if actor is not None else 'unknown'}",
+        f"Policy version: {authority.profile if authority is not None else 'unknown'}",
+        (
+            "Authority boundary: "
+            f"{authority.permitted_action if authority is not None else 'unknown'} "
+            f"up to {authority_limit} {authority.currency if authority is not None else 'USD'}"
+        ),
         "Evidence references:",
     ]
-    lines.extend(f"- {item.kind}: {item.reference}" for item in receipt.evidence)
+    lines.extend(f"- {item.kind}: {item.reference}" for item in evidence)
     lines.append("Control results:")
-    lines.extend(f"- {item.name}: {item.status.value}" for item in receipt.controls)
+    lines.extend(f"- {item.name}: {item.status.value}" for item in controls)
     lines.extend(
         [
-            f"Review status: {receipt.review.status.value}",
-            f"Outcome: {receipt.outcome.decision}",
-            f"Premium: {receipt.outcome.premium or 'n/a'}",
-            f"Limit: {receipt.outcome.limit or 'n/a'}",
-            f"Consequence: {receipt.consequence.kind}",
-            f"Economic value: {consequence_value} {receipt.consequence.currency}",
+            f"Review status: {review.status.value if review is not None else 'unknown'}",
+            f"Outcome: {outcome.decision if outcome is not None else 'unknown'}",
+            f"Premium: {outcome.premium if outcome is not None and outcome.premium is not None else 'n/a'}",
+            f"Limit: {outcome.limit if outcome is not None and outcome.limit is not None else 'n/a'}",
+            f"Consequence: {consequence.kind if consequence is not None else 'unknown'}",
+            f"Economic value: {consequence_value} {consequence.currency if consequence is not None else 'USD'}",
+        ]
+    )
+    geospatial_summary = _geospatial_summary(receipt)
+    if geospatial_summary is not None:
+        point_count, calculation_count = geospatial_summary
+        lines.extend(
+            [
+                "Geospatial: WGS84 geodesic context attached",
+                f"Geo points: {point_count}",
+                f"Geo calculations: {calculation_count}",
+            ]
+        )
+    lines.extend(
+        [
             "",
             "VERIFY",
             "Structural validity, integrity, authority, evidence completeness, and trust are reported separately.",

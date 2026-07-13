@@ -37,6 +37,14 @@ from .crypto import (
 )
 from .demo import DemoResult, demo, mock_receipt, render_demo
 from .disclosure import create_disclosure_manifest, diff_disclosure, verify_disclosure_manifest
+from .geo import (
+    build_geospatial,
+    geodesic_direct,
+    geodesic_inverse,
+    geodesic_path_length,
+    geodesic_radius_check,
+    underwriting_geospatial,
+)
 from .models import (
     Action,
     Actor,
@@ -55,6 +63,9 @@ from .models import (
     FieldChange,
     Finding,
     FindingSeverity,
+    GeospatialCalculation,
+    GeospatialContext,
+    GeospatialPoint,
     InkReceipt,
     InstitutionalTrustStatus,
     IntegrityMetadata,
@@ -115,6 +126,9 @@ __all__ = [
     "FileSigner",
     "Finding",
     "FindingSeverity",
+    "GeospatialCalculation",
+    "GeospatialContext",
+    "GeospatialPoint",
     "GoogleCloudKMSSigner",
     "InkReceipt",
     "IntegrityMetadata",
@@ -141,6 +155,7 @@ __all__ = [
     "VerificationStatus",
     "ai_risk_profile_schema",
     "bind",
+    "build_geospatial",
     "decline",
     "dispute",
     "default_key_path",
@@ -150,6 +165,10 @@ __all__ = [
     "create_disclosure_manifest",
     "ensure_key_record",
     "explain",
+    "geodesic_direct",
+    "geodesic_inverse",
+    "geodesic_path_length",
+    "geodesic_radius_check",
     "issue",
     "mock_receipt",
     "override",
@@ -167,6 +186,7 @@ __all__ = [
     "verify_chain_path",
     "verify_disclosure_manifest",
     "underwriting_profile_schema",
+    "underwriting_geospatial",
     "validate",
     "verify",
     "verify_batch",

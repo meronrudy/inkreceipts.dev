@@ -4,6 +4,8 @@ import json
 from datetime import UTC, datetime
 from decimal import Decimal
 
+import pytest
+
 from tests.support import load_sdk, load_sdk_submodule
 
 ink = load_sdk()
@@ -49,6 +51,7 @@ def test_disclose_redacts_evidence_reference() -> None:
 
     assert public_receipt.verify().status == ink.VerificationStatus.PASS
     assert public_receipt.evidence[0].reference == "redacted://evidence"
+    assert public_receipt.geospatial is None
     assert public_receipt.parents[-1].receipt_id == receipt.receipt_id
 
     manifest = ink.create_disclosure_manifest(
@@ -78,6 +81,31 @@ def test_replay_returns_structured_data() -> None:
     assert replay.actor.organization == "example-mga"
     assert "inkreceipts.issue(" in replay.python_snippet
     assert "inkreceipts issue --action quote" in replay.cli_snippet
+    assert "geospatial=" in replay.python_snippet
+    assert "--geospatial-json" in replay.cli_snippet
+    assert replay.geospatial is not None
+
+    inline_replay = ink.replay(receipt.to_json_str())
+    assert inline_replay.action == "quote"
+
+
+def test_disclose_can_preserve_geospatial_when_requested() -> None:
+    receipt = ink.mock_receipt("quote")
+    public_receipt = receipt.disclose(
+        include=[
+            "receipt_id",
+            "action",
+            "authority",
+            "controls",
+            "review",
+            "outcome",
+            "consequence",
+            "geospatial",
+        ]
+    )
+
+    assert public_receipt.geospatial is not None
+    assert public_receipt.verify().status == ink.VerificationStatus.PASS
 
 
 def test_legacy_receipt_verifies_in_compatibility_mode() -> None:
@@ -152,3 +180,42 @@ def test_unsupported_profile_and_profile_mismatch_are_detected(tmp_path) -> None
     validation_result = ink.validate(unsupported_path)
     assert validation_result[0][1] is False
     assert validation_result[0][2].startswith("unsupported profile")
+
+
+def test_partial_receipt_reports_structural_failure_without_crashing() -> None:
+    receipt_json = ink.mock_receipt("quote").to_json()
+    receipt_json["integrity"] = {}
+    receipt_json.pop("outcome", None)
+
+    report = ink.verify_string(json.dumps(receipt_json))
+    chain_report = ink.verify_chain([receipt_json])
+
+    assert report.status == ink.VerificationStatus.FAIL
+    assert report.schema_validity == ink.VerificationStatus.FAIL
+    assert any(finding.code == "MISSING_REQUIRED_FIELD" for finding in report.findings)
+    assert exit_codes.verification_exit_code(report) == int(exit_codes.ExitCode.SCHEMA_INVALID)
+    assert chain_report.status == ink.VerificationStatus.FAIL
+    assert chain_report.receipt_reports[0].schema_validity == ink.VerificationStatus.FAIL
+
+
+def test_geospatial_helpers_are_exported_publicly() -> None:
+    expected = {
+        "GeospatialCalculation",
+        "GeospatialContext",
+        "GeospatialPoint",
+        "build_geospatial",
+        "geodesic_direct",
+        "geodesic_inverse",
+        "geodesic_path_length",
+        "geodesic_radius_check",
+        "underwriting_geospatial",
+    }
+    assert expected.issubset(set(ink.__all__))
+
+
+def test_geodesic_helpers_return_deterministic_values() -> None:
+    inverse = ink.geodesic_inverse(
+        {"latitude": 51.5074, "longitude": -0.1278},
+        {"latitude": 48.8566, "longitude": 2.3522},
+    )
+    assert inverse.distance_m == pytest.approx(343923.120091)

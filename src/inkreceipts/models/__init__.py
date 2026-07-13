@@ -17,6 +17,7 @@ from .enums import (
     VerificationStatus,
 )
 from .evidence import Evidence
+from .geospatial import GeospatialCalculation, GeospatialContext, GeospatialPoint
 from .integrity import IntegrityMetadata, Signature
 from .outcome import Outcome
 from .parent import ParentReceipt
@@ -43,6 +44,9 @@ __all__ = [
     "FieldChange",
     "Finding",
     "FindingSeverity",
+    "GeospatialCalculation",
+    "GeospatialContext",
+    "GeospatialPoint",
     "InkReceipt",
     "InstitutionalTrustStatus",
     "IntegrityMetadata",

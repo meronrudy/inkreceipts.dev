@@ -35,6 +35,11 @@ def has_schema_shape_failure(report: VerificationReport) -> bool:
             "MISSING_REQUIRED_FIELD",
             "MISSING_EVIDENCE",
             "MISSING_CONTROLS",
+            "GEO_CALCULATION_INVALID",
+            "GEO_INVALID_COORDINATE",
+            "GEO_INVALID_DATUM",
+            "GEO_UNKNOWN_POINT_REFERENCE",
+            "GEO_UNSUPPORTED_CALCULATION_KIND",
         }
         for finding in report.findings
     )

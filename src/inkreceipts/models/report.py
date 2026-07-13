@@ -127,6 +127,8 @@ class ChainVerificationReport(BaseModel):
             return VerificationStatus.FAIL
         if FindingSeverity.WARNING in severities:
             return VerificationStatus.WARNING
-        if any(report.status != VerificationStatus.PASS for report in self.receipt_reports):
+        if any(report.status == VerificationStatus.FAIL for report in self.receipt_reports):
             return VerificationStatus.FAIL
+        if any(report.status == VerificationStatus.WARNING for report in self.receipt_reports):
+            return VerificationStatus.WARNING
         return VerificationStatus.PASS

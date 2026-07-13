@@ -29,17 +29,20 @@ def profile_for_action(action: Action) -> str:
 
 def matches_profile(receipt: InkReceipt, profile_name: str) -> bool:
     if profile_name not in PROFILE_NAMES:
-        raise ValueError(f"unknown profile {profile_name!r}")
+        return False
+    action = receipt.action
+    outcome = receipt.outcome
+    review = receipt.review
     if profile_name == DEFAULT_PROFILE:
-        return receipt.action == Action.RECOMMENDATION and receipt.outcome.decision in {"quote", "referral", "decline"}
+        return action == Action.RECOMMENDATION and outcome is not None and outcome.decision in {"quote", "referral", "decline"}
     if profile_name == "underwriting-quote-v1":
-        return receipt.action == Action.QUOTE and receipt.outcome.premium is not None and receipt.outcome.limit is not None
+        return action == Action.QUOTE and outcome is not None and outcome.premium is not None and outcome.limit is not None
     if profile_name == "underwriting-referral-v1":
-        return receipt.action == Action.REFERRAL and bool(receipt.outcome.destination)
+        return action == Action.REFERRAL and outcome is not None and bool(outcome.destination)
     if profile_name == "underwriting-override-v1":
-        return receipt.action == Action.OVERRIDE and bool(receipt.review.reviewer)
+        return action == Action.OVERRIDE and review is not None and bool(review.reviewer)
     if profile_name == "underwriting-bind-v1":
-        return receipt.action == Action.BIND and bool(receipt.outcome.subjectivities)
+        return action == Action.BIND and outcome is not None and bool(outcome.subjectivities)
     if profile_name == "ai-risk-receipt-v0.1":
         return receipt.exposure is not None and receipt.uncertainty is not None and receipt.dependencies is not None
     return False

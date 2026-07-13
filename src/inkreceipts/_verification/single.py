@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pydantic import ValidationError
 
+from .._receipt_requirements import missing_receipt_fields
 from ..crypto.canonical import canonicalize, payload_digest
 from ..crypto.keys import _b64decode
-from ..profiles import PROFILE_NAMES, matches_profile
+from ..geo import validate_geospatial
 from ..models import (
     FieldChange,
     Finding,
@@ -23,7 +24,8 @@ from ..models import (
     VerificationReport,
     VerificationStatus,
 )
-from ..utils import compare_values
+from ..profiles import PROFILE_NAMES, matches_profile
+from ..utils import compare_values, path_exists
 
 
 def _trust_identity(trust_level: TrustLevel, organization_id: str | None) -> tuple[SignerIdentityStatus, InstitutionalTrustStatus]:
@@ -123,14 +125,14 @@ def _expired_signature_finding(receipt: InkReceipt) -> Finding | None:
     signature = receipt.integrity.signature
     if signature is None or signature.expires_at is None:
         return None
-    if signature.expires_at >= datetime.now(timezone.utc):
+    if signature.expires_at >= datetime.now(UTC):
         return None
     return Finding(
         severity=FindingSeverity.WARNING,
         code="SIGNER_METADATA_EXPIRED",
         message="Signer metadata expired after the receipt was signed. Signature validity remains separate from credential freshness.",
         expected=signature.expires_at.isoformat(),
-        observed=datetime.now(timezone.utc).isoformat(),
+        observed=datetime.now(UTC).isoformat(),
     )
 
 
@@ -152,6 +154,7 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
     signature_validity = VerificationStatus.UNAVAILABLE
     authority_validity = VerificationStatus.PASS
     evidence_completeness = VerificationStatus.PASS
+    profile_validation = VerificationStatus.UNAVAILABLE
     signer_key_id = None
     trust_level = TrustLevel.UNSIGNED
     signer_identity_status = SignerIdentityStatus.NOT_ESTABLISHED
@@ -236,6 +239,20 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
             revocation_status = RevocationStatus.EXPIRED
             findings.append(expired)
 
+    missing_fields = missing_receipt_fields(receipt)
+    if missing_fields:
+        schema_validity = VerificationStatus.FAIL
+        profile_validation = VerificationStatus.FAIL
+        for field_name in missing_fields:
+            findings.append(
+                Finding(
+                    severity=FindingSeverity.FAIL,
+                    code="MISSING_REQUIRED_FIELD",
+                    message=f"Receipt is missing required field {field_name!r}.",
+                    path=field_name,
+                )
+            )
+
     if not receipt.evidence:
         schema_validity = VerificationStatus.FAIL
         findings.append(
@@ -267,8 +284,12 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
                 observed=receipt.profile,
             )
         )
+        profile_validation = VerificationStatus.FAIL
+    elif missing_fields:
+        profile_validation = VerificationStatus.FAIL
     elif not matches_profile(receipt, receipt.profile):
         schema_validity = VerificationStatus.FAIL
+        profile_validation = VerificationStatus.FAIL
         findings.append(
             Finding(
                 severity=FindingSeverity.FAIL,
@@ -276,11 +297,18 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
                 message="Receipt does not satisfy the declared profile.",
                 path="profile",
                 expected=receipt.profile,
-                observed=receipt.action.value,
+                observed=receipt.action.value if receipt.action is not None else None,
             )
         )
+    else:
+        profile_validation = VerificationStatus.PASS
 
-    if (receipt.authority.approval_required or receipt.review.required) and not receipt.review.complete:
+    if (
+        receipt.authority is not None
+        and receipt.review is not None
+        and (receipt.authority.approval_required or receipt.review.required)
+        and not receipt.review.complete
+    ):
         authority_validity = VerificationStatus.WARNING
         findings.append(
             Finding(
@@ -294,7 +322,7 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
 
     incomplete_evidence_paths = [
         f"evidence[{index}].completeness"
-        for index, item in enumerate(receipt.evidence)
+        for index, item in enumerate(receipt.evidence or [])
         if item.completeness.lower() != "complete"
     ]
     missing_evidence = receipt.uncertainty.missing_evidence if receipt.uncertainty is not None else []
@@ -309,6 +337,11 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
                 observed=missing_evidence or incomplete_evidence_paths,
             )
         )
+
+    geospatial_findings = validate_geospatial(receipt.geospatial)
+    if geospatial_findings:
+        schema_validity = VerificationStatus.FAIL
+        findings.extend(geospatial_findings)
 
     if (
         schema_validity == VerificationStatus.PASS
@@ -326,7 +359,9 @@ def verify_receipt(receipt: InkReceipt) -> VerificationReport:
 
     return VerificationReport(
         receipt_id=receipt.receipt_id,
+        profile=receipt.profile,
         schema_validity=schema_validity,
+        profile_validation=profile_validation,
         payload_integrity=payload_integrity,
         signature_validity=signature_validity,
         authority_validity=authority_validity,
@@ -381,7 +416,7 @@ def verify(target: Any, signature: Any = None) -> VerificationReport:
             import sys
             return verify_string(sys.stdin.read(), signature_json=signature if isinstance(signature, str) else None)
         path = Path(target)
-        if path.exists():
+        if path_exists(path):
             return verify_path(path)
         return verify_string(target, signature_json=signature if isinstance(signature, str) else None)
     if isinstance(target, Path):
@@ -405,9 +440,12 @@ def validate(path: str | Path) -> list[tuple[Path, bool, str]]:
             if isinstance(loaded, dict):
                 results.append((file_path, True, "legacy"))
             else:
-                InkReceipt.model_validate(loaded.model_dump(mode="json"))
+                report = verify_receipt(loaded)
                 if loaded.profile not in PROFILE_NAMES:
                     results.append((file_path, False, f"unsupported profile {loaded.profile!r}"))
+                elif report.schema_validity == VerificationStatus.FAIL:
+                    failure = next((finding.message for finding in report.findings if finding.severity == FindingSeverity.FAIL), "schema invalid")
+                    results.append((file_path, False, failure))
                 elif not matches_profile(loaded, loaded.profile):
                     results.append((file_path, False, f"profile mismatch for {loaded.profile!r}"))
                 else:

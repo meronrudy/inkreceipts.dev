@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class Action(str, Enum):
+class Action(StrEnum):
     RECOMMENDATION = "recommendation"
     QUOTE = "quote"
     REFERRAL = "referral"
@@ -15,14 +15,14 @@ class Action(str, Enum):
     DISPUTE = "dispute"
 
 
-class ControlStatus(str, Enum):
+class ControlStatus(StrEnum):
     PASS = "PASS"
     WARNING = "WARNING"
     FAIL = "FAIL"
     SKIPPED = "SKIPPED"
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     REQUIRED = "required"
     COMPLETED = "completed"
     BYPASSED = "bypassed"
@@ -31,7 +31,7 @@ class ReviewStatus(str, Enum):
     OVERRIDDEN = "overridden"
 
 
-class TrustLevel(str, Enum):
+class TrustLevel(StrEnum):
     UNSIGNED = "unsigned"
     DEVELOPMENT = "development"
     REGISTERED = "registered"
@@ -39,14 +39,14 @@ class TrustLevel(str, Enum):
     HARDWARE = "hardware"
 
 
-class VerificationStatus(str, Enum):
+class VerificationStatus(StrEnum):
     PASS = "PASS"
     WARNING = "WARNING"
     FAIL = "FAIL"
     UNAVAILABLE = "UNAVAILABLE"
 
 
-class SignerIdentityStatus(str, Enum):
+class SignerIdentityStatus(StrEnum):
     NOT_ESTABLISHED = "NOT_ESTABLISHED"
     SELF_ASSERTED = "SELF_ASSERTED"
     ORGANIZATION_BOUND = "ORGANIZATION_BOUND"
@@ -54,7 +54,7 @@ class SignerIdentityStatus(str, Enum):
     HARDWARE_BOUND = "HARDWARE_BOUND"
 
 
-class InstitutionalTrustStatus(str, Enum):
+class InstitutionalTrustStatus(StrEnum):
     NOT_ESTABLISHED = "NOT_ESTABLISHED"
     REGISTRY_UNCHECKED = "REGISTRY_UNCHECKED"
     REGISTRY_SUPPORTED = "REGISTRY_SUPPORTED"
@@ -62,7 +62,7 @@ class InstitutionalTrustStatus(str, Enum):
     HARDWARE_ATTESTED = "HARDWARE_ATTESTED"
 
 
-class RevocationStatus(str, Enum):
+class RevocationStatus(StrEnum):
     NOT_CHECKED = "NOT_CHECKED"
     NOT_APPLICABLE = "NOT_APPLICABLE"
     ACTIVE = "ACTIVE"
@@ -70,13 +70,13 @@ class RevocationStatus(str, Enum):
     EXPIRED = "EXPIRED"
 
 
-class EvidenceDisclosure(str, Enum):
+class EvidenceDisclosure(StrEnum):
     INTERNAL = "internal"
     RESTRICTED = "restricted"
     PUBLIC = "public"
 
 
-class FindingSeverity(str, Enum):
+class FindingSeverity(StrEnum):
     PASS = "PASS"
     WARNING = "WARNING"
     FAIL = "FAIL"

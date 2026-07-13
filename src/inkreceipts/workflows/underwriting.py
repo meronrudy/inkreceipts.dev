@@ -12,6 +12,7 @@ from ..models import (
     DependencyContext,
     Evidence,
     Exposure,
+    GeospatialContext,
     InkReceipt,
     Outcome,
     ParentReceipt,
@@ -41,6 +42,7 @@ def _issue_workflow(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
     parents: list[InkReceipt | ParentReceipt | dict[str, Any]] | None = None,
 ) -> InkReceipt:
@@ -56,6 +58,7 @@ def _issue_workflow(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         profile=profile_for_action(action),
         parents=[_receipt_parent(item) for item in (parents or [])],
@@ -78,6 +81,7 @@ def recommendation(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
 ) -> InkReceipt:
     outcome = Outcome(decision=recommendation, premium=premium, limit=limit, currency=currency, reason_code=submission_id)
     consequence = Consequence(kind=f"{recommendation}_recommended", economic_value=limit, currency=currency, summary=f"Recommendation for {submission_id}")
@@ -93,6 +97,7 @@ def recommendation(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
     )
 
@@ -112,6 +117,7 @@ def quote(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
 ) -> InkReceipt:
     return _issue_workflow(
         action=Action.QUOTE,
@@ -125,6 +131,7 @@ def quote(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=parents,
     )
@@ -142,6 +149,7 @@ def referral(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
     parents: list[InkReceipt | ParentReceipt | dict[str, Any]] | None = None,
 ) -> InkReceipt:
@@ -157,6 +165,7 @@ def referral(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=parents,
     )
@@ -173,6 +182,7 @@ def decline(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
     parents: list[InkReceipt | ParentReceipt | dict[str, Any]] | None = None,
 ) -> InkReceipt:
@@ -188,6 +198,7 @@ def decline(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=parents,
     )
@@ -205,6 +216,7 @@ def override(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
 ) -> InkReceipt:
     return _issue_workflow(
@@ -219,6 +231,7 @@ def override(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=[prior_receipt],
     )
@@ -237,6 +250,7 @@ def bind(
     exposure: Exposure | dict[str, Any] | None = None,
     uncertainty: Uncertainty | dict[str, Any] | None = None,
     dependencies: DependencyContext | dict[str, Any] | None = None,
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
 ) -> InkReceipt:
     return _issue_workflow(
@@ -251,6 +265,7 @@ def bind(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=[quote_receipt],
     )
@@ -269,6 +284,7 @@ def payment_recommendation(
     exposure: Exposure | dict[str, Any],
     uncertainty: Uncertainty | dict[str, Any],
     dependencies: DependencyContext | dict[str, Any],
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
 ) -> InkReceipt:
     return _issue_workflow(
@@ -283,6 +299,7 @@ def payment_recommendation(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
     )
 
@@ -299,6 +316,7 @@ def payment(
     exposure: Exposure | dict[str, Any],
     uncertainty: Uncertainty | dict[str, Any],
     dependencies: DependencyContext | dict[str, Any],
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
 ) -> InkReceipt:
     return _issue_workflow(
@@ -313,6 +331,7 @@ def payment(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=[recommendation_receipt],
     )
@@ -331,6 +350,7 @@ def dispute(
     exposure: Exposure | dict[str, Any],
     uncertainty: Uncertainty | dict[str, Any],
     dependencies: DependencyContext | dict[str, Any],
+    geospatial: GeospatialContext | dict[str, Any] | list[Any] | str | int | float | bool | None = None,
     signer: Any = None,
 ) -> InkReceipt:
     return _issue_workflow(
@@ -345,6 +365,7 @@ def dispute(
         exposure=exposure,
         uncertainty=uncertainty,
         dependencies=dependencies,
+        geospatial=geospatial,
         signer=signer,
         parents=[payment_receipt],
     )

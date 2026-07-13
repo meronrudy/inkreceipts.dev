@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from enum import Enum, IntEnum
+from enum import IntEnum, StrEnum
 
 from ..models import VerificationReport, VerificationStatus
 from .findings import (
@@ -25,7 +25,7 @@ class ExitCode(IntEnum):
     INTERNAL_ERROR = 10
 
 
-class FailPolicy(str, Enum):
+class FailPolicy(StrEnum):
     DEFAULT = "default"
     WARNING = "warning"
     TRUST_UNKNOWN = "trust-unknown"

@@ -6,12 +6,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from .geo import underwriting_geospatial
 from .models import (
     Actor,
     Authority,
     Control,
     ControlStatus,
     Evidence,
+    GeospatialPoint,
     InkReceipt,
     Review,
     ReviewStatus,
@@ -49,6 +51,12 @@ def _demo_inputs() -> dict[str, Any]:
             Control(name="authority_limit", status=ControlStatus.PASS, detail="Quoted limit is within delegated authority."),
         ],
         "review": Review(required=False, status=ReviewStatus.NOT_REQUIRED, summary="Straight-through quote within delegated authority."),
+        "geospatial": underwriting_geospatial(
+            insured_location=GeospatialPoint(latitude=51.5074, longitude=-0.1278, label="Insured location"),
+            hazard_location=GeospatialPoint(latitude=51.5007, longitude=-0.1246, label="Flood hazard centroid"),
+            authority_center=GeospatialPoint(latitude=51.5155, longitude=-0.0922, label="Authority office"),
+            authority_radius_m=5000,
+        ),
     }
 
 
@@ -66,6 +74,7 @@ def mock_receipt(action: str = "recommendation", signer: Any = None) -> InkRecei
             signer=signer,
             premium=Decimal("18420.00"),
             limit=Decimal("1000000.00"),
+            geospatial=data["geospatial"],
         )
     if action == "quote":
         prior = mock_receipt("recommendation", signer=signer)
@@ -79,6 +88,7 @@ def mock_receipt(action: str = "recommendation", signer: Any = None) -> InkRecei
             limit=Decimal("1000000.00"),
             signer=signer,
             parents=[prior],
+            geospatial=data["geospatial"],
         )
     raise ValueError("mock_receipt supports recommendation and quote in v0.5")
 
@@ -98,6 +108,7 @@ def demo(profile: str = "underwriting", out_dir: str | Path = "receipts", signer
         limit=Decimal("1000000.00"),
         signer=signer,
         parents=[recommendation_receipt],
+        geospatial=data["geospatial"],
     )
     report = verify_receipt(receipt)
     target_dir = Path(out_dir)

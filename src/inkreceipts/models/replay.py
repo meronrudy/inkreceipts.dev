@@ -7,6 +7,7 @@ from .authority import Authority
 from .consequence import Consequence
 from .control import Control
 from .evidence import Evidence
+from .geospatial import GeospatialContext
 from .outcome import Outcome
 from .review import Review
 
@@ -22,6 +23,7 @@ class ReplayResult(BaseModel):
     review: Review
     outcome: Outcome
     consequence: Consequence
+    geospatial: GeospatialContext | dict[str, object] | list[object] | str | int | float | bool | None = None
     python_snippet: str
     cli_snippet: str
 

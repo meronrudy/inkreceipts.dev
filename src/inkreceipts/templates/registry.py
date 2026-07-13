@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, cast
 
 from ..models import Finding, FindingSeverity, InkReceipt, VerificationStatus
-from .contract import InkTemplate
+from .contract import Generator, InkTemplate, InstitutionalExport, ReceiptProfile, TemplateUpgrade
 from .exports import MarkdownExport
 from .fixtures import FilesystemTemplateFixtures
 from .generators import CallableGenerator
@@ -73,32 +74,38 @@ class FilesystemInkTemplate:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(rendered, encoding="utf-8")
 
-    def generators(self) -> Mapping[str, CallableGenerator]:
-        return _load_generators(self._manifest)
+    def generators(self) -> Mapping[str, Generator]:
+        return cast(Mapping[str, Generator], _load_generators(self._manifest))
 
     def fixtures(self) -> FilesystemTemplateFixtures:
         return FilesystemTemplateFixtures(self._manifest.fixtures_dir)
 
-    def profiles(self) -> Iterable[FilesystemReceiptProfile]:
-        return _load_profiles(self._manifest)
+    def profiles(self) -> Iterable[ReceiptProfile]:
+        return cast(Iterable[ReceiptProfile], _load_profiles(self._manifest))
 
-    def institutional_exports(self) -> Mapping[str, MarkdownExport]:
-        return _load_exports(self._manifest)
+    def institutional_exports(self) -> Mapping[str, InstitutionalExport]:
+        return cast(Mapping[str, InstitutionalExport], _load_exports(self._manifest))
 
-    def upgrade_steps(self, from_version: str, to_version: str) -> Iterable[NoopTemplateUpgrade]:
+    def upgrade_steps(self, from_version: str, to_version: str) -> Iterable[TemplateUpgrade]:
         if from_version == to_version:
-            return (
-                NoopTemplateUpgrade(
-                    id=f"{self.id}-noop",
-                    description=f"No upgrade is required for template {self.id} at version {to_version}.",
+            return [
+                cast(
+                    TemplateUpgrade,
+                    NoopTemplateUpgrade(
+                        id=f"{self.id}-noop",
+                        description=f"No upgrade is required for template {self.id} at version {to_version}.",
+                    ),
                 ),
-            )
-        return (
-            NoopTemplateUpgrade(
-                id=f"{self.id}-diagnostic",
-                description=f"Template {self.id} has no migration steps for {from_version} -> {to_version} in v0.6.0-alpha.",
+            ]
+        return [
+            cast(
+                TemplateUpgrade,
+                NoopTemplateUpgrade(
+                    id=f"{self.id}-diagnostic",
+                    description=f"Template {self.id} has no migration steps for {from_version} -> {to_version} in v0.6.0-alpha.",
+                ),
             ),
-        )
+        ]
 
 
 def _module_from_path(path: Path, *, module_name: str) -> Any:
@@ -251,7 +258,7 @@ def validate_profile_semantics(receipt: InkReceipt) -> tuple[VerificationStatus,
     if template is None:
         return VerificationStatus.UNAVAILABLE, None, [], None
     profile = next(profile for profile in template.profiles() if profile.id == receipt.profile)
-    findings = profile.validate_receipt(receipt)
+    findings = cast(list[Finding], profile.validate_receipt(receipt))
     status = VerificationStatus.FAIL if any(finding.severity == FindingSeverity.FAIL for finding in findings) else VerificationStatus.PASS
     return status, template.id, findings, profile.id
 

@@ -11,18 +11,15 @@ import site
 import subprocess
 import sys
 import tempfile
+import tomllib
 from datetime import UTC, datetime
+from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover
-    import tomli as tomllib
 
 os.environ.setdefault("TZ", "UTC")
 os.environ.setdefault("PYTHONHASHSEED", "0")
@@ -33,6 +30,7 @@ except locale.Error:  # pragma: no cover
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
+DOCS_GENERATED = ROOT / "docs" / "generated"
 PUBLIC_GENERATED = ROOT / "public" / "generated"
 DATA_GENERATED = ROOT / "data" / "generated"
 CANONICAL_FINDING_CODES = ROOT / "data" / "finding-codes.json"
@@ -107,12 +105,11 @@ def _run_cli(
 
 
 def _canonical_json(data: Any) -> str:
-    return json.dumps(
-        data,
-        sort_keys=True,
-        ensure_ascii=False,
-        separators=(",", ":"),
-    )
+    if str(SRC) not in sys.path:
+        sys.path.insert(0, str(SRC))
+    from inkreceipts.core import canonicalize  # type: ignore
+
+    return canonicalize(data).decode("utf-8")
 
 
 def _top_level_reordered_json(data: dict[str, Any]) -> str:
@@ -452,6 +449,183 @@ def _conformance_vectors(ink) -> dict[str, Any]:
     tampered_json["outcome"]["premium"] = "12000.00"
     tampered_case_json = json.dumps(tampered_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
+    partial_json = copy.deepcopy(base_quote_json)
+    partial_json["integrity"] = {}
+    partial_json.pop("outcome", None)
+    partial_case_json = json.dumps(partial_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    missing_evidence_json = copy.deepcopy(base_quote_json)
+    missing_evidence_json["integrity"] = {}
+    missing_evidence_json["evidence"] = []
+    missing_evidence_case_json = json.dumps(missing_evidence_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    missing_controls_json = copy.deepcopy(base_quote_json)
+    missing_controls_json["integrity"] = {}
+    missing_controls_json["controls"] = []
+    missing_controls_case_json = json.dumps(missing_controls_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    unsupported_profile_json = copy.deepcopy(base_quote_json)
+    unsupported_profile_json["integrity"] = {}
+    unsupported_profile_json["profile"] = "unsupported-profile-v9"
+    unsupported_profile_case_json = json.dumps(unsupported_profile_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    invalid_geo_coordinate_json = copy.deepcopy(base_quote_json)
+    invalid_geo_coordinate_json["integrity"] = {}
+    invalid_geo_coordinate_json["geospatial"]["points"]["insured_location"]["latitude"] = 91
+    invalid_geo_coordinate_case_json = (
+        json.dumps(invalid_geo_coordinate_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    )
+
+    invalid_geo_reference_json = copy.deepcopy(base_quote_json)
+    invalid_geo_reference_json["integrity"] = {}
+    invalid_geo_reference_json["geospatial"]["calculations"][0]["to_point_id"] = "missing-point"
+    invalid_geo_reference_case_json = (
+        json.dumps(invalid_geo_reference_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    )
+
+    invalid_geo_path_json = copy.deepcopy(base_quote_json)
+    invalid_geo_path_json["integrity"] = {}
+    invalid_geo_path_json["geospatial"]["calculations"] = [
+        {
+            "kind": "path_length",
+            "point_ids": ["insured_location"],
+            "segment_distances_m": [],
+            "total_distance_m": 0,
+        }
+    ]
+    invalid_geo_path_case_json = json.dumps(invalid_geo_path_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    invalid_geo_radius_json = copy.deepcopy(base_quote_json)
+    invalid_geo_radius_json["integrity"] = {}
+    invalid_geo_radius_json["geospatial"]["calculations"] = [
+        {
+            "kind": "radius_check",
+            "center_point_id": "insured_location",
+            "target_point_id": "hazard_location",
+            "radius_m": -5,
+            "distance_m": 10,
+            "within_radius": "yes",
+        }
+    ]
+    invalid_geo_radius_case_json = (
+        json.dumps(invalid_geo_radius_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    )
+
+    unsupported_geo_kind_json = copy.deepcopy(base_quote_json)
+    unsupported_geo_kind_json["integrity"] = {}
+    unsupported_geo_kind_json["geospatial"]["calculations"] = [{"kind": "rhumb_line"}]
+    unsupported_geo_kind_case_json = (
+        json.dumps(unsupported_geo_kind_json, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    )
+
+    ai_risk_receipt = _freeze_signed_receipt(
+        ink,
+        ink.payment_recommendation(
+            claim_id="CLM-2041",
+            recommendation="approve_payment",
+            actor=ink.Actor(
+                organization="lloyds-claims-service",
+                service="claims-payment-assistant",
+                model="claims-assistant",
+                environment="production",
+                model_provider="openai",
+                model_family="gpt-5",
+                model_version="2026-07",
+                agent_framework="inkreceipts-demo",
+                policy_version="claims-payment-2026-07",
+                instruction_set_reference="policy://claims/payment-assistant/v1",
+            ),
+            authority=ink.Authority(
+                principal="claims-tpa",
+                permitted_action="payment",
+                profile="lloyds-claims-payment-2026",
+                limit=Decimal("25000.00"),
+                approval_required=True,
+                authority_source="claims://delegated-authority/2026",
+                human_override_state="available",
+            ),
+            evidence=[
+                ink.Evidence(
+                    kind="claim-file",
+                    reference="claim://CLM-2041",
+                    sha256="c" * 64,
+                    media_type="application/json",
+                    classification="restricted",
+                    retrieval_source="claims-api",
+                    provenance="claim-handler-upload",
+                ),
+                ink.Evidence(
+                    kind="policy-wording",
+                    reference="policy://wording/2026/home",
+                    sha256="d" * 64,
+                    media_type="application/pdf",
+                    classification="restricted",
+                    retrieval_source="policy-repository",
+                    provenance="document-store",
+                ),
+            ],
+            controls=[
+                ink.Control(
+                    name="fraud-screen",
+                    status=ink.ControlStatus.PASS,
+                    detail="No fraud indicators detected by the configured claims screen.",
+                    configured=True,
+                    invoked=True,
+                    attestation_state="self_attested",
+                ),
+                ink.Control(
+                    name="authority-threshold-check",
+                    status=ink.ControlStatus.PASS,
+                    detail="Recommended payment remains within delegated claims authority.",
+                    configured=True,
+                    invoked=True,
+                    attestation_state="self_attested",
+                ),
+            ],
+            review=ink.Review(
+                required=True,
+                status=ink.ReviewStatus.COMPLETED,
+                reviewer="claims-manager-07",
+                reason_code="human-claims-approval",
+                summary="Human manager approved the payment recommendation before execution.",
+            ),
+            consequence=ink.Consequence(
+                kind="payment_recommended",
+                economic_value=Decimal("12000.00"),
+                summary="Assistant recommended payment pending human approval.",
+                operational_consequence="payment queued for approval",
+            ),
+            exposure=ink.Exposure(
+                affected_asset="domestic-property-claim",
+                affected_party="insured://homeowner-2041",
+                economic_value=Decimal("12000.00"),
+                reversibility="reversible-before-payment",
+                potential_severity_band="medium",
+                jurisdiction="UK",
+            ),
+            uncertainty=ink.Uncertainty(
+                confidence=0.81,
+                missing_evidence=[],
+                model_disagreement="minor variance between fraud score and policy extraction confidence",
+                out_of_distribution=False,
+                unresolved_ambiguity="Subrogation path remains open after payment.",
+            ),
+            dependencies=ink.DependencyContext(
+                model_provider="openai",
+                cloud_provider="azure",
+                region="uksouth",
+                identity_provider="entra-id",
+                retrieval_corpus="claims-manual-2026",
+                policy_engine="rules://claims/payment/v1",
+                external_tools=["fraud-screen", "policy-parser"],
+            ),
+        ).to_json(),
+        receipt_id="ir_vector_ai_risk_payment_recommendation",
+        timestamp=fixed_timestamp,
+        signer=signer,
+    )
+    ai_risk_case_json = ai_risk_receipt.to_json_str() + "\n"
+
     single_receipt_cases: list[dict[str, Any]] = []
     for case_id, description, receipt_json in [
         ("quote-pass", "Deterministic quote receipt with decimal underwriting values.", quote_case_json),
@@ -471,9 +645,59 @@ def _conformance_vectors(ink) -> dict[str, Any]:
             expired_case_json,
         ),
         (
+            "ai-risk-pass",
+            "AI-risk payment recommendation receipt verifies under the published AI-risk profile.",
+            ai_risk_case_json,
+        ),
+        (
             "tampered-fail",
             "Observed payload mutation must fail integrity and signature verification.",
             tampered_case_json,
+        ),
+        (
+            "missing-required-field-fail",
+            "Receipt missing an outcome must fail structurally without crashing the verifier.",
+            partial_case_json,
+        ),
+        (
+            "missing-evidence-fail",
+            "Receipt with no evidence entries must fail structural validation.",
+            missing_evidence_case_json,
+        ),
+        (
+            "missing-controls-fail",
+            "Receipt with no control results must fail structural validation.",
+            missing_controls_case_json,
+        ),
+        (
+            "unsupported-profile-fail",
+            "Receipt with an unsupported profile name must fail deterministically.",
+            unsupported_profile_case_json,
+        ),
+        (
+            "geo-invalid-coordinate-fail",
+            "Receipt with out-of-range WGS84 coordinates must fail structural geospatial validation.",
+            invalid_geo_coordinate_case_json,
+        ),
+        (
+            "geo-unknown-point-reference-fail",
+            "Receipt with a geospatial calculation referencing a missing point id must fail deterministically.",
+            invalid_geo_reference_case_json,
+        ),
+        (
+            "geo-invalid-path-fail",
+            "Receipt with a malformed path-length geospatial calculation must fail structural validation.",
+            invalid_geo_path_case_json,
+        ),
+        (
+            "geo-invalid-radius-fail",
+            "Receipt with a malformed radius-check geospatial calculation must fail structural validation.",
+            invalid_geo_radius_case_json,
+        ),
+        (
+            "geo-unsupported-kind-fail",
+            "Receipt with an unsupported geospatial calculation kind must fail structural validation.",
+            unsupported_geo_kind_case_json,
         ),
     ]:
         parsed = json.loads(receipt_json)
@@ -680,6 +904,7 @@ def _version_matrix() -> dict:
 
 def _render() -> dict[Path, str]:
     ink = _import_sdk()
+    DOCS_GENERATED.mkdir(parents=True, exist_ok=True)
     PUBLIC_GENERATED.mkdir(parents=True, exist_ok=True)
     DATA_GENERATED.mkdir(parents=True, exist_ok=True)
     SCHEMAS.mkdir(parents=True, exist_ok=True)
@@ -687,10 +912,12 @@ def _render() -> dict[Path, str]:
 
     artifacts: dict[Path, str] = {}
     cli_help = _run_cli("--help")
+    artifacts[DOCS_GENERATED / "cli-help.txt"] = cli_help
     artifacts[PUBLIC_GENERATED / "cli-help.txt"] = cli_help
     runtime_outputs = _capture_runtime_artifacts()
     doctor_checks = _doctor_checks(ink)
     for name, content in runtime_outputs.items():
+        artifacts[DOCS_GENERATED / name] = content
         artifacts[PUBLIC_GENERATED / name] = content
     receipt_schema = json.dumps(ink.receipt_schema(), indent=2, sort_keys=True) + "\n"
     underwriting_profile_schema = json.dumps(ink.underwriting_profile_schema(), indent=2, sort_keys=True) + "\n"
@@ -705,6 +932,9 @@ def _render() -> dict[Path, str]:
     artifacts[DATA_GENERATED / "finding-codes.json"] = json.dumps(_finding_codes(), indent=2, sort_keys=True) + "\n"
     artifacts[DATA_GENERATED / "version-matrix.json"] = json.dumps(_version_matrix(), indent=2, sort_keys=True) + "\n"
     artifacts[DATA_GENERATED / "public-enums.json"] = json.dumps(_public_enums(ink), indent=2, sort_keys=True) + "\n"
+    artifacts[DOCS_GENERATED / "python-api.json"] = artifacts[DATA_GENERATED / "python-api.json"]
+    artifacts[DOCS_GENERATED / "finding-codes.json"] = artifacts[DATA_GENERATED / "finding-codes.json"]
+    artifacts[DOCS_GENERATED / "version-matrix.json"] = artifacts[DATA_GENERATED / "version-matrix.json"]
     artifacts[DATA_GENERATED / "runtime-artifacts.json"] = (
         json.dumps(
             _runtime_artifact_manifest(cli_help, runtime_outputs, ink.__version__, doctor_checks),

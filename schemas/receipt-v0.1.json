@@ -597,6 +597,354 @@
       "title": "Exposure",
       "type": "object"
     },
+    "GeospatialCalculation": {
+      "additionalProperties": false,
+      "properties": {
+        "azimuth_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Azimuth Deg"
+        },
+        "calculation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calculation Id"
+        },
+        "center_point_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Center Point Id"
+        },
+        "destination_point_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Destination Point Id"
+        },
+        "distance_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance M"
+        },
+        "final_azimuth_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Final Azimuth Deg"
+        },
+        "from_point_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From Point Id"
+        },
+        "initial_azimuth_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Initial Azimuth Deg"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "point_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point Ids"
+        },
+        "radius_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius M"
+        },
+        "segment_distances_m": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Distances M"
+        },
+        "target_point_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Point Id"
+        },
+        "to_point_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Point Id"
+        },
+        "total_distance_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Distance M"
+        },
+        "within_radius": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Within Radius"
+        }
+      },
+      "title": "GeospatialCalculation",
+      "type": "object"
+    },
+    "GeospatialContext": {
+      "additionalProperties": false,
+      "properties": {
+        "calculations": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GeospatialCalculation"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ]
+          },
+          "title": "Calculations",
+          "type": "array"
+        },
+        "datum": {
+          "default": "WGS84",
+          "title": "Datum",
+          "type": "string"
+        },
+        "points": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GeospatialPoint"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ]
+          },
+          "title": "Points",
+          "type": "object"
+        }
+      },
+      "title": "GeospatialContext",
+      "type": "object"
+    },
+    "GeospatialPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latitude"
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Longitude"
+        }
+      },
+      "title": "GeospatialPoint",
+      "type": "object"
+    },
     "IntegrityMetadata": {
       "additionalProperties": false,
       "properties": {
@@ -1103,6 +1451,206 @@
         }
       ],
       "default": null
+    },
+    "geospatial": {
+      "additionalProperties": false,
+      "properties": {
+        "calculations": {
+          "items": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "calculation_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "distance_m": {
+                    "type": "number"
+                  },
+                  "final_azimuth_deg": {
+                    "type": "number"
+                  },
+                  "from_point_id": {
+                    "type": "string"
+                  },
+                  "initial_azimuth_deg": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "inverse",
+                    "type": "string"
+                  },
+                  "to_point_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "from_point_id",
+                  "to_point_id",
+                  "distance_m",
+                  "initial_azimuth_deg",
+                  "final_azimuth_deg"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "azimuth_deg": {
+                    "type": "number"
+                  },
+                  "calculation_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "destination_point_id": {
+                    "type": "string"
+                  },
+                  "distance_m": {
+                    "type": "number"
+                  },
+                  "from_point_id": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "direct",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "from_point_id",
+                  "azimuth_deg",
+                  "distance_m",
+                  "destination_point_id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "calculation_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "kind": {
+                    "const": "path_length",
+                    "type": "string"
+                  },
+                  "point_ids": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "segment_distances_m": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "total_distance_m": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "point_ids",
+                  "segment_distances_m",
+                  "total_distance_m"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "calculation_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "center_point_id": {
+                    "type": "string"
+                  },
+                  "distance_m": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "radius_check",
+                    "type": "string"
+                  },
+                  "radius_m": {
+                    "type": "number"
+                  },
+                  "target_point_id": {
+                    "type": "string"
+                  },
+                  "within_radius": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "center_point_id",
+                  "target_point_id",
+                  "radius_m",
+                  "distance_m",
+                  "within_radius"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "type": "array"
+        },
+        "datum": {
+          "const": "WGS84",
+          "type": "string"
+        },
+        "points": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "datum",
+        "points",
+        "calculations"
+      ],
+      "title": "GeospatialContext",
+      "type": "object"
     },
     "integrity": {
       "$ref": "#/$defs/IntegrityMetadata"

@@ -1,13 +1,20 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
+
+
+def path_exists(path: Path) -> bool:
+    try:
+        return path.exists()
+    except OSError:
+        return False
 
 
 def json_dumps(data: Any) -> str:
@@ -16,7 +23,7 @@ def json_dumps(data: Any) -> str:
 
 def parse_json_input(value: str) -> Any:
     path = Path(value)
-    if path.exists():
+    if path_exists(path):
         return json.loads(path.read_text(encoding="utf-8"))
     return json.loads(value)
 

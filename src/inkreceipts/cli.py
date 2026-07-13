@@ -6,6 +6,7 @@ import warnings
 from pathlib import Path
 
 import typer
+from pydantic import ValidationError
 from rich.console import Console
 
 from . import __version__
@@ -15,6 +16,13 @@ from .constants import DEVELOPMENT_KEY_LABEL
 from .crypto import EnvironmentSigner, EphemeralSigner, FileSigner, default_key_path, ensure_key_record, load_key_record
 from .demo import demo
 from .exit_codes import ExitCode, aggregate_exit_codes, command_envelope, verification_exit_code
+from .geo import (
+    build_geospatial,
+    geodesic_direct,
+    geodesic_inverse,
+    geodesic_path_length,
+    geodesic_radius_check,
+)
 from .models import VerificationStatus
 from .render import (
     RenderContext,
@@ -25,11 +33,13 @@ from .render import (
 )
 from .render import explain as explain_report
 from .schema import receipt_schema, underwriting_profile_schema
-from .utils import json_dumps, parse_cli_value, parse_json_input, set_path_value
+from .utils import json_dumps, parse_cli_value, parse_json_input, path_exists, set_path_value
 
 app = typer.Typer(add_completion=False, help="Ink Receipts: signed, portable underwriting decision receipts.")
 key_app = typer.Typer(help="Manage local signing keys.")
+geo_app = typer.Typer(help="WGS84 geodesic helpers.")
 app.add_typer(key_app, name="key")
+app.add_typer(geo_app, name="geo")
 console = Console(markup=False, emoji=False, soft_wrap=True, width=200)
 
 
@@ -66,13 +76,17 @@ def _parse_output_format(value: str) -> str:
     return value
 
 
+def _print_geo_payload(payload: dict[str, object]) -> None:
+    console.print(json_dumps(payload))
+
+
 def _subject_for_receipt(target: str | Path, report) -> dict[str, object]:
     subject: dict[str, object] = {
         "kind": "receipt",
         "receipt_id": report.receipt_id,
     }
     path = Path(str(target))
-    if path.exists():
+    if path_exists(path):
         subject["path"] = str(path)
     return subject
 
@@ -113,6 +127,11 @@ def _chain_exit_code(report) -> int:
     finding_codes = {finding.code for finding in report.findings}
     if "IR-CHAIN-007" in finding_codes:
         return int(ExitCode.UNSUPPORTED_PROFILE)
+    receipt_exit_codes = [verification_exit_code(item) for item in report.receipt_reports]
+    if receipt_exit_codes:
+        receipt_exit = aggregate_exit_codes(receipt_exit_codes)
+        if receipt_exit != int(ExitCode.PASS):
+            return receipt_exit
     if report.status == VerificationStatus.WARNING:
         return int(ExitCode.WARNING)
     if report.status == VerificationStatus.FAIL:
@@ -164,6 +183,7 @@ def issue_command(
     review_json: str = typer.Option(..., "--review-json", help="Review JSON or path."),
     outcome_json: str = typer.Option(..., "--outcome-json", help="Outcome JSON or path."),
     consequence_json: str = typer.Option(..., "--consequence-json", help="Consequence JSON or path."),
+    geospatial_json: str | None = typer.Option(None, "--geospatial-json", help="Geospatial JSON or path."),
     parents_json: str | None = typer.Option(None, "--parents-json", help="Parent receipt list JSON or path."),
     out: Path | None = typer.Option(None, "--out", help="Write receipt to this JSON path."),
     signer: str = typer.Option("file", "--signer", help="Signer backend: file, ephemeral, environment."),
@@ -182,6 +202,7 @@ def issue_command(
         review=_load_json_option("review_json", review_json),
         outcome=_load_json_option("outcome_json", outcome_json),
         consequence=_load_json_option("consequence_json", consequence_json),
+        geospatial=_load_json_option("geospatial_json", geospatial_json) if geospatial_json else None,
         parents=_load_json_option("parents_json", parents_json) if parents_json else None,
         signer=_resolve_signer(signer, allow_insecure_development_key),
     )
@@ -206,7 +227,7 @@ def verify_command(
     fail_on = _parse_fail_on(fail_on)
     try:
         report = verify(path)
-    except (FileNotFoundError, TypeError, ValueError, json.JSONDecodeError) as exc:
+    except (FileNotFoundError, TypeError, ValidationError, ValueError, json.JSONDecodeError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     exit_code = verification_exit_code(report, fail_on=fail_on)
     if output_format == "json":
@@ -224,19 +245,28 @@ def verify_command(
 
 @app.command("verify-chain")
 def verify_chain_command(path: Path = typer.Argument(..., help="Chain JSON file or directory of receipts.")) -> None:
-    report = verify_chain(path)
+    try:
+        report = verify_chain(path)
+    except (FileNotFoundError, TypeError, ValidationError, ValueError, json.JSONDecodeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
     console.print(render_chain_verification(report))
     raise typer.Exit(_chain_exit_code(report))
 
 
 @app.command("explain")
 def explain_command(path: str = typer.Argument(..., help="Receipt path or inline JSON.")) -> None:
-    console.print(explain_report(verify(path)))
+    try:
+        console.print(explain_report(verify(path)))
+    except (FileNotFoundError, TypeError, ValidationError, ValueError, json.JSONDecodeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 @app.command("replay")
 def replay_command(path: str = typer.Argument(..., help="Receipt path or inline JSON.")) -> None:
-    console.print(replay(path))
+    try:
+        console.print(replay(path))
+    except (FileNotFoundError, TypeError, ValidationError, ValueError, json.JSONDecodeError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 @app.command("tamper")
@@ -285,6 +315,101 @@ def doctor_command(
         for finding in report.findings:
             console.print(f"- {finding.code}: {finding.message}")
     raise typer.Exit(exit_code)
+
+
+@geo_app.command("inverse")
+def geo_inverse_command(
+    from_lat: float = typer.Option(..., "--from-lat", help="Start latitude."),
+    from_lon: float = typer.Option(..., "--from-lon", help="Start longitude."),
+    to_lat: float = typer.Option(..., "--to-lat", help="End latitude."),
+    to_lon: float = typer.Option(..., "--to-lon", help="End longitude."),
+) -> None:
+    payload = build_geospatial(
+        points={
+            "from": {"latitude": from_lat, "longitude": from_lon, "label": "From point"},
+            "to": {"latitude": to_lat, "longitude": to_lon, "label": "To point"},
+        },
+        calculations=[
+            geodesic_inverse(
+                {"latitude": from_lat, "longitude": from_lon},
+                {"latitude": to_lat, "longitude": to_lon},
+                from_point_id="from",
+                to_point_id="to",
+            )
+        ],
+    )
+    _print_geo_payload(payload.model_dump(mode="json"))
+
+
+@geo_app.command("direct")
+def geo_direct_command(
+    from_lat: float = typer.Option(..., "--from-lat", help="Start latitude."),
+    from_lon: float = typer.Option(..., "--from-lon", help="Start longitude."),
+    azimuth_deg: float = typer.Option(..., "--azimuth-deg", help="Forward azimuth in degrees."),
+    distance_m: float = typer.Option(..., "--distance-m", help="Distance in meters."),
+) -> None:
+    destination, calculation = geodesic_direct(
+        {"latitude": from_lat, "longitude": from_lon},
+        azimuth_deg=azimuth_deg,
+        distance_m=distance_m,
+        from_point_id="from",
+        destination_point_id="destination",
+        destination_label="Destination point",
+    )
+    payload = build_geospatial(
+        points={
+            "from": {"latitude": from_lat, "longitude": from_lon, "label": "From point"},
+            "destination": destination,
+        },
+        calculations=[calculation],
+    )
+    _print_geo_payload(payload.model_dump(mode="json"))
+
+
+@geo_app.command("path")
+def geo_path_command(
+    points_json: str = typer.Option(..., "--points-json", help="List of point objects as JSON or path."),
+) -> None:
+    points = _load_json_option("points_json", points_json)
+    if not isinstance(points, list):
+        raise typer.BadParameter("points_json must be a JSON array of point objects")
+    point_map = {f"point_{index + 1}": point for index, point in enumerate(points)}
+    payload = build_geospatial(
+        points=point_map,
+        calculations=[
+            geodesic_path_length(
+                points,
+                point_ids=list(point_map),
+            )
+        ],
+    )
+    _print_geo_payload(payload.model_dump(mode="json"))
+
+
+@geo_app.command("radius-check")
+def geo_radius_check_command(
+    center_lat: float = typer.Option(..., "--center-lat", help="Center latitude."),
+    center_lon: float = typer.Option(..., "--center-lon", help="Center longitude."),
+    target_lat: float = typer.Option(..., "--target-lat", help="Target latitude."),
+    target_lon: float = typer.Option(..., "--target-lon", help="Target longitude."),
+    radius_m: float = typer.Option(..., "--radius-m", help="Radius in meters."),
+) -> None:
+    payload = build_geospatial(
+        points={
+            "center": {"latitude": center_lat, "longitude": center_lon, "label": "Center point"},
+            "target": {"latitude": target_lat, "longitude": target_lon, "label": "Target point"},
+        },
+        calculations=[
+            geodesic_radius_check(
+                {"latitude": center_lat, "longitude": center_lon},
+                {"latitude": target_lat, "longitude": target_lon},
+                radius_m=radius_m,
+                center_point_id="center",
+                target_point_id="target",
+            )
+        ],
+    )
+    _print_geo_payload(payload.model_dump(mode="json"))
 
 
 @key_app.command("create")

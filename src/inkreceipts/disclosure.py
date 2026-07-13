@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ._receipt_requirements import REPLAY_REQUIRED_FIELDS, REQUIRED_RECEIPT_FIELDS, missing_receipt_fields
 from .models import DisclosureLineage, DisclosureManifest, Finding, FindingSeverity, InkReceipt
 from .utils import compare_values
 
@@ -108,7 +109,18 @@ def _redact_consequence(data: dict[str, Any], include: list[str]) -> dict[str, A
     return result
 
 
+def _include_geospatial(include: list[str]) -> bool:
+    return _is_included(include, "geospatial")
+
+
+def _require_fields(receipt: InkReceipt, *, fields: tuple[str, ...], operation: str) -> None:
+    missing_fields = missing_receipt_fields(receipt, fields=fields)
+    if missing_fields:
+        raise ValueError(f"Receipt is missing required {operation} sections: {', '.join(sorted(missing_fields))}")
+
+
 def disclose(receipt: InkReceipt, include: list[str], signer: Any = None) -> InkReceipt:
+    _require_fields(receipt, fields=REPLAY_REQUIRED_FIELDS, operation="disclosure")
     payload = receipt.signable_payload()
     disclosed = dict(payload)
     disclosed["receipt_id"] = f"{receipt.receipt_id}_public"
@@ -119,12 +131,16 @@ def disclose(receipt: InkReceipt, include: list[str], signer: Any = None) -> Ink
     disclosed["review"] = _redact_review(dict(payload["review"]), include)
     disclosed["outcome"] = _redact_outcome(dict(payload["outcome"]), include)
     disclosed["consequence"] = _redact_consequence(dict(payload["consequence"]), include)
+    if "geospatial" in payload and not _include_geospatial(include):
+        disclosed.pop("geospatial", None)
     disclosed["parents"] = payload.get("parents", []) + [receipt.as_parent().model_dump(mode="json")]
     disclosed_receipt = InkReceipt.model_validate(disclosed)
     return disclosed_receipt.sign(signer=signer)
 
 
 def create_disclosure_manifest(original: InkReceipt, redacted: InkReceipt, include: list[str]) -> DisclosureManifest:
+    _require_fields(original, fields=REQUIRED_RECEIPT_FIELDS, operation="manifest")
+    assert original.action is not None
     return DisclosureManifest(
         source_receipt_id=original.receipt_id,
         source_sha256=original.integrity.payload_sha256,

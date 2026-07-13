@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-VERSION = "0.6.0a0"
-DISPLAY_VERSION = "v0.6.0-alpha"
+VERSION = "0.5.1"
+DISPLAY_VERSION = "v0.5.1"
 
 
 def core_version() -> str:

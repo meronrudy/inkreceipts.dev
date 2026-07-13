@@ -1,8 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping
 
 from ..core.exit_codes import FailPolicy, resolve_report_exit_code
 from ..verification import verify_path
