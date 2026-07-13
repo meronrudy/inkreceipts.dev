@@ -27,6 +27,46 @@
       "path"
     ]
   },
+  "GEO_CALCULATION_INVALID": {
+    "category": "geospatial",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt contains a malformed geospatial calculation payload or invalid calculation values.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "GEO_INVALID_COORDINATE": {
+    "category": "geospatial",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt contains a geospatial point with invalid WGS84 coordinates.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "GEO_INVALID_DATUM": {
+    "category": "geospatial",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt geospatial payload declares an unsupported datum.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "GEO_UNKNOWN_POINT_REFERENCE": {
+    "category": "geospatial",
+    "default_severity": "FAIL",
+    "normative_meaning": "A geospatial calculation references a point id that is missing from the receipt geospatial point map.",
+    "required_fields": [
+      "path"
+    ]
+  },
+  "GEO_UNSUPPORTED_CALCULATION_KIND": {
+    "category": "geospatial",
+    "default_severity": "FAIL",
+    "normative_meaning": "The receipt geospatial payload declares a calculation kind that this verifier does not support.",
+    "required_fields": [
+      "path"
+    ]
+  },
   "IR-CHAIN-001": {
     "category": "chain",
     "default_severity": "FAIL",

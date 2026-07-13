@@ -23,6 +23,9 @@
     "FileSigner",
     "Finding",
     "FindingSeverity",
+    "GeospatialCalculation",
+    "GeospatialContext",
+    "GeospatialPoint",
     "InkReceipt",
     "InstitutionalTrustStatus",
     "IntegrityMetadata",
@@ -48,6 +51,7 @@
     "__version__",
     "ai_risk_profile_schema",
     "bind",
+    "build_geospatial",
     "create_disclosure_manifest",
     "decline",
     "default_key_path",
@@ -58,6 +62,10 @@
     "doctor",
     "ensure_key_record",
     "explain",
+    "geodesic_direct",
+    "geodesic_inverse",
+    "geodesic_path_length",
+    "geodesic_radius_check",
     "issue",
     "mock_receipt",
     "override",
@@ -71,6 +79,7 @@
     "render_receipt",
     "render_verification",
     "replay",
+    "underwriting_geospatial",
     "underwriting_profile_schema",
     "validate",
     "verify",
@@ -83,5 +92,5 @@
     "verify_receipt",
     "verify_string"
   ],
-  "version": "0.6.0a0"
+  "version": "0.5.1"
 }

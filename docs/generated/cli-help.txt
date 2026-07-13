@@ -10,6 +10,7 @@ Usage: inkreceipts [OPTIONS] COMMAND [ARGS]...
 │ demo                                                                         │
 │ issue                                                                        │
 │ verify                                                                       │
+│ verify-chain                                                                 │
 │ explain                                                                      │
 │ replay                                                                       │
 │ tamper                                                                       │
@@ -19,4 +20,5 @@ Usage: inkreceipts [OPTIONS] COMMAND [ARGS]...
 │ verify-batch                                                                 │
 │ diff                                                                         │
 │ key           Manage local signing keys.                                     │
+│ geo           WGS84 geodesic helpers.                                        │
 ╰──────────────────────────────────────────────────────────────────────────────╯

@@ -13,7 +13,7 @@ related_tests:
   - tests/test_documentation.py
 related_examples: []
 related_specs:
-  - docs/rely-on-it/compatibility-policy.md
+  - docs/rely-on-it/compatibility.md
 ---
 # Contributing
 
@@ -46,6 +46,8 @@ Clean-clone validation:
 ```bash
 python scripts/check_repository.py
 ```
+
+`check_repository.py` is the repo-wide validation gate for the Python package, site data, and TypeScript workspace.
 
 Every public behavior change must include:
 - documentation impact

@@ -17,7 +17,6 @@ jobs:
           - macos-latest
           - windows-latest
         python-version:
-          - "3.10"
           - "3.11"
           - "3.12"
           - "3.13"
@@ -97,14 +96,16 @@ jobs:
           node-version: "22"
       - name: Install site dependencies
         run: npm ci
+      - name: Lint site sources
+        run: npm run lint
+      - name: Typecheck site sources
+        run: npm run typecheck
       - name: Documentation contract tests
         run: pytest -q tests/test_artifact_manifest.py tests/test_documentation.py tests/test_activation_evidence.py
       - name: Validate site content
         run: npm run validate:content
       - name: Check generated site ledgers
-        run: |
-          npm run generate:data
-          git diff --exit-code -- data/generated/build-next.json data/generated/dependency-graph.json data/generated/evidence-registry.json
+        run: npm run generate:data -- --check
       - name: Run site tests
         run: npm run test:site
 

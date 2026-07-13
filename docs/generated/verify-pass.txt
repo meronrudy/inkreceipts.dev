@@ -1,8 +1,12 @@
-Verification: PASS
+Report version: 0.1
+Structural validity: PASS
 Payload integrity: PASS
 Signature validity: PASS
-Signer key: ink:key:<development>
+Authority validity: PASS
+Evidence completeness: PASS
 Signer identity: SELF_ASSERTED
 Institutional trust: NOT_ESTABLISHED
 Revocation status: NOT_CHECKED
+Signer key: ink:key:<development>
 Trust level: development
+Verification: PASS

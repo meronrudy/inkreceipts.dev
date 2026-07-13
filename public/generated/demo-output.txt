@@ -17,6 +17,9 @@ Premium: 18420.00
 Limit: 1000000.00
 Consequence: quote_issued
 Economic value: 1000000.00 USD
+Geospatial: WGS84 geodesic context attached
+Geo points: 3
+Geo calculations: 3
 
 VERIFY
 Structural validity, integrity, authority, evidence completeness, and trust are reported separately.
