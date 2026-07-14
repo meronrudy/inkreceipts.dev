@@ -41,7 +41,6 @@ mod tests {
     use crate::types::{
         BoundedBytes, Decision, Ed25519PublicKey, Ed25519Signature, Sha256Digest, TimestampUtc,
     };
-    use crate::verify::{verify_receipt, TrustedIssuer, VerificationOut};
     use crate::{
         digest::hash_bytes,
         model_waist::{
@@ -708,5 +707,760 @@ mod tests {
         let reason = bounded("OVERFLOW_REASON");
         let reasons = [reason; MAX_REASONS + 1];
         assert!(ReasonList::new(&reasons).is_err());
+    }
+
+    #[test]
+    fn sha256_digest_is_zero_and_validate_non_zero() {
+        let zero = Sha256Digest::ZERO;
+        assert!(zero.is_zero());
+        assert!(zero.validate_non_zero("test").is_err());
+
+        let non_zero = Sha256Digest([1u8; 32]);
+        assert!(!non_zero.is_zero());
+        assert!(non_zero.validate_non_zero("test").is_ok());
+    }
+
+    #[test]
+    fn decision_rank_and_combine() {
+        assert_eq!(Decision::Pass.rank(), 0);
+        assert_eq!(Decision::Warn.rank(), 1);
+        assert_eq!(Decision::Fail.rank(), 2);
+
+        assert_eq!(Decision::Pass.combine(Decision::Fail), Decision::Fail);
+        assert_eq!(Decision::Fail.combine(Decision::Pass), Decision::Fail);
+        assert_eq!(Decision::Pass.combine(Decision::Warn), Decision::Warn);
+        assert_eq!(Decision::Warn.combine(Decision::Pass), Decision::Warn);
+        assert_eq!(Decision::Warn.combine(Decision::Warn), Decision::Warn);
+        assert_eq!(Decision::Pass.combine(Decision::Pass), Decision::Pass);
+    }
+
+    #[test]
+    fn bounded_bytes_edge_cases() {
+        assert!(BoundedBytes::<4>::new(b"").is_err());
+        assert!(BoundedBytes::<4>::new(b"\0").is_err());
+        assert!(BoundedBytes::<4>::new(b"\t").is_err());
+        assert!(BoundedBytes::<4>::new(b"\r").is_err());
+        assert!(BoundedBytes::<4>::new(b" ").is_ok());
+        assert!(BoundedBytes::<4>::new(b"~").is_ok());
+        assert!(BoundedBytes::<4>::new(b"abcd").is_ok());
+        assert!(BoundedBytes::<4>::new(b"abcde").is_err());
+        assert!(BoundedBytes::<1>::new(b"a").is_ok());
+        assert!(BoundedBytes::<1>::new(b"ab").is_err());
+    }
+
+    #[test]
+    fn timestamp_utc_edge_cases() {
+        assert!(TimestampUtc::new(-1, 0).is_ok());
+        assert!(TimestampUtc::new(0, 0).is_ok());
+        assert!(TimestampUtc::new(i64::MAX, 0).is_ok());
+        assert!(TimestampUtc::new(i64::MIN, 0).is_ok());
+        assert!(TimestampUtc::new(1, 999_999_999).is_ok());
+        assert!(TimestampUtc::new(1, 1_000_000_000).is_err());
+    }
+
+    #[test]
+    fn model_invocation_claim_requested_output_variants() {
+        let base = ModelInvocationClaim {
+            action_hash: digest(1),
+            messages_hash: digest(2),
+            system_prompt_hash: Some(digest(3)),
+            tool_spec_hash: Some(digest(4)),
+            response_schema_hash: Some(digest(5)),
+            parameters_hash: digest(6),
+            requested_output: RequestedOutput::Text,
+        };
+        assert!(base.validate().is_ok());
+
+        let json_schema = ModelInvocationClaim {
+            requested_output: RequestedOutput::JsonSchema { schema_hash: digest(7) },
+            ..base
+        };
+        assert!(json_schema.validate().is_ok());
+
+        let json_schema_bad = ModelInvocationClaim {
+            requested_output: RequestedOutput::JsonSchema { schema_hash: zero_digest() },
+            ..base
+        };
+        assert!(json_schema_bad.validate().is_err());
+
+        let tool_calls = ModelInvocationClaim {
+            requested_output: RequestedOutput::ToolCalls { tool_spec_hash: digest(8) },
+            ..base
+        };
+        assert!(tool_calls.validate().is_ok());
+
+        let tool_calls_bad = ModelInvocationClaim {
+            requested_output: RequestedOutput::ToolCalls { tool_spec_hash: zero_digest() },
+            ..base
+        };
+        assert!(tool_calls_bad.validate().is_err());
+
+        let structured = ModelInvocationClaim {
+            requested_output: RequestedOutput::Structured { schema_hash: digest(9) },
+            ..base
+        };
+        assert!(structured.validate().is_ok());
+
+        let structured_bad = ModelInvocationClaim {
+            requested_output: RequestedOutput::Structured { schema_hash: zero_digest() },
+            ..base
+        };
+        assert!(structured_bad.validate().is_err());
+    }
+
+    #[test]
+    fn model_observation_claim_token_usage_invariants() {
+        let valid = ModelObservationClaim {
+            output_text_hash: Some(digest(1)),
+            structured_output_hash: None,
+            provider_metadata_hash: None,
+            finish_reason: FinishReason::Stop,
+            usage: TokenUsage {
+                input_tokens: Some(10),
+                output_tokens: Some(20),
+                total_tokens: Some(30),
+            },
+        };
+        assert!(valid.validate().is_ok());
+
+        let mismatch = ModelObservationClaim {
+            usage: TokenUsage {
+                input_tokens: Some(10),
+                output_tokens: Some(20),
+                total_tokens: Some(25),
+            },
+            ..valid
+        };
+        assert!(mismatch.validate().is_err());
+
+        let partial = ModelObservationClaim {
+            usage: TokenUsage {
+                input_tokens: Some(10),
+                output_tokens: None,
+                total_tokens: Some(10),
+            },
+            ..valid
+        };
+        assert!(partial.validate().is_ok());
+
+        let all_none = ModelObservationClaim {
+            usage: TokenUsage {
+                input_tokens: None,
+                output_tokens: None,
+                total_tokens: None,
+            },
+            ..valid
+        };
+        assert!(all_none.validate().is_ok());
+    }
+
+    #[test]
+    fn runtime_claim_all_matrix_combinations() {
+        let valid_hosted = RuntimeClaim {
+            runtime_kind: RuntimeKind::HostedModelApi,
+            execution_topology: ExecutionTopology::RemoteProvider,
+            replay_strength: ReplayStrength::RequestResponseBound,
+            determinism: DeterminismClaim::BestEffort,
+            isolation: crate::model_waist::IsolationClaim::Shared,
+            provider_routing: ProviderRoutingClaim {
+                fallbacks_allowed: false,
+                provider_pinned: true,
+                data_collection_policy: DataCollectionPolicy::DeclaredDeny,
+            },
+        };
+        assert!(valid_hosted.validate().is_ok());
+
+        let valid_local = RuntimeClaim {
+            runtime_kind: RuntimeKind::LocalOpenWeightModel,
+            execution_topology: ExecutionTopology::LocalProcess,
+            replay_strength: ReplayStrength::InputWeightsConfigBound,
+            determinism: DeterminismClaim::BestEffort,
+            isolation: crate::model_waist::IsolationClaim::DedicatedProcess,
+            provider_routing: ProviderRoutingClaim {
+                fallbacks_allowed: true,
+                provider_pinned: false,
+                data_collection_policy: DataCollectionPolicy::Unknown,
+            },
+        };
+        assert!(valid_local.validate().is_ok());
+
+        let valid_demo = RuntimeClaim {
+            runtime_kind: RuntimeKind::DeterministicDemo,
+            execution_topology: ExecutionTopology::LocalProcess,
+            replay_strength: ReplayStrength::FullyReplayable,
+            determinism: DeterminismClaim::DeterministicReplay,
+            isolation: crate::model_waist::IsolationClaim::DedicatedProcess,
+            provider_routing: ProviderRoutingClaim {
+                fallbacks_allowed: false,
+                provider_pinned: true,
+                data_collection_policy: DataCollectionPolicy::DeclaredDeny,
+            },
+        };
+        assert!(valid_demo.validate().is_ok());
+
+        let valid_replay = RuntimeClaim {
+            runtime_kind: RuntimeKind::ReplayOnly,
+            execution_topology: ExecutionTopology::ReplayFile,
+            replay_strength: ReplayStrength::FullyReplayable,
+            determinism: DeterminismClaim::DeterministicReplay,
+            isolation: crate::model_waist::IsolationClaim::DedicatedProcess,
+            provider_routing: ProviderRoutingClaim {
+                fallbacks_allowed: false,
+                provider_pinned: true,
+                data_collection_policy: DataCollectionPolicy::DeclaredDeny,
+            },
+        };
+        assert!(valid_replay.validate().is_ok());
+    }
+
+    #[test]
+    fn plugin_claim_maintainer_trust_combinations() {
+        let base = PluginClaim {
+            plugin_id_hash: digest(1),
+            plugin_version_hash: digest(2),
+            plugin_api_version: PluginApiVersion::V1,
+            normalization: NormalizationClaim {
+                input_normalized: true,
+                output_normalized: true,
+                raw_request_preserved: true,
+                raw_response_preserved: true,
+                secrets_redacted: true,
+            },
+            plugin_manifest_hash: digest(3),
+            plugin_id_hint: bounded("test.plugin"),
+        };
+
+        let valid_fp = PluginClaim {
+            maintainer_class: MaintainerClass::FirstPartyReference,
+            trust_level: PluginTrustLevel::FirstPartyReference,
+            ..base
+        };
+        assert!(valid_fp.validate().is_ok());
+
+        let valid_tp = PluginClaim {
+            maintainer_class: MaintainerClass::ThirdParty,
+            trust_level: PluginTrustLevel::ThirdPartyTrusted,
+            ..base
+        };
+        assert!(valid_tp.validate().is_ok());
+
+        let valid_user = PluginClaim {
+            maintainer_class: MaintainerClass::UserLocal,
+            trust_level: PluginTrustLevel::UserLocal,
+            ..base
+        };
+        assert!(valid_user.validate().is_ok());
+
+        let invalid_fp_tp = PluginClaim {
+            maintainer_class: MaintainerClass::FirstPartyReference,
+            trust_level: PluginTrustLevel::ThirdPartyTrusted,
+            ..base
+        };
+        assert!(invalid_fp_tp.validate().is_err());
+
+        let invalid_tp_fp = PluginClaim {
+            maintainer_class: MaintainerClass::ThirdParty,
+            trust_level: PluginTrustLevel::FirstPartyReference,
+            ..base
+        };
+        assert!(invalid_tp_fp.validate().is_err());
+
+        let invalid_user_tp = PluginClaim {
+            maintainer_class: MaintainerClass::UserLocal,
+            trust_level: PluginTrustLevel::ThirdPartyTrusted,
+            ..base
+        };
+        assert!(invalid_user_tp.validate().is_err());
+    }
+
+    #[test]
+    fn policy_condition_validation_edge_cases() {
+        let conditions = [
+            ConditionNode {
+                op: ConditionOp::Always,
+                left: None,
+                right: None,
+                value: ConditionValue::None,
+            },
+            ConditionNode {
+                op: ConditionOp::Never,
+                left: None,
+                right: None,
+                value: ConditionValue::None,
+            },
+        ];
+        let rules = [CompiledRule {
+            rule_id_hash: digest(1),
+            priority: 0,
+            root: 0,
+            effect: RuleEffect::Pass,
+            reason_code: bounded("ALWAYS"),
+        }];
+        let policy = CompiledPolicy::new(
+            bounded("test"),
+            bounded("1"),
+            digest(2),
+            &rules,
+            &conditions,
+            Decision::Warn,
+        )
+        .expect("policy");
+        let input = PolicyInput {
+            runtime: &sample_runtime(),
+            model: &sample_model(),
+            controls: &ControlSet { observations: &[] },
+            requires_human_review: false,
+        };
+        let mut reason_slots = [&b""[..]; 4];
+        let mut out = EvaluationOut {
+            decision: Decision::Warn,
+            reasons: ReasonWriter::new(&mut reason_slots),
+        };
+        evaluate_policy(input, policy, &mut out).expect("eval");
+        assert_eq!(out.decision, Decision::Pass);
+
+        let conditions_never = [
+            ConditionNode {
+                op: ConditionOp::Never,
+                left: None,
+                right: None,
+                value: ConditionValue::None,
+            },
+        ];
+        let rules_never = [CompiledRule {
+            rule_id_hash: digest(3),
+            priority: 0,
+            root: 0,
+            effect: RuleEffect::Fail,
+            reason_code: bounded("NEVER"),
+        }];
+        let policy_never = CompiledPolicy::new(
+            bounded("test"),
+            bounded("1"),
+            digest(4),
+            &rules_never,
+            &conditions_never,
+            Decision::Warn,
+        )
+        .expect("policy");
+        let mut out2 = EvaluationOut {
+            decision: Decision::Warn,
+            reasons: ReasonWriter::new(&mut reason_slots),
+        };
+        evaluate_policy(input, policy_never, &mut out2).expect("eval");
+        assert_eq!(out2.decision, Decision::Warn);
+    }
+
+    #[test]
+    fn policy_condition_child_index_ordering() {
+        let conditions = [
+            ConditionNode {
+                op: ConditionOp::RuntimeKindEquals,
+                left: None,
+                right: None,
+                value: ConditionValue::RuntimeKind(RuntimeKind::HostedModelApi),
+            },
+            ConditionNode {
+                op: ConditionOp::ProviderFallbacksAllowed,
+                left: None,
+                right: None,
+                value: ConditionValue::Bool(false),
+            },
+            ConditionNode {
+                op: ConditionOp::And,
+                left: Some(1),
+                right: Some(0),
+                value: ConditionValue::None,
+            },
+        ];
+        let rules = [CompiledRule {
+            rule_id_hash: digest(1),
+            priority: 0,
+            root: 2,
+            effect: RuleEffect::Pass,
+            reason_code: bounded("ORDER"),
+        }];
+        assert!(CompiledPolicy::new(
+            bounded("test"),
+            bounded("1"),
+            digest(2),
+            &rules,
+            &conditions,
+            Decision::Warn,
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn policy_condition_all_ops() {
+        let runtime = sample_runtime();
+        let model = sample_model();
+        let controls = ControlSet { observations: &[] };
+        let input = PolicyInput {
+            runtime: &runtime,
+            model: &model,
+            controls: &controls,
+            requires_human_review: false,
+        };
+
+        let test_op = |op: ConditionOp, value: ConditionValue, expected: bool| {
+            let conditions = [ConditionNode {
+                op,
+                left: None,
+                right: None,
+                value,
+            }];
+            let rules = [CompiledRule {
+                rule_id_hash: digest(1),
+                priority: 0,
+                root: 0,
+                effect: RuleEffect::Pass,
+                reason_code: bounded("TEST"),
+            }];
+            let policy = CompiledPolicy::new(
+                bounded("test"),
+                bounded("1"),
+                digest(2),
+                &rules,
+                &conditions,
+                Decision::Warn,
+            )
+            .expect("policy");
+            let mut reason_slots = [&b""[..]; 4];
+            let mut out = EvaluationOut {
+                decision: Decision::Warn,
+                reasons: ReasonWriter::new(&mut reason_slots),
+            };
+            evaluate_policy(input, policy, &mut out).expect("eval");
+            assert_eq!(out.decision == Decision::Pass, expected);
+        };
+
+        test_op(ConditionOp::Always, ConditionValue::None, true);
+        test_op(ConditionOp::Never, ConditionValue::None, false);
+        test_op(
+            ConditionOp::RuntimeKindEquals,
+            ConditionValue::RuntimeKind(RuntimeKind::HostedModelApi),
+            true,
+        );
+        test_op(
+            ConditionOp::RuntimeKindEquals,
+            ConditionValue::RuntimeKind(RuntimeKind::LocalOpenWeightModel),
+            false,
+        );
+        test_op(
+            ConditionOp::ProviderFallbacksAllowed,
+            ConditionValue::Bool(false),
+            true,
+        );
+        test_op(
+            ConditionOp::ProviderFallbacksAllowed,
+            ConditionValue::Bool(true),
+            false,
+        );
+        test_op(
+            ConditionOp::ModelClassEquals,
+            ConditionValue::ModelClass(ModelClass::HostedApi),
+            true,
+        );
+        test_op(
+            ConditionOp::ModelClassEquals,
+            ConditionValue::ModelClass(ModelClass::OpenWeight),
+            false,
+        );
+        test_op(
+            ConditionOp::ReplayStrengthAtLeast,
+            ConditionValue::ReplayStrength(ReplayStrength::RequestResponseBound),
+            true,
+        );
+        test_op(
+            ConditionOp::ReplayStrengthAtLeast,
+            ConditionValue::ReplayStrength(ReplayStrength::FullyReplayable),
+            false,
+        );
+        test_op(
+            ConditionOp::DeterminismAtLeast,
+            ConditionValue::DeterminismClaim(DeterminismClaim::BestEffort),
+            true,
+        );
+        test_op(
+            ConditionOp::DeterminismAtLeast,
+            ConditionValue::DeterminismClaim(DeterminismClaim::DeterministicReplay),
+            false,
+        );
+        test_op(
+            ConditionOp::IsolationAtLeast,
+            ConditionValue::IsolationClaim(crate::model_waist::IsolationClaim::Shared),
+            true,
+        );
+        test_op(
+            ConditionOp::IsolationAtLeast,
+            ConditionValue::IsolationClaim(crate::model_waist::IsolationClaim::DedicatedProcess),
+            false,
+        );
+        test_op(
+            ConditionOp::DataCollectionPolicyEquals,
+            ConditionValue::Digest(digest(1)),
+            true,
+        );
+        test_op(
+            ConditionOp::DataCollectionPolicyEquals,
+            ConditionValue::Digest(digest(2)),
+            false,
+        );
+        test_op(
+            ConditionOp::ControlPresent,
+            ConditionValue::ControlType(ControlType::HumanReview),
+            false,
+        );
+        test_op(
+            ConditionOp::RequiresHumanReview,
+            ConditionValue::Bool(false),
+            true,
+        );
+    }
+
+    #[test]
+    fn reason_writer_push_overflow() {
+        let mut slots = [&b""[..]; 2];
+        let mut writer = ReasonWriter::new(&mut slots);
+        assert!(writer.push(bounded("REASON1")).is_ok());
+        assert!(writer.push(bounded("REASON2")).is_ok());
+        assert!(writer.push(bounded("REASON3")).is_err());
+    }
+
+    #[test]
+    fn reason_code_length_validation() {
+        let max_len = MAX_REASON_CODE_LEN;
+        let ok = BoundedBytes::<{ max_len }>::new(&[b'A'; max_len]).expect("max len");
+        let reason_list = ReasonList::new(&[ok]).expect("reason list");
+        assert_eq!(reason_list.items.len(), 1);
+
+        let too_long = BoundedBytes::<{ max_len }>::new(&[b'A'; max_len + 1]);
+        assert!(too_long.is_err());
+    }
+
+    #[test]
+    fn control_set_max_size() {
+        let mut observations = Vec::new();
+        for i in 0..crate::limits::MAX_CONTROLS {
+            observations.push(ControlObservation {
+                control_type: ControlType::HumanReview,
+                action_hash: digest(i as u8),
+                status: ControlStatus::Approved,
+                actor_hash: digest((i + 100) as u8),
+                observed_at: TimestampUtc::new(1, 0).expect("timestamp"),
+                evidence_hash: None,
+            });
+        }
+        let controls = ControlSet {
+            observations: observations.as_slice(),
+        };
+        assert!(controls.validate().is_ok());
+
+        observations.push(ControlObservation {
+            control_type: ControlType::Approval,
+            action_hash: digest(200),
+            status: ControlStatus::Approved,
+            actor_hash: digest(201),
+            observed_at: TimestampUtc::new(1, 0).expect("timestamp"),
+            evidence_hash: None,
+        });
+        let controls_overflow = ControlSet {
+            observations: observations.as_slice(),
+        };
+        assert!(controls_overflow.validate().is_err());
+    }
+
+    #[test]
+    fn digest_sink_functions() {
+        use crate::digest::DigestSink;
+        let mut sink = crate::digest::Sha256Sink::new(DomainTag::ModelWaistV1);
+        crate::digest::write_field(&mut sink, 1, b"test");
+        crate::digest::write_optional_field(&mut sink, 2, Some(b"optional"));
+        crate::digest::write_optional_field(&mut sink, 3, None);
+        let digest = sink.finalize();
+        assert!(!digest.is_zero());
+
+        let hash = crate::digest::hash_bytes(DomainTag::ReceiptCoreV1, b"data");
+        assert!(!hash.is_zero());
+    }
+
+    #[test]
+    fn domain_tag_as_bytes() {
+        assert_eq!(DomainTag::ReceiptCoreV1.as_bytes(), b"ink.receipt.core.v1");
+        assert_eq!(DomainTag::ModelWaistV1.as_bytes(), b"ink.model_waist.v1");
+        assert_eq!(DomainTag::PolicyCoreV1.as_bytes(), b"ink.policy.core.v1");
+    }
+
+    #[test]
+    fn limits_constants() {
+        assert_eq!(crate::limits::MAX_REASONS, 32);
+        assert_eq!(crate::limits::MAX_RULES, 32);
+        assert_eq!(crate::limits::MAX_CONDITIONS, 128);
+        assert_eq!(crate::limits::MAX_CONTROLS, 32);
+        assert_eq!(crate::limits::MAX_REASON_CODE_LEN, 96);
+        assert_eq!(crate::limits::MAX_ACTION_ID_LEN, 128);
+        assert_eq!(crate::limits::MAX_ORG_ID_LEN, 128);
+        assert_eq!(crate::limits::MAX_KEY_ID_LEN, 128);
+        assert_eq!(crate::limits::MAX_MODEL_SLUG_LEN, 128);
+        assert_eq!(crate::limits::MAX_PLUGIN_ID_HINT_LEN, 128);
+        assert_eq!(crate::limits::MAX_ARTIFACT_PATH_LEN, 192);
+    }
+
+    #[test]
+    fn manifest_binding_validation() {
+        let artifacts = [ArtifactRef::new(
+            ArtifactType::Manifest,
+            MediaType::new(bounded("application/json")).expect("media type"),
+            digest(1),
+            10,
+            digest(2),
+            None,
+            bounded("artifacts/manifest.json"),
+        )
+        .expect("artifact")];
+        let binding = ManifestBinding::new(bounded("action-42"), digest(3), &artifacts).expect("manifest");
+        assert!(binding.validate().is_ok());
+
+        let empty_artifacts: &[ArtifactRef] = &[];
+        assert!(ManifestBinding::new(bounded("action-42"), digest(4), empty_artifacts).is_err());
+    }
+
+    #[test]
+    fn artifact_ref_validation() {
+        let valid = ArtifactRef::new(
+            ArtifactType::Manifest,
+            MediaType::new(bounded("application/json")).expect("media type"),
+            digest(1),
+            10,
+            digest(2),
+            None,
+            bounded("artifacts/manifest.json"),
+        );
+        assert!(valid.is_ok());
+
+        let zero_content = ArtifactRef::new(
+            ArtifactType::Manifest,
+            MediaType::new(bounded("application/json")).expect("media type"),
+            zero_digest(),
+            10,
+            digest(2),
+            None,
+            bounded("artifacts/manifest.json"),
+        );
+        assert!(zero_content.is_err());
+
+        let zero_path = ArtifactRef::new(
+            ArtifactType::Manifest,
+            MediaType::new(bounded("application/json")).expect("media type"),
+            digest(1),
+            10,
+            zero_digest(),
+            None,
+            bounded("artifacts/manifest.json"),
+        );
+        assert!(zero_path.is_err());
+
+        let empty_path = ArtifactRef::new(
+            ArtifactType::Manifest,
+            MediaType::new(bounded("application/json")).expect("media type"),
+            digest(1),
+            10,
+            digest(2),
+            None,
+            bounded(""),
+        );
+        assert!(empty_path.is_err());
+    }
+
+    #[test]
+    fn media_type_validation() {
+        assert!(MediaType::new(bounded("application/json")).is_ok());
+        assert!(MediaType::new(bounded("text/plain")).is_ok());
+        assert!(MediaType::new(bounded("application json")).is_err());
+        assert!(MediaType::new(bounded("")).is_err());
+    }
+
+    #[test]
+    fn verified_receipt_summary_validation() {
+        let valid = crate::compare::VerifiedReceiptSummary::new(
+            b"action-42",
+            digest(1),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        );
+        assert!(valid.is_ok());
+        assert!(valid.expect("valid").validate().is_ok());
+
+        let empty_action = crate::compare::VerifiedReceiptSummary::new(
+            b"",
+            digest(1),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        );
+        assert!(empty_action.is_err());
+
+        let zero_manifest = crate::compare::VerifiedReceiptSummary::new(
+            b"action-42",
+            zero_digest(),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        );
+        assert!(zero_manifest.is_err());
+    }
+
+    #[test]
+    fn compare_receipts_edge_cases() {
+        let left = crate::compare::VerifiedReceiptSummary::new(
+            b"action-42",
+            digest(1),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        )
+        .expect("left");
+        let right = crate::compare::VerifiedReceiptSummary::new(
+            b"action-42",
+            digest(1),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        )
+        .expect("right");
+        let mut out = crate::compare::ComparisonOut::default();
+        crate::compare::compare_receipts(left, right, &mut out).expect("compare");
+        assert!(out.comparable);
+        assert!(out.same_manifest);
+        assert!(out.same_policy);
+        assert!(out.same_model);
+        assert_eq!(out.same_decision, Decision::Pass);
+
+        let diff_manifest = crate::compare::VerifiedReceiptSummary::new(
+            b"action-42",
+            digest(4),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        )
+        .expect("right");
+        let mut out2 = crate::compare::ComparisonOut::default();
+        crate::compare::compare_receipts(left, diff_manifest, &mut out2).expect("compare");
+        assert!(!out2.same_manifest);
+        assert!(!out2.comparable);
+
+        let diff_action = crate::compare::VerifiedReceiptSummary::new(
+            b"action-43",
+            digest(1),
+            digest(2),
+            digest(3),
+            Decision::Pass,
+        )
+        .expect("right");
+        let mut out3 = crate::compare::ComparisonOut::default();
+        crate::compare::compare_receipts(left, diff_action, &mut out3).expect("compare");
+        assert!(!out3.comparable);
     }
 }
