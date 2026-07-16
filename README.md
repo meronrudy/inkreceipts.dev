@@ -128,3 +128,26 @@ Use the repo examples for local proof and CI regression. Replace the development
 - Generated outputs: `public/generated/`, `data/generated/`
 - Schemas: `schemas/receipt-v0.1.json`, `schemas/underwriting-profile-v0.1.json`
 - Compatibility note: legacy repo-root packages were quarantined to historical storage, so clean-clone imports resolve through the canonical `src/` package only
+
+## SDK consumption by external applications
+
+The `inkreceipts` SDK is designed to be consumed by external applications such as BLKBXS, MAND8, and DUE. These applications import the core receipt primitives from the SDK:
+
+```python
+from inkreceipts import InkReceipt, sign_receipt, verify_receipt
+```
+
+### BLKBXS (Insurance Advice)
+BLKBXS uses the SDK to issue, verify, and tamper-demonstrate underwriting receipts for insurance advice scenarios. See `examples/blkbxs_insurance_advice/` for a complete example.
+
+### MAND8 (Banking Control)
+MAND8 uses the SDK to implement banking control logic, issue, verify, and tamper-demonstrate underwriting receipts for banking scenarios. See `examples/mand8_banking_control/` for a complete example.
+
+### DUE (Legal Review)
+DUE uses the SDK to implement legal review logic, issue, verify, and tamper-demonstrate underwriting receipts for legal review scenarios. See `examples/due_legal_review/` for a complete example.
+
+Each application folder demonstrates how to:
+- Generate receipts using the SDK's signing primitives
+- Verify receipts using the SDK's verification primitives
+- Demonstrate tamper detection
+- Integrate with the SDK's trust model and schema validation

@@ -1,4 +1,5 @@
 use ed25519_dalek::{Signature, VerifyingKey};
+use subtle::ConstantTimeEq;
 
 use crate::error::{Error, ErrorKind, Result};
 use crate::limits::MAX_KEY_ID_LEN;
@@ -46,7 +47,9 @@ pub fn verify_receipt<'a>(
 ) -> Result<()> {
     receipt.validate()?;
     trust.validate()?;
-    if receipt.issuer.issuer_key_id.as_bytes() != trust.key_id.as_bytes() {
+    if !bool::from(
+        receipt.issuer.issuer_key_id.as_bytes().ct_eq(trust.key_id.as_bytes()),
+    ) {
         return Err(Error::new(
             ErrorKind::InvalidValue,
             "trusted issuer key id does not match receipt issuer",
